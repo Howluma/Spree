@@ -41,6 +41,10 @@ public final class LegendaryExpansion {
     private final Map<UUID, Long> bladesUntil = new HashMap<>();
     private final Set<UUID> crossfireAlreadyChained = new HashSet<>();
     private Object listener, executor;
+    // Both the native handler and the reflective extension can see an event.
+    // Identity-based deduplication guarantees each skill fires only once.
+    private final Set<Object> routedEvents = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Set<String> loggedEventFailures = new HashSet<>();
     private static final String[] IDS={"deadpoint","faultline","parallax","crescendo","flicker"};
     private static final String[] OLD_IDS={"tundra","butcherer","stormbreaker","aquafier","darkheart","hailstorm","bloodsbane"};
     private static final Map<String,String> TITLES=Map.of(
@@ -56,8 +60,14 @@ public final class LegendaryExpansion {
     public static void install(Object plugin){
       if(instance!=null)return;
       LegendaryExpansion ext=new LegendaryExpansion(plugin);instance=ext;
-      try { DarkheartEffects.install(plugin);HailstormVisuals.install(plugin);ext.register();ext.wrapCommand();ext.runTimer(10L,10L,ext::heartbeat);ext.log.info("[SpreeCore] Legendary ability and UI parity active for all 12 weapons."); }
-      catch(Throwable ex){ ext.log.severe("[Legendary Expansion] Startup failed: "+ex);ex.printStackTrace(); }
+      // Register the five new abilities FIRST. Optional visual modules must
+      // never prevent an ability listener from installing.
+      try { ext.register(); } catch(Throwable ex){ ext.log.log(java.util.logging.Level.SEVERE,"[Legendary Expansion] Event registration failed",ex); }
+      try { ext.wrapCommand(); } catch(Throwable ex){ ext.log.log(java.util.logging.Level.WARNING,"[Legendary Expansion] Commands unavailable",ex); }
+      try { ext.runTimer(10L,10L,ext::heartbeat); } catch(Throwable ex){ ext.log.log(java.util.logging.Level.WARNING,"[Legendary Expansion] Heartbeat unavailable",ex); }
+      try { DarkheartEffects.install(plugin); } catch(Throwable ex){ ext.log.warning("[Darkheart] Visual bridge unavailable: "+ex); }
+      try { HailstormVisuals.install(plugin); } catch(Throwable ex){ ext.log.warning("[Hailstorm] Visual bridge unavailable: "+ex); }
+      ext.log.info("[SpreeCore] Native-routed legendary abilities enabled (five new, seven existing).");
     }
     /** Adapter for the original native LegendaryManager; null means an original legendary. */
     /** Native 27-slot browser: old seven on the middle row, five new on the bottom row. */
@@ -70,6 +80,53 @@ public final class LegendaryExpansion {
         String id=String.valueOf(field);
         return instance.known(id)?instance.create(id,test):null;
       }catch(Throwable error){instance.log.warning("Native legendary creation failed: "+error);return null;}
+    }
+    /** Invoked in the original FinalLegendaries1868.swap listener. */
+    public static boolean nativeSwap(Object event){
+      LegendaryExpansion x=instance;if(x==null||event==null)return false;
+      try{
+        Object player=x.maybe(event,"getPlayer");if(player==null||!x.known(x.relic(x.main(player))))return false;
+        if(x.routedEvents.add(event))x.swap(event);
+        return true;
+      }catch(Throwable error){x.eventFailure("native swap",error);return false;}
+    }
+    /** Invoked in the original FinalLegendaries1868.fire listener. */
+    public static boolean nativeInteract(Object event){
+      LegendaryExpansion x=instance;if(x==null||event==null)return false;
+      try{
+        Object player=x.maybe(event,"getPlayer");if(player==null||!x.known(x.relic(x.main(player))))return false;
+        if(x.routedEvents.add(event))x.interact(event);
+        return true;
+      }catch(Throwable error){x.eventFailure("native interact",error);return false;}
+    }
+    /** Run melee abilities via the native LegendaryManager.damage listener. */
+    public static boolean nativeDamage(Object event){
+      LegendaryExpansion x=instance;if(x==null||event==null)return false;
+      try{
+        Object attacker=x.maybe(event,"getDamager");
+        Object victim=x.maybe(event,"getEntity");
+        boolean newAttack=x.player(attacker) && x.known(x.relic(x.main(attacker)));
+        boolean parallaxArrow=attacker!=null && x.arrows.containsKey(x.id(attacker));
+        boolean activeBarrier=x.player(victim) && x.staffShield.getOrDefault(x.id(victim),0L)>now();
+        if(!newAttack&&!parallaxArrow&&!activeBarrier)return false;
+        if(x.routedEvents.add(event))x.damage(event);
+        // Keep the original manager's processing for legacy weapons when
+        // only a Crescendo victim shield was involved.
+        return newAttack||parallaxArrow;
+      }catch(Throwable error){x.eventFailure("native damage",error);return false;}
+    }
+    /** Let Parallax pass through the native legendary bow listener. */
+    public static boolean nativeShoot(Object event){
+      LegendaryExpansion x=instance;if(x==null||event==null)return false;
+      try{
+        if(!"parallax".equals(x.relic(x.maybe(event,"getBow"))))return false;
+        if(x.routedEvents.add(event))x.shoot(event);
+        return true;
+      }catch(Throwable error){x.eventFailure("native bow shot",error);return false;}
+    }
+    private void eventFailure(String category,Throwable error){
+      String key=category+":"+error.getClass().getName()+":"+String.valueOf(error.getMessage());
+      if(loggedEventFailures.add(key))log.log(java.util.logging.Level.WARNING,"[Legendary Expansion] "+category+" failed",error);
     }
     public static Object loreForType(Object type,boolean test){
       if(instance==null||type==null)return null;
@@ -180,7 +237,7 @@ public final class LegendaryExpansion {
       listener=Proxy.newProxyInstance(listenerType.getClassLoader(),new Class<?>[]{listenerType},(p,m,a)->objectMethod(p,m,a));
       executor=Proxy.newProxyInstance(execType.getClassLoader(),new Class<?>[]{execType},(p,m,a)->{
         if(m.getName().equals("execute") && a!=null && a.length==2){
-          try { handle(a[1]); }catch(Throwable err){log.warning("[Legendary Expansion] Event error: "+err);}
+          try { handle(a[1]); }catch(Throwable err){eventFailure(a[1].getClass().getSimpleName(),err);}
         }
         return null;
       });
@@ -207,6 +264,8 @@ public final class LegendaryExpansion {
           call(manager,"registerEvent",eventType,listener,priority,executor,plugin,false);
         } catch(ClassNotFoundException unavailable){
           log.info("[Legendary Expansion] Optional event unavailable: " + event);
+        } catch(Throwable failure){
+          eventFailure("register "+event,failure);
         }
       }
     }
@@ -231,18 +290,18 @@ public final class LegendaryExpansion {
               if(!Boolean.TRUE.equals(maybe(sender,"hasPermission","spree.admin"))){send(sender,"&cAdmin only.");return true;}
               String effect=arguments[1].toLowerCase(Locale.ROOT);
               if(effect.equals("list")){
-                send(sender,"&b3D effects: &f"+String.join(", ",new TreeSet<>(AbilityModelRenderer.EFFECTS)));
+                send(sender,"&bAbility effects: &f"+String.join(", ",new TreeSet<>(AbilityModelRenderer.EFFECTS)));
                 return true;
               }
               if(!AbilityModelRenderer.EFFECTS.contains(effect)){
-                send(sender,"&cUnknown 3D effect. Run /legendary previewfx list.");return true;
+                send(sender,"&cUnknown effect. Run /legendary previewfx list.");return true;
               }
               if(!player(sender))return true;
               Object eye=call(sender,"getEyeLocation");
               Object facing=call(eye,"getDirection");call(facing,"multiply",3.0);
               Object spot=call(call(eye,"clone"),"add",facing);
               boolean visible=AbilityModelRenderer.spawn(plugin,atLocation(call(sender,"getWorld"),spot),effect,45);
-              send(sender,visible?"&a3D model: &f"+effect:"&cModel failed. Check console for [Legendary FX].");
+              send(sender,visible?"&aFX preview: &f"+effect:"&cFX failed. Check console for [Legendary FX].");
               return true;
             }
             if(arguments.length>=2 && ("give".equalsIgnoreCase(arguments[0])||"test".equalsIgnoreCase(arguments[0]))) {
@@ -303,14 +362,17 @@ public final class LegendaryExpansion {
       Map<String,Long> m=timeouts.get(id(p));if(m!=null)m.put(k,Math.max(now(),m.getOrDefault(k,now())-millis));
     }
     private void handle(Object event){
-      LegendaryStorageGuard.handle(event,plugin);
+      // Storage restrictions must not suppress combat events if another
+      // plugin presents an unusual inventory or display-entity event.
+      try{LegendaryStorageGuard.handle(event,plugin);}
+      catch(Throwable failure){eventFailure("storage "+event.getClass().getSimpleName(),failure);}
       String name=event.getClass().getSimpleName();
       switch(name){
-        case "PlayerSwapHandItemsEvent"->swap(event);
-        case "PlayerInteractEvent"->interact(event);
+        case "PlayerSwapHandItemsEvent"->{if(routedEvents.add(event))swap(event);}
+        case "PlayerInteractEvent"->{if(routedEvents.add(event))interact(event);}
         case "PlayerItemHeldEvent"->held(event);
-        case "EntityDamageByEntityEvent"->damage(event);
-        case "EntityShootBowEvent"->shoot(event);
+        case "EntityDamageByEntityEvent"->{if(routedEvents.add(event))damage(event);}
+        case "EntityShootBowEvent"->{if(routedEvents.add(event))shoot(event);}
         case "ProjectileHitEvent"->impact(event);
         case "ProjectileLaunchEvent"->projectileLaunch(event);
         case "InventoryClickEvent"->{virtualAmmoClick(event);scheduleLoreFromEvent(event); }
@@ -564,7 +626,8 @@ public final class LegendaryExpansion {
       double original=number(call(e,"getDamage"));call(e,"setDamage",original+bonus);
     }
     private void swap(Object e){
-      if(cancelled(e))return;
+      // Other item-management listeners may already have cancelled the F
+      // key swap. This is still an ability activation, not an item transfer.
       Object p=call(e,"getPlayer");String relic=relic(main(p));if(!known(relic))return;
       cancel(e);
       if(Boolean.TRUE.equals(call(p,"isSneaking")))ultimate(p,relic);
@@ -718,6 +781,12 @@ public final class LegendaryExpansion {
       }
       if("faultline".equals(relic))capFinal(e,8);
       if("deadpoint".equals(relic)){
+        // Spear jabs that actually connect must also trigger the armed
+        // Phantom Thrust, not only left-clicks that missed the opponent.
+        UUID wielder=id(damager);
+        if(thrustUntil.getOrDefault(wielder,0L)>now()){
+          thrustUntil.remove(wielder);phantomThrust(damager);
+        }
         if(breakneckUntil.getOrDefault(id(damager),0L)>now())capFinal(e,14);
         if(unlocked(damager,5)&&!Boolean.TRUE.equals(maybe(damager,"isHandRaised"))&&distance(damager,victim)>3.55){
           meleeBonus(e,number(call(e,"getDamage"))*.20);
@@ -776,6 +845,8 @@ public final class LegendaryExpansion {
     private void interact(Object e){
       Object p=call(e,"getPlayer");String relic=relic(main(p));
       if(!known(relic))return;
+      Object hand=maybe(e,"getHand");
+      if(hand!=null && !String.valueOf(hand).equals("HAND"))return;
       String action=String.valueOf(call(e,"getAction"));
       if("deadpoint".equals(relic)&&action.startsWith("LEFT_CLICK")){
         UUID uid=id(p);
