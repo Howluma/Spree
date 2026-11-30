@@ -31,40 +31,40 @@ public final class UnifiedLegendaryLore {
   static {
     // Original abilities follow the shipped SpreeCore 2.0.8 legendary handlers.
     add("tundra","Tundra Tanto","&b","Dagger","Frost / control",
-      cd(s("Frostbite","Hits can slow opponents.","Chill builds pressure during melee."),"frostbite-cooldown-seconds",10),
-      cd(s("Ice Lock","Prime a strike to freeze the target.","Frozen targets cannot move briefly.","freeze-unlock"),"cooldown-seconds",40),
-      s("Shatterpoint","Deal bonus damage against slowed foes.","Rewards applying frost first.","shatterpoint-unlock"),
-      cd(s("Glacial Rift","Create a chilling path ahead.","Slows opponents within the rift.","glacial-rift-unlock"),"glacial-rift-cooldown-seconds",65));
+      cd(s("Frostbite","Hits may slow movement and attack speed.","Debuff creates time for follow-up strikes."),"frostbite-cooldown-seconds",10),
+      cd(s("Ice Lock","Prime your next hit to freeze an enemy.","Briefly prevents their movement.","freeze-unlock"),"cooldown-seconds",40),
+      s("Shatterpoint","Deal bonus damage to slowed enemies.","Requires precise follow-up hits.","shatterpoint-unlock"),
+      cd(s("Glacial Rift","Leave a freezing trail while moving.","Enemies inside it become chilled.","glacial-rift-unlock"),"glacial-rift-cooldown-seconds",65));
     add("butcherer","Blood Butcher","&c","Axe","Bleeding / lifesteal",
-      cd(s("Bleeding","Melee hits can inflict bleeding.","Bleeding damages over time."),"bleed-proc-cooldown-seconds",10),
-      cd(s("Blood Rush","Sacrifice health for Strength III.","Temporary offensive power.","blood-rush-unlock"),"blood-rush-cooldown-seconds",50),
-      s("Bloodthirst","Restore health from melee damage.","Rewards sustained offense.","bloodthirst-unlock"),
-      cd(s("Crimson Cleave","Sweep an area ahead with a bloody arc.","Strike multiple nearby enemies.","crimson-cleave-unlock"),"crimson-cleave-cooldown-seconds",60));
+      cd(s("Bleeding","Melee hits can cause true-damage bleed.","Bleeding deals damage over time."),"bleed-proc-cooldown-seconds",10),
+      cd(s("Blood Rush","Trade maximum health for Strength III.","Power fades when the buff expires.","blood-rush-unlock"),"blood-rush-cooldown-seconds",50),
+      s("Bloodthirst","Recover health when dealing melee damage.","Healing rewards aggressive combat.","bloodthirst-unlock"),
+      cd(s("Crimson Cleave","Release a damaging crimson cleave.","Catch multiple targets in its path.","crimson-cleave-unlock"),"crimson-cleave-cooldown-seconds",60));
     add("stormbreaker","Stormbreaker","&6","Axe","Lightning / area pressure",
-      cd(s("Static Momentum","Movement charges the next attack.","Release stored energy on impact."),"static-momentum-cooldown-seconds",4),
-      cd(s("Thunderclap","Release a powerful shockwave.","Damages and launches nearby foes.","thunderclap-unlock"),"thunderclap-cooldown-seconds",35),
-      cd(s("Stormbrand","Attacks mark enemies with lightning.","Marks discharge after a delay.","stormbrand-unlock"),"stormbrand-per-target-cooldown-seconds",7),
-      cd(s("Tempest","Summon a storm over the battlefield.","Lightning strikes nearby enemies.","tempest-unlock"),"tempest-cooldown-seconds",75));
+      cd(s("Static Momentum","Sprinting charges your next melee blow.","Release the stored power on impact."),"static-momentum-cooldown-seconds",4),
+      cd(s("Thunderclap","Release a heavy lightning shockwave.","Damages enemies around you.","thunderclap-unlock"),"thunderclap-cooldown-seconds",35),
+      cd(s("Stormbrand","Charged hits mark an enemy.","Their retaliation triggers lightning.","stormbrand-unlock"),"stormbrand-per-target-cooldown-seconds",7),
+      cd(s("Tempest","Summon a visible storm overhead.","Repeated lightning strikes hit enemies.","tempest-unlock"),"tempest-cooldown-seconds",75));
     add("aquafier","Aquifer","&3","Blade","Water / momentum",
-      s("Hydrokinetic","Movement speed increases melee damage.","Faster movement gives more power."),
-      cd(s("Riptide","Dash toward your aim direction.","Hit nearby enemies along the dash.","riptide-unlock"),"riptide-cooldown-seconds",15),
-      s("Slipstream","Gain a second dash during cooldown.","Press Offhand to trigger it.","slipstream-unlock"),
-      cd(s("Maelstrom","Pull entities into a water vortex.","Absorb water, then release a burst.","maelstrom-unlock"),"maelstrom-cooldown-seconds",45));
+      s("Hydrokinetic","Melee damage scales with your speed.","Keep moving to maximize each strike."),
+      cd(s("Riptide","Dash quickly toward your crosshair.","Damage enemies along your path.","riptide-unlock"),"riptide-cooldown-seconds",15),
+      s("Slipstream","Qualifying hits grant a bonus dash.","Use it while Riptide is recharging.","slipstream-unlock"),
+      cd(s("Maelstrom","Gather nearby water into a vortex.","Pull enemies, then release a wave.","maelstrom-unlock"),"maelstrom-cooldown-seconds",45));
     add("darkheart","Darkheart","&5","Scythe","Sweeping / soul binding",
-      s("Dark Attraction","Sweep a wide frontal arc at full power.","Nearby enemies are pulled inward."),
-      cd(s("Soulbound","Bind a nearby target for 6 seconds.","Pull them back if they leave the radius."),null,35),
-      s("Unrestrained","Airborne attacks can sweep freely.","Keep normal primary critical strikes."),
-      cd(s("Abyssal Exchange","Swap with a visible nearby opponent.","A brief cast warns of the exchange."),null,60));
+      s("Dark Attraction","Wide sweeps hit several enemies.","The scythe draws targets inward."),
+      cd(s("Soulbound","Bind a nearby target with a chain.","They are pulled back if they escape."),null,35),
+      s("Unrestrained","Sweeping attacks strike a wider arc.","Critical blows retain their damage."),
+      cd(s("Abyssal Exchange","Exchange places with a visible target.","A cast cue warns nearby players."),null,60));
     add("hailstorm","Hailstorm","&b","Ice Blaster","Rapid ranged ice attacks",
-      cd(act("Icebreaker","Fire seven rapid ice bullets.","Each bullet deals true damage.","Right Click"),null,10),
-      cd(s("Cold Frenzy","Accelerate firing and reload speed.","Unleash a brief icy barrage."),null,90),
-      s("Ricochet","Ice projectiles rebound off blocks once.","Bank shots around cover."),
-      cd(s("Glacial Rail","Fire a piercing rail of ice.","Heavy true damage along its path."),null,45));
+      cd(act("Icebreaker","Fire a rapid volley of icy bullets.","Each hit deals true damage.","Right Click"),null,10),
+      cd(s("Cold Frenzy","Temporarily fire without reloading.","Shots become faster and relentless."),null,90),
+      s("Ricochet","Ice bullets can ricochet once.","Land shots from unexpected angles."),
+      cd(s("Glacial Rail","Fire a focused, piercing ice rail.","Deals heavy true damage in a line."),null,45));
     add("bloodsbane","Blood's Bane","&d","Sword","Combos / blood echoes",
-      s("Bloodlust","Consecutive hits build combo damage.","Combos reset when you disengage."),
-      cd(s("Crimson Thread","Mark a target and dash toward them.","Terrain stops the dash.","crimson-thread-unlock"),"crimson-thread-cooldown-seconds",45),
-      s("Relentless","Sustain a combo for a movement boost.","Keep attacking to retain momentum.","relentless-unlock"),
-      cd(s("Bloodstorm","Summon echoes of recent combat.","Echoes repeat a share of your damage.","bloodstorm-unlock"),"bloodstorm-cooldown-seconds",75));
+      s("Bloodlust","Consecutive hits build bonus damage.","The combo fades without attacks."),
+      cd(s("Crimson Thread","Mark an enemy with a crimson thread.","Dash toward them; walls block travel.","crimson-thread-unlock"),"crimson-thread-cooldown-seconds",45),
+      s("Relentless","Sustained attacks grant a speed boost.","Keep the combo active to retain it.","relentless-unlock"),
+      cd(s("Bloodstorm","Create combat echoes during a barrage.","Echoes repeat part of your damage.","bloodstorm-unlock"),"bloodstorm-cooldown-seconds",75));
     // New legendaries agreed in the 2.1.x expansion discussions.
     add("deadpoint","Deadpoint","&3","Spear","8 damage  /  1.0 speed",
       cd(s("Vanguard","Lunge III, once every 10 seconds.","Normal jab and charge remain usable."),null,10),
@@ -140,28 +140,34 @@ public final class UnifiedLegendaryLore {
     }catch(Throwable ignored){}
     return skill.defaultCooldown;
   }
-  /** Deterministic single output path, used by every producer and the item migrator. */
+  /**
+   * The ONLY canonical layout used by old and new relics: identical headings,
+   * unlock states, two-line descriptions, activation labels and cooldown rows.
+   * The tint differs intentionally by weapon, never the layout or spacing.
+   */
   public static List<String> render(Object type,int spree,boolean test,Object plugin){
     Weapon weapon=CATALOG.get(idOf(type));if(weapon==null)return null;
     int level=Math.max(0,spree);
-    List<String> out=new ArrayList<>(30);
-    out.add(tabulate("&8&lLEGENDARY &8| "+weapon.tint+"&l"+weapon.title));
-    out.add(tabulate("&8"+weapon.kind+" &8| &7"+weapon.base));
+    List<String> out=new ArrayList<>(36);
+    out.add(tabulate("&8&lLEGENDARY &8| "+weapon.tint+"&l"+weapon.title.toUpperCase(Locale.ROOT)));
+    out.add(tabulate("&7"+weapon.kind+" &8| &f"+weapon.base));
     out.add(tabulate(DIV));
+    out.add(tabulate("&7ABILITY PROGRESSION &8| &fSpree "+level));
     for(int i=0;i<4;i++){
       Skill skill=weapon.abilities[i];int at=unlock(weapon,i,plugin);boolean open=test || level>=at;
       out.add("");
-      String icon=open?"&a+":"&c-";
-      out.add(tabulate(icon+" &8| "+(open?weapon.tint:"&8")+"&l"+skill.name.toUpperCase(Locale.ROOT)
-          +" &8| "+(open?"&f":"&8")+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)+" &8["+at+"]"));
+      out.add(tabulate((open?"&a+":"&c-")+" &8| "+(open?weapon.tint:"&8")+"&l"+skill.name.toUpperCase(Locale.ROOT)
+          +" &8[&f"+at+"&8]"));
+      out.add(tabulate("&8"+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)
+          +" &8| "+(open?"&aUNLOCKED":"&cLOCKED")));
       for(String line:skill.detail)out.add(tabulate((open?"&7":"&8")+line));
       int seconds=cooldown(weapon,skill,plugin);
-      if(seconds>0)out.add(tabulate("&8Cooldown: "+(open?"&f":"&8")+seconds+"s"));
+      if(seconds>0)out.add(tabulate("&8Cooldown &8| "+(open?"&f":"&8")+seconds+"s"));
       if(!open)out.add(tabulate("&8Requires &fSpree "+at));
     }
     out.add("");out.add(tabulate(DIV));
     if(test)out.add(tabulate("&b&lTEST COPY &8| &7All abilities unlocked"));
-    else out.add(tabulate("&8Unlock progress &8| &7Current spree: &f"+level));
+    else out.add(tabulate("&8Current Spree &8| &f"+level));
     return Collections.unmodifiableList(out);
   }
   public static List<String> renderOrOriginal(List<String> original,Object type,int spree,boolean test,Object plugin){
@@ -189,11 +195,58 @@ public final class UnifiedLegendaryLore {
       boolean test=flag instanceof Number && ((Number)flag).intValue()!=0;
       List<String> expected=render(id,streak,test,plugin);
       Object old=invokeQuiet(meta,"getLore");
-      if(expected.equals(old))return false;
-      invoke(meta,"setLore",expected);
+      boolean loreChanged=!expected.equals(old);
+      boolean enchantChanged=ensureHiddenSharpness(meta,canonicalId(id));
+      if(!loreChanged && !enchantChanged)return false;
+      if(loreChanged)invoke(meta,"setLore",expected);
       invoke(stack,"setItemMeta",meta);
       return true;
     }catch(Throwable ignored){return false;}
+  }
+  /**
+   * Deadpoint and Flicker retain custom BASE attributes (8/1.0 and 6/2.0)
+   * AND actual, hidden Sharpness V. This repairs previously issued items too.
+   * Do not apply to Crescendo: it deliberately uses Sharpness IV.
+   */
+  private static boolean ensureHiddenSharpness(Object meta,String id){
+    if(!"deadpoint".equals(id) && !"flicker".equals(id))return false;
+    boolean modified=false;
+    try {
+      Class<?> enchantClass=Class.forName("org.bukkit.enchantments.Enchantment");
+      Object sharp=invokestaticField(enchantClass,"SHARPNESS");
+      if(sharp==null){
+        Object key=namespacedKey("minecraft","sharpness",null);
+        sharp=invokeStatic(enchantClass,"getByKey",key);
+      }
+      if(sharp!=null){
+        Object have=invokeQuiet(meta,"getEnchantLevel",sharp);
+        if(!(have instanceof Number) || ((Number)have).intValue()!=5){
+          invoke(meta,"addEnchant",sharp,5,true);modified=true;
+        }
+      }
+      Class<?> flags=Class.forName("org.bukkit.inventory.ItemFlag");
+      Object active=invokeQuiet(meta,"getItemFlags");
+      for(String name:new String[]{"HIDE_ENCHANTS","HIDE_ATTRIBUTES"}){
+        Object flag=Enum.valueOf((Class)flags.asSubclass(Enum.class),name);
+        if(active instanceof Set<?> set && set.contains(flag))continue;
+        Object array=Array.newInstance(flags,1);Array.set(array,0,flag);
+        invoke(meta,"addItemFlags",array);modified=true;
+      }
+    }catch(Throwable ignored){/* Older mock APIs may not have Bukkit enchantment objects. */}
+    return modified;
+  }
+  private static Object invokestaticField(Class<?> type,String name){
+    try{return type.getField(name).get(null);}catch(Throwable ignored){return null;}
+  }
+  private static Object invokeStatic(Class<?> type,String name,Object... args)throws Exception{
+    for(Method method:type.getMethods()){
+      if(!Modifier.isStatic(method.getModifiers()) || !method.getName().equals(name)
+          || method.getParameterCount()!=args.length)continue;
+      Class<?>[] types=method.getParameterTypes();boolean works=true;
+      for(int i=0;i<args.length;i++)if(args[i]!=null && !types[i].isInstance(args[i]))works=false;
+      if(works)return method.invoke(null,args);
+    }
+    return null;
   }
   /** Inventory refresh for existing items, carried ender chests, and open GUIs/containers. */
   public static int refreshPlayer(Object player,Object plugin,boolean includeOpen){
