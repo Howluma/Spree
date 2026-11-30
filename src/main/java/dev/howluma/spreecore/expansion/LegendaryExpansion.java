@@ -153,10 +153,20 @@ public final class LegendaryExpansion {
           "org.bukkit.event.inventory.InventoryClickEvent", "org.bukkit.event.inventory.InventoryDragEvent",
           "org.bukkit.event.player.PlayerDropItemEvent", "org.bukkit.event.entity.PlayerDeathEvent",
           "org.bukkit.event.player.PlayerJoinEvent", "org.bukkit.event.player.PlayerQuitEvent",
-          "org.bukkit.event.inventory.InventoryOpenEvent", "org.bukkit.event.entity.EntityPickupItemEvent"};
+          "org.bukkit.event.inventory.InventoryOpenEvent", "org.bukkit.event.entity.EntityPickupItemEvent",
+          "org.bukkit.event.inventory.InventoryCreativeEvent",
+          "org.bukkit.event.inventory.InventoryMoveItemEvent",
+          "org.bukkit.event.inventory.InventoryPickupItemEvent",
+          "org.bukkit.event.player.PlayerInteractEntityEvent",
+          "org.bukkit.event.player.PlayerInteractAtEntityEvent",
+          "org.bukkit.event.player.PlayerArmorStandManipulateEvent"};
       for(String event:events){
-        Class<?> eventType=Class.forName(event);
-        call(manager,"registerEvent",eventType,listener,priority,executor,plugin,false);
+        try {
+          Class<?> eventType=Class.forName(event);
+          call(manager,"registerEvent",eventType,listener,priority,executor,plugin,false);
+        } catch(ClassNotFoundException unavailable){
+          log.info("[Legendary Expansion] Optional event unavailable: " + event);
+        }
       }
     }
     private Object objectMethod(Object p,Method m,Object[] a){
@@ -230,6 +240,7 @@ public final class LegendaryExpansion {
       Map<String,Long> m=timeouts.get(id(p));if(m!=null)m.put(k,Math.max(now(),m.getOrDefault(k,now())-millis));
     }
     private void handle(Object event){
+      LegendaryStorageGuard.handle(event,plugin);
       String name=event.getClass().getSimpleName();
       switch(name){
         case "PlayerSwapHandItemsEvent"->swap(event);
@@ -446,6 +457,7 @@ public final class LegendaryExpansion {
       if(!id.equals("parallax")){addEnchant(stack,"UNBREAKING",3);addEnchant(stack,"MENDING",1);}
       if(id.equals("parallax"))addEnchant(stack,"INFINITY",1);
       if(id.equals("crescendo"))addEnchant(stack,"SHARPNESS",4);
+      if(id.equals("deadpoint") || id.equals("flicker"))addEnchant(stack,"SHARPNESS",5);
       if(id.equals("faultline"))addEnchant(stack,"DENSITY",2);
       if(id.equals("deadpoint"))addEnchant(stack,"LUNGE",3);
       Object m=call(stack,"getItemMeta");
@@ -457,6 +469,7 @@ public final class LegendaryExpansion {
       if(id.equals("deadpoint"))attributes(m,8,1.0);
       if(id.equals("flicker"))attributes(m,6,2.0);
       call(stack,"setItemMeta",m);
+      UnifiedLegendaryLore.refreshItem(stack,0,plugin);
       return stack;
     }
     private List<String> lore(String id,boolean test){return lore(id,test,0);}
@@ -985,86 +998,3 @@ public final class LegendaryExpansion {
       final UUID arrow;final Object owner;final long start;final double force;
       boolean bounced,redirected,crossfire;
       Shot(UUID arrow,Object owner,double force){this.arrow=arrow;this.owner=owner;this.force=force;this.start=now();}
-    }
-    private void shoot(Object e){
-      Object bow=maybe(e,"getBow");if(!"parallax".equals(relic(bow)))return;
-      Object p=call(e,"getEntity");if(!player(p))return;
-      cancel(e); // Vanilla consumes neither player ammunition nor phantom ammunition.
-      if(!ready(p,"parallax_shot")){send(p,"&7Parallax is reloading.");return;}
-      double power=number(call(e,"getForce"));launchArrow(p,Math.max(.1,power));
-    }
-    private void launchArrow(Object p,double force){
-      if(!ready(p,"parallax_shot"))return;
-      try{
-        Class<?> arrowType=Class.forName("org.bukkit.entity.Arrow");Object projectile=call(p,"launchProjectile",arrowType);
-        double speed=1.0+2.1*force;call(projectile,"setVelocity",vec(p,speed));
-        maybe(projectile,"setCritical",force>.92);
-        Object pickup=Enum.valueOf((Class)Class.forName("org.bukkit.entity.AbstractArrow$PickupStatus").asSubclass(Enum.class),"DISALLOWED");
-        call(projectile,"setPickupStatus",pickup);
-        Shot shot=new Shot(id(projectile),p,force);
-        shot.crossfire=crossfireArmed.getOrDefault(id(p),0L)>now();
-        if(shot.crossfire){crossfireArmed.remove(id(p));conjureArchers(p);visual(projectile,"parallax_beam",10);}
-        if(arcshiftArmed.getOrDefault(id(p),0L)>now()){
-          arcshiftArmed.remove(id(p));controlledArrow.put(id(p),shot.arrow);cooldown(p,"arcshift",20);
-        }
-        arrows.put(shot.arrow,shot);
-        cooldown(p,"parallax_shot",10);
-        sound(p,shot.crossfire?"howluma:ability.parallax":"ENTITY_ARROW_SHOOT",1.35f,shot.crossfire?1.0f:.8f);
-        particle(p,"CRIT",12,.15,.12,.15);
-      }catch(Throwable err){log.warning("Parallax shot failed: "+err);}
-    }
-    private void impact(Object e){
-      Object proj=call(e,"getEntity");Shot shot=arrows.get(id(proj));if(shot==null)return;
-      Object block=maybe(e,"getHitBlock");
-      if(block!=null && !shot.bounced){
-        Object face=maybe(e,"getHitBlockFace");
-        Object normal=face==null?null:maybe(face,"getDirection");
-        if(normal!=null){
-          Object v=call(proj,"getVelocity");double nx=number(call(normal,"getX")),ny=number(call(normal,"getY")),nz=number(call(normal,"getZ"));
-          double vx=number(call(v,"getX")),vy=number(call(v,"getY")),vz=number(call(v,"getZ"));
-          double dot=vx*nx+vy*ny+vz*nz;
-          // Reflect against the impacted face normal, retaining 75 percent speed.
-          Object reflected=call(v,"clone");call(reflected,"setX",(vx-2*dot*nx)*.75);
-          call(reflected,"setY",(vy-2*dot*ny)*.75);call(reflected,"setZ",(vz-2*dot*nz)*.75);
-          Object shooter=shot.owner;
-          try{
-            Object projectile=call(shooter,"launchProjectile",Class.forName("org.bukkit.entity.Arrow"));
-            Object near=call(proj,"getLocation");call(near,"add",nx*.5,ny*.5,nz*.5);
-            call(projectile,"teleport",near);call(projectile,"setVelocity",reflected);
-            Object pickup=Enum.valueOf((Class)Class.forName("org.bukkit.entity.AbstractArrow$PickupStatus").asSubclass(Enum.class),"DISALLOWED");
-            call(projectile,"setPickupStatus",pickup);
-            Shot bounced=new Shot(id(projectile),shooter,shot.force);bounced.bounced=true;bounced.crossfire=shot.crossfire;bounced.redirected=shot.redirected;
-            arrows.put(bounced.arrow,bounced);controlledArrow.put(id(shooter),bounced.arrow);
-            visual(proj,"parallax_ricochet",12);sound(proj,"BLOCK_AMETHYST_BLOCK_HIT",1.1f,1.25f);
-          }catch(Throwable ignored){}
-        }
-      }
-      arrows.remove(shot.arrow);controlledArrow.remove(id(shot.owner),shot.arrow);
-    }
-    private void conjureArchers(Object p){
-      Object world=call(p,"getWorld"),origin=call(p,"getLocation"),v=vector(p);
-      double x=number(call(v,"getZ")),z=-number(call(v,"getX"));double mag=Math.max(.01,Math.hypot(x,z));
-      for(int s:new int[]{-1,1}){
-        Object pos=call(call(origin,"clone"),"add",s*x/mag*1.45,1.0,s*z/mag*1.45);
-        display(world,pos,"parallax_archer",40);
-      }
-    }
-    private void chain(Object source,Object first,int remaining){
-      if(remaining<=0||!player(first))return;
-      Object w=call(first,"getWorld");Object selected=null;double dist=5.75;
-      UUID owner=id(source);Map<UUID,Long> attacked=bladeVictims.computeIfAbsent(owner,x->new HashMap<>());
-      attacked.put(id(first),now()+2500);
-      for(Object p:players(w))if(!id(p).equals(id(first))&&!id(p).equals(owner)
-          && attacked.getOrDefault(id(p),0L)<now()){
-        double d=distance(first,p);if(d<dist){dist=d;selected=p;}
-      }
-      if(selected==null)return;
-      attacked.put(id(selected),now()+2500);
-      Object target=selected;
-      sound(target,"BLOCK_AMETHYST_BLOCK_RESONATE",1.2f,.85f+remaining*.14f);
-      visual(target,"parallax_beam",12);particle(target,"END_ROD",16,.25,.35,.25);
-      hurt(source,target,Math.max(2.0,remaining*2.0));
-      runLater(4,()->chain(source,target,remaining-1));
-    }
-
-}
