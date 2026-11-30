@@ -198,6 +198,7 @@ public final class CombatManager implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onAttemptMaceSmash(EntityAttemptSmashAttackEvent event) {
+        if (dev.howluma.spreecore.expansion.LegendaryExpansion.bypassMace(event)) return;
         if (event.getEntity() instanceof Player attacker
                 && event.getWeapon().getType() == Material.MACE
                 && !plugin.progression().hasPrivilege(attacker,"mace_wielder")) {
