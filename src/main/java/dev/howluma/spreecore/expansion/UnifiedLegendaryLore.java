@@ -15,7 +15,9 @@ public final class UnifiedLegendaryLore {
   private record Skill(String name, String[] detail, String unlockKey, String activationOverride, String cooldownKey, int defaultCooldown) {}
   private record Weapon(String id, String title, String tint, String kind, String base,
                         Skill[] abilities) {}
-  private static final String DIV = "&8&m----------------------------";
+  private static final String DIV = "&m----------------------------";
+  /** One layout, but borders and unlock styling are tinted for each relic. */
+  private static String divider(Weapon w){return w.tint+DIV+"&r";}
   private static final String[] SLOTS={"Passive", "Offhand", "Passive", "Sneak + Offhand"};
   private static final int[] DEFAULT_UNLOCK={0,3,5,7};
   private static final Map<String,Weapon> CATALOG = new LinkedHashMap<>();
@@ -66,27 +68,27 @@ public final class UnifiedLegendaryLore {
       s("Relentless","Sustained attacks grant a speed boost.","Keep the combo active to retain it.","relentless-unlock"),
       cd(s("Bloodstorm","Create combat echoes during a barrage.","Echoes repeat part of your damage.","bloodstorm-unlock"),"bloodstorm-cooldown-seconds",75));
     // New legendaries agreed in the 2.1.x expansion discussions.
-    add("deadpoint","Deadpoint","&3","Spear","8 damage  /  1.0 speed",
-      cd(s("Vanguard","Lunge III, once every 10 seconds.","Normal jab and charge remain usable."),null,10),
+    add("deadpoint","Deadpoint","&3","Spear","Spear mastery / momentum",
+      cd(s("Vanguard","Lunge forward once every 10 seconds.","Jabs and charges still work while recharging."),null,10),
       cd(s("Riposte","Block 50% of an incoming attack.","Next jab (5s) sends a pushing phantom thrust."),null,22),
       s("Sweet Spot","Maximum-range jabs gain bonus damage.","Accurate jabs shorten Lunge cooldown."),
       cd(s("Breakneck","Dash with a prepared spear charge.","Maximum 7 actual hearts per charge."),null,45));
-    add("faultline","Faultline","&b","Mace","Density II  /  4-heart hit cap",
+    add("faultline","Faultline","&b","Mace","Seismic impacts / aerial combat",
       s("Unrelenting Impact","No special mace cooldown between smashes.","Direct hits cap at 4 actual hearts."),
       cd(s("Upheaval","Launch enemies and yourself upward.","Prepare an immediate aerial smash."),null,22),
-      s("Second Wind","Gain Wind Burst I for chained smashes.","Reposition after successful impacts."),
+      s("Second Wind","Smashes burst you into the air again.","Chain aerial hits with precise timing."),
       cd(s("Earthsplitter","Send three widening seismic waves.","Launch enemies without breaking terrain."),null,60));
-    add("parallax","Parallax","&6","Bow","No ammo  /  10s firing cooldown",
-      cd(s("Bankshot","Fully charged hits deal about 3 hearts.","Arrows can bounce off terrain once."),null,10),
+    add("parallax","Parallax","&6","Bow","Long-range trickshots / precision",
+      cd(s("Bankshot","Arrows can bounce off terrain once.","No ammunition needed; aim each shot carefully."),null,10),
       cd(s("Arcshift","Redirect one arrow while airborne.","Re-aim manually; no target homing."),null,20),
       s("Deadeye","Ricochets and redirects hit harder.","Successful trickshots reduce cooldown."),
       cd(s("Crossfire","Summon two spectral archers at your sides.","Merged beam chains between nearby foes."),null,60));
-    add("crescendo","Crescendo","&e","Staff","Sharpness IV netherite equivalent",
+    add("crescendo","Crescendo","&e","Staff","Spellcraft / precision",
       s("Spellweave","Every third melee hit sends a slash.","Slash travels five blocks forward."),
       cd(s("Runebreak","Release a piercing magical crescent.","Aimed spell, no prior charges needed."),null,16),
       cd(s("Harmonic Guard","Two quick hits create a short barrier.","Absorbs up to 1.5 hearts of damage."),null,20),
       cd(s("Grand Finale","Summon three separately aimed blades.","Their combined hit damage is capped."),null,55));
-    add("flicker","Flicker","&a","Dagger","6 damage  /  2.0 speed",
+    add("flicker","Flicker","&a","Dagger","Feints / fast precision",
       cd(s("Blindside","Strike from a side or rear angle.","Flanking hits receive bonus damage."),null,5),
       cd(s("Feintstep","Dash four blocks along your movement.","Leave a short-lived spectral decoy."),null,18),
       cd(s("Quickdraw","Switch from a different weapon to prime.","Next dagger hit partially bypasses armor."),null,10),
@@ -150,22 +152,22 @@ public final class UnifiedLegendaryLore {
     int level=Math.max(0,spree);
     List<String> out=new ArrayList<>(36);
     out.add(tabulate("&8&lLEGENDARY &8| "+weapon.tint+"&l"+weapon.title.toUpperCase(Locale.ROOT)));
-    out.add(tabulate("&7"+weapon.kind+" &8| &f"+weapon.base));
-    out.add(tabulate(DIV));
-    out.add(tabulate("&7ABILITY PROGRESSION &8| &fSpree "+level));
+    out.add(tabulate("&7"+weapon.kind+" &8| &7Legendary Weapon"));
+    out.add(tabulate(divider(weapon)));
+    out.add(tabulate(weapon.tint+"&lABILITY PROGRESSION &8| &fSpree "+level));
     for(int i=0;i<4;i++){
       Skill skill=weapon.abilities[i];int at=unlock(weapon,i,plugin);boolean open=test || level>=at;
       out.add("");
-      out.add(tabulate((open?"&a+":"&c-")+" &8| "+(open?weapon.tint:"&8")+"&l"+skill.name.toUpperCase(Locale.ROOT)
+      out.add(tabulate((open?weapon.tint+"+":"&8-")+" &8| "+(open?weapon.tint:"&8")+"&l"+skill.name.toUpperCase(Locale.ROOT)
           +" &8[&f"+at+"&8]"));
       out.add(tabulate("&8"+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)
-          +" &8| "+(open?"&aUNLOCKED":"&cLOCKED")));
+          +" &8| "+(open?weapon.tint+"UNLOCKED":"&cLOCKED")));
       for(String line:skill.detail)out.add(tabulate((open?"&7":"&8")+line));
       int seconds=cooldown(weapon,skill,plugin);
       if(seconds>0)out.add(tabulate("&8Cooldown &8| "+(open?"&f":"&8")+seconds+"s"));
       if(!open)out.add(tabulate("&8Requires &fSpree "+at));
     }
-    out.add("");out.add(tabulate(DIV));
+    out.add("");out.add(tabulate(divider(weapon)));
     if(test)out.add(tabulate("&b&lTEST COPY &8| &7All abilities unlocked"));
     else out.add(tabulate("&8Current Spree &8| &f"+level));
     return Collections.unmodifiableList(out);
@@ -204,44 +206,126 @@ public final class UnifiedLegendaryLore {
       List<String> expected=render(id,streak,test,plugin);
       Object old=invokeQuiet(meta,"getLore");
       boolean loreChanged=!expected.equals(old);
-      boolean enchantChanged=ensureHiddenSharpness(meta,canonicalId(id));
-      if(!loreChanged && !enchantChanged)return false;
+      boolean metaChanged=ensureVisualMetadata(meta,canonicalId(id)) | ensureCombatAttributes(meta,canonicalId(id));
+      // Copper is accessible without Netherite progression. Convert existing
+      // new-legendary swords/spears while keeping the serialized item metadata.
+      boolean copperChanged=upgradeCopperBase(stack,id);
+      if(!loreChanged && !metaChanged && !copperChanged)return false;
       if(loreChanged)invoke(meta,"setLore",expected);
       invoke(stack,"setItemMeta",meta);
       return true;
     }catch(Throwable ignored){return false;}
   }
   /**
-   * Deadpoint and Flicker retain custom BASE attributes (8/1.0 and 6/2.0)
-   * AND actual, hidden Sharpness V. This repairs previously issued items too.
-   * Do not apply to Crescendo: it deliberately uses Sharpness IV.
+   * Central styling, independent of ability unlocks. Items never display
+   * vanilla attribute/enchantment tooltip rows or enchant glint; actual
+   * enchantments and attributes remain present and functional.
    */
-  private static boolean ensureHiddenSharpness(Object meta,String id){
-    if(!"deadpoint".equals(id) && !"flicker".equals(id))return false;
-    boolean modified=false;
-    try {
-      Class<?> enchantClass=Class.forName("org.bukkit.enchantments.Enchantment");
-      Object sharp=invokestaticField(enchantClass,"SHARPNESS");
-      if(sharp==null){
-        Object key=namespacedKey("minecraft","sharpness",null);
-        sharp=invokeStatic(enchantClass,"getByKey",key);
+  public static void decorateNativeModel(Object meta,String name){
+    String id=canonicalId(name);
+    if(!CATALOG.containsKey(id))return;
+    ensureVisualMetadata(meta,id);
+  }
+  private static String modelId(String id){return switch(id){
+    case "tundra"->"tundra_tanto";
+    case "butcherer"->"blood_butcher";
+    case "aquafier"->"aquafier";
+    case "bloodsbane"->"bloods_bane";
+    default->id;
+  };}
+  private static boolean ensureVisualMetadata(Object meta,String id){
+    boolean changed=false;
+    try{
+      Object model=namespacedKey("howluma",modelId(id),null);
+      Object old=invokeQuiet(meta,"getItemModel");
+      if(!model.equals(old)){invoke(meta,"setItemModel",model);changed=true;}
+    }catch(Throwable ignored){}
+    try{
+      Object glint=invokeQuiet(meta,"getEnchantmentGlintOverride");
+      if(!Boolean.FALSE.equals(glint)){
+        invoke(meta,"setEnchantmentGlintOverride",Boolean.FALSE);changed=true;
       }
-      if(sharp!=null){
-        Object have=invokeQuiet(meta,"getEnchantLevel",sharp);
-        if(!(have instanceof Number) || ((Number)have).intValue()!=5){
-          invoke(meta,"addEnchant",sharp,5,true);modified=true;
-        }
-      }
+    }catch(Throwable ignored){}
+    try{
       Class<?> flags=Class.forName("org.bukkit.inventory.ItemFlag");
       Object active=invokeQuiet(meta,"getItemFlags");
-      for(String name:new String[]{"HIDE_ENCHANTS","HIDE_ATTRIBUTES"}){
-        Object flag=Enum.valueOf((Class)flags.asSubclass(Enum.class),name);
+      for(String name:new String[]{"HIDE_ENCHANTS","HIDE_ATTRIBUTES","HIDE_STORED_ENCHANTS","HIDE_ADDITIONAL_TOOLTIP"}){
+        Object flag;
+        try{flag=Enum.valueOf((Class)flags.asSubclass(Enum.class),name);}
+        catch(IllegalArgumentException unsupported){continue;}
         if(active instanceof Set<?> set && set.contains(flag))continue;
         Object array=Array.newInstance(flags,1);Array.set(array,0,flag);
-        invoke(meta,"addItemFlags",array);modified=true;
+        invoke(meta,"addItemFlags",array);changed=true;
       }
-    }catch(Throwable ignored){/* Older mock APIs may not have Bukkit enchantment objects. */}
-    return modified;
+    }catch(Throwable ignored){}
+    // Preserve the two deliberately enchanted melee weapon variants.
+    if("deadpoint".equals(id)||"flicker".equals(id)){
+      try{
+        Class<?> enchants=Class.forName("org.bukkit.enchantments.Enchantment");
+        Object sharp=invokestaticField(enchants,"SHARPNESS");
+        if(sharp==null)sharp=invokeStatic(enchants,"getByKey",namespacedKey("minecraft","sharpness",null));
+        if(sharp!=null){Object level=invokeQuiet(meta,"getEnchantLevel",sharp);
+          if(!(level instanceof Number)||((Number)level).intValue()!=5){invoke(meta,"addEnchant",sharp,5,true);changed=true;}}
+      }catch(Throwable ignored){}
+    }
+    return changed;
+  }
+  /** Preserve agreed weapon attack stats even for migrated Netherite copies. */
+  private static boolean ensureCombatAttributes(Object meta,String id){
+    final double damage,speed;
+    switch(id){
+      case "deadpoint" -> {damage=8;speed=1.0;}
+      case "flicker" -> {damage=6;speed=2.0;}
+      case "crescendo" -> {damage=8;speed=1.6;}
+      default -> {return false;}
+    }
+    try{
+      Class<?> attr=Class.forName("org.bukkit.attribute.Attribute");
+      Object dmg=invokestaticField(attr,"ATTACK_DAMAGE"),spd=invokestaticField(attr,"ATTACK_SPEED");
+      if(dmg==null)dmg=invokestaticField(attr,"GENERIC_ATTACK_DAMAGE");
+      if(spd==null)spd=invokestaticField(attr,"GENERIC_ATTACK_SPEED");
+      if(dmg==null||spd==null)return false;
+      Class<?> mod=Class.forName("org.bukkit.attribute.AttributeModifier");
+      Class<?> operation=Class.forName("org.bukkit.attribute.AttributeModifier$Operation");
+      Class<?> group=Class.forName("org.bukkit.inventory.EquipmentSlotGroup");
+      Object add=Enum.valueOf((Class)operation.asSubclass(Enum.class),"ADD_NUMBER");
+      Object hand=invokestaticField(group,"MAINHAND");if(hand==null)hand=invokestaticField(group,"HAND");
+      Constructor<?> ctor=mod.getConstructor(Class.forName("org.bukkit.NamespacedKey"),double.class,operation,group);
+      Object[] attrs={dmg,spd};String[] keys={"expansion_damage","expansion_speed"};
+      double[] amounts={damage-1,speed-4};
+      boolean changed=false;
+      for(int i=0;i<2;i++){
+        Object targetKey=namespacedKey("spreecore",keys[i],null);
+        Object existing=invokeQuiet(meta,"getAttributeModifiers",attrs[i]);
+        boolean present=false;
+        if(existing instanceof Iterable<?> mods){
+          for(Object entry:mods){Object key=invokeQuiet(entry,"getKey");
+            if(targetKey.equals(key)){present=true;break;}
+          }
+        }
+        if(!present){
+          Object m=ctor.newInstance(targetKey,amounts[i],add,hand);
+          invoke(meta,"addAttributeModifier",attrs[i],m);changed=true;
+        }
+      }
+      return changed;
+    }catch(Throwable ignored){return false;}
+  }
+  private static boolean upgradeCopperBase(Object stack,String id){
+    String wanted=switch(id){
+      case "deadpoint"->"COPPER_SPEAR";
+      case "crescendo","flicker"->"COPPER_SWORD";
+      default->null;
+    };
+    if(wanted==null)return false;
+    try{
+      Object prev=invoke(stack,"getType");
+      if(wanted.equals(String.valueOf(prev)))return false;
+      Class<?> material=Class.forName("org.bukkit.Material");
+      Object next=Enum.valueOf((Class)material.asSubclass(Enum.class),wanted);
+      invoke(stack,"setType",next);
+      return true;
+    }catch(Throwable ignored){return false;}
   }
   private static Object invokestaticField(Class<?> type,String name){
     try{return type.getField(name).get(null);}catch(Throwable ignored){return null;}
