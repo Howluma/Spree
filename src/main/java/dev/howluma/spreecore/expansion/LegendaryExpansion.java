@@ -77,6 +77,61 @@ public final class LegendaryExpansion {
       try { ext.register();ext.wrapCommand();ext.runTimer(10L,10L,ext::heartbeat);ext.log.info("[Legendary Expansion] Five new weapons and tier handlers registered."); }
       catch(Throwable ex){ ext.log.severe("[Legendary Expansion] Startup failed: "+ex);ex.printStackTrace(); }
     }
+    /** Adapter for the original native LegendaryManager; null means an original legendary. */
+    /** Native 27-slot browser: old seven on the middle row, five new on the bottom row. */
+    public static int menuSlot(int index){return index<7?10+index:19+index-7;}
+    public static int menuIndex(int slot){if(slot>=10&&slot<=16)return slot-10;if(slot>=19&&slot<=23)return 7+slot-19;return -1;}
+    public static Object createForType(Object type,boolean test){
+      if(instance==null||type==null)return null;
+      try {
+        Object field=type.getClass().getField("id").get(type);
+        String id=String.valueOf(field);
+        return instance.known(id)?instance.create(id,test):null;
+      }catch(Throwable error){instance.log.warning("Native legendary creation failed: "+error);return null;}
+    }
+    public static Object loreForType(Object type,boolean test){
+      if(instance==null||type==null)return null;
+      try {
+        String id=String.valueOf(type.getClass().getField("id").get(type));
+        return instance.known(id)?instance.lore(id,test):null;
+      }catch(Throwable error){instance.log.warning("Native legendary lore failed: "+error);return null;}
+    }
+    /** Real legacy ability cooldowns call this method only after an active is used. */
+    public static void legacyActivated(Object player,Object type){
+      if(instance==null||type==null||player==null)return;
+      try {String id=String.valueOf(type.getClass().getField("id").get(type));instance.legacyCast(player,id);}
+      catch(Throwable e){instance.log.warning("Legacy active visual skipped: "+e);}
+    }
+    private void legacyCast(Object p,String type){
+      String fx=switch(type){
+        case "tundra"->"tundra_freeze";case "butcherer"->"blood_butcher_cleave";
+        case "stormbreaker"->"stormbreaker_cloud";case "aquafier"->"aquifer_wave";
+        case "darkheart"->"darkheart_sweep";case "hailstorm"->"hailstorm_frenzy";
+        default->null;
+      };
+      if(fx==null)return;
+      String snd=switch(type){
+        case "tundra"->"howluma:ability.tundra";case "butcherer"->"howluma:ability.butcherer";
+        case "stormbreaker"->"howluma:ability.stormbreaker";case "aquafier"->"howluma:ability.aquifer";
+        case "darkheart"->"howluma:ability.darkheart";case "hailstorm"->"howluma:ability.hailstorm";
+        default->"ENTITY_EXPERIENCE_ORB_PICKUP";
+      };
+      visual(p,fx,16);particle(p,"ENCHANT",18,.7,.6,.7);sound(p,snd,1.0f,1.0f);
+    }
+    /** Emitted by the native Hailstorm implementation for actual summoned ice bullets. */
+    public static void hailstormFired(Object player){
+      if(instance==null||player==null)return;
+      try{
+        Object eye=call(player,"getEyeLocation");Object v=call(eye,"getDirection");
+        Object position=call(call(eye,"clone"),"add",call(v,"multiply",1.0));
+        instance.display(call(player,"getWorld"),position,"hailstorm_bullet",9);
+        instance.particle(player,"SNOWFLAKE",6,.15,.1,.15);
+        if(instance.ready(player,"hailstorm_impact_sound")){
+          instance.cooldown(player,"hailstorm_impact_sound",0.26);
+          instance.sound(player,"howluma:ability.hailstorm",.8f,1.0f);
+        }
+      }catch(Throwable ignore){}
+    }
     public static boolean bypassMace(Object event){
       LegendaryExpansion ext=instance;
       if(ext==null||event==null)return false;
@@ -112,6 +167,9 @@ public final class LegendaryExpansion {
       String[] events={"org.bukkit.event.player.PlayerSwapHandItemsEvent", "org.bukkit.event.player.PlayerInteractEvent",
           "org.bukkit.event.player.PlayerItemHeldEvent", "org.bukkit.event.entity.EntityDamageByEntityEvent",
           "org.bukkit.event.entity.EntityShootBowEvent", "org.bukkit.event.entity.ProjectileHitEvent",
+          "org.bukkit.event.entity.ProjectileLaunchEvent",
+          "org.bukkit.event.inventory.InventoryClickEvent", "org.bukkit.event.inventory.InventoryDragEvent",
+          "org.bukkit.event.player.PlayerDropItemEvent", "org.bukkit.event.entity.PlayerDeathEvent",
           "org.bukkit.event.player.PlayerJoinEvent", "org.bukkit.event.player.PlayerQuitEvent"};
       for(String event:events){
         Class<?> eventType=Class.forName(event);
@@ -197,10 +255,15 @@ public final class LegendaryExpansion {
         case "EntityDamageByEntityEvent"->damage(event);
         case "EntityShootBowEvent"->shoot(event);
         case "ProjectileHitEvent"->impact(event);
+        case "ProjectileLaunchEvent"->projectileLaunch(event);
+        case "InventoryClickEvent"->virtualAmmoClick(event);
+        case "InventoryDragEvent"->virtualAmmoDrag(event);
+        case "PlayerDropItemEvent"->virtualAmmoDrop(event);
+        case "PlayerDeathEvent"->virtualAmmoDeath(event);
         case "PlayerJoinEvent"->runLater(3,()->{
-          Object p=maybe(event,"getPlayer");if(p!=null)sync(p);
+          Object p=maybe(event,"getPlayer");if(p!=null){purgeVirtualAmmo(p);sync(p);}
         });
-        case "PlayerQuitEvent"->{Object p=call(event,"getPlayer");UUID u=id(p);dummyArrowSlots.remove(u);controlledArrow.remove(u);}
+        case "PlayerQuitEvent"->{Object p=call(event,"getPlayer");UUID u=id(p);removeAmmo(p);controlledArrow.remove(u);}
       }
     }
     private void send(Object receiver,String message){maybe(receiver,"sendMessage",colors(message));}
@@ -211,7 +274,8 @@ public final class LegendaryExpansion {
     }
     private void sound(Object subject,String name,float vol,float pitch){
       try{
-        Object w=call(subject,"getWorld");Object location=call(subject,"getLocation");
+        Object w=call(subject,"getWorld"),location=call(subject,"getLocation");
+        if(name.indexOf(':')>=0){call(w,"playSound",location,name,vol,pitch);return;}
         Object snd=Enum.valueOf((Class)Class.forName("org.bukkit.Sound").asSubclass(Enum.class),name);
         call(w,"playSound",location,snd,vol,pitch);
       }catch(Throwable ignored){}
@@ -272,6 +336,7 @@ public final class LegendaryExpansion {
         for(Object p:ps){
           String r=relic(main(p));
           if("parallax".equals(r))maintainAmmo(p);else removeAmmo(p);
+          if(!"flicker".equals(r))lastOtherHeld.putIfAbsent(id(p),now());
           if("deadpoint".equals(r))syncLunge(p);
           if("faultline".equals(r)){syncWindBurst(p);afterSmash(p);}
           if(known(r))refreshLore(p,r);
@@ -425,8 +490,19 @@ public final class LegendaryExpansion {
         call(call(player,"getInventory"),"setItemInMainHand",stack);
       }catch(Throwable err){log.warning("Cannot refresh new legendary lore: "+err);}
     }
-    // All incoming old lore continues to use its existing SpreeCore tier descriptions.
-    // New items deliberately use the same header, divider, lock-marker, and four-tier scheme.
+    // All new items share the exact original LegendaryLore1866 header and four-tier layout.
+    // Existing legacy lore is normalized by normalizeLegacyLore on the native creation path.
+    public static List<String> normalizeLegacyLore(List<String> raw){
+      if(raw==null||raw.isEmpty())return raw;
+      // Preserve ability descriptions, formatting and effects, standardizing the heading
+      // across the old and the five new weapons. Never invent/remove old abilities.
+      List<String> result=new ArrayList<>(raw);
+      result.set(0,loreLine("&8&lLEGENDARY &8| &7Ability Progression"));
+      if(result.size()>1){String second=result.get(1).replaceAll("\u00a7[0-9a-fk-orx]","").trim();
+        if(second.startsWith("---"))result.set(1,loreLine("&8&m----------------------------"));
+      }
+      return result;
+    }
 
     private boolean cancelled(Object e){return Boolean.TRUE.equals(maybe(e,"isCancelled"));}
     private void cancel(Object e){maybe(e,"setCancelled",true);}
@@ -474,7 +550,7 @@ public final class LegendaryExpansion {
           if(!ready(p,"riposte")){send(p,"&7Riposte is recharging.");return;}
           cooldown(p,"riposte",22);
           counterUntil.put(id(p),now()+1250);
-          sound(p,"ITEM_SHIELD_BLOCK",1.2f,.72f);particle(p,"ENCHANT",14,.35,.7,.35);
+          sound(p,"howluma:ability.deadpoint",1.2f,.9f);particle(p,"ENCHANT",14,.35,.7,.35);
           visual(p,"phantom_thrust",8);send(p,"&3Riposte armed! &7Parry the next hit.");
         }
         case "faultline"->{
@@ -505,7 +581,7 @@ public final class LegendaryExpansion {
           if(!unlocked(p,3)){send(p,"&7Runebreak unlocks at spree 3.");return;}
           if(!ready(p,"runebreak")){send(p,"&7Runebreak is recharging.");return;}
           cooldown(p,"runebreak",16);
-          sweep(p,12,1.55,4.0,"crescendo_slash","ENTITY_EVOKER_CAST_SPELL");
+          sweep(p,12,1.55,4.0,"crescendo_slash","howluma:ability.crescendo");
         }
         case "flicker"->{
           if(!unlocked(p,3)){send(p,"&7Feintstep unlocks at spree 3.");return;}
@@ -522,14 +598,17 @@ public final class LegendaryExpansion {
           cooldown(p,"breakneck",45);breakneckUntil.put(id(p),now()+850);
           Object v=vec(p,2.45);maybe(v,"setY",.11);
           call(p,"setVelocity",v);
-          sound(p,"ENTITY_BREEZE_WIND_BURST",1.4f,.62f);
+          sound(p,"howluma:ability.deadpoint_dash",1.4f,1.0f);
           visual(p,"deadpoint_dash",10);particle(p,"CLOUD",25,.6,.2,.6);
+          for(int trail=1;trail<=5;trail++)runLater(trail*2,()->{
+            if(breakneckUntil.getOrDefault(id(p),0L)>now())visual(p,"deadpoint_dash",6);
+          });
         }
         case "faultline"->{
           if(!ready(p,"earthsplitter"))return;
           cooldown(p,"earthsplitter",60);
           Set<UUID> hit=new HashSet<>();
-          sound(p,"ENTITY_WARDEN_SONIC_BOOM",1.7f,.68f);
+          sound(p,"howluma:ability.faultline",1.7f,1.0f);
           for(int i=1;i<=3;i++){
             int wave=i;runLater(i*8,()->{
               Object world=call(p,"getWorld"),look=vector(p),loc=call(p,"getLocation");
@@ -545,7 +624,7 @@ public final class LegendaryExpansion {
         case "parallax"->{
           if(!ready(p,"crossfire"))return;
           cooldown(p,"crossfire",60);crossfireArmed.put(id(p),now()+15000);
-          sound(p,"ENTITY_EVOKER_PREPARE_ATTACK",1.0f,.65f);
+          sound(p,"howluma:ability.parallax",1.0f,1.0f);
           send(p,"&6Crossfire armed! &7Your next arrow merges with two spectral archers.");
           conjureArchers(p);
         }
@@ -553,14 +632,14 @@ public final class LegendaryExpansion {
           if(!ready(p,"grandfinale"))return;
           cooldown(p,"grandfinale",55);bladesLeft.put(id(p),3);bladesUntil.put(id(p),now()+6000);finaleDamage.remove(id(p));
           send(p,"&eGrand Finale! &7Press F to fire each summoned blade.");
-          sound(p,"ENTITY_ILLUSIONER_PREPARE_MIRROR",1.5f,.75f);
+          sound(p,"howluma:ability.crescendo",1.5f,.85f);
           conjureBlades(p);
         }
         case "flicker"->{
           if(!ready(p,"bladewaltz"))return;
           cooldown(p,"bladewaltz",50);waltzUntil.put(id(p),now()+6000);
           waltzHits.put(id(p),0);waltzBoost(p,true);
-          sound(p,"ENTITY_PLAYER_ATTACK_SWEEP",1.6f,1.35f);
+          sound(p,"howluma:ability.flicker",1.2f,1.0f);
           visual(p,"flicker_cut",12);send(p,"&aBlade Waltz! &7Three empowered strikes for 6 seconds.");
           runLater(121,()->{waltzBoost(p,false);waltzUntil.remove(id(p));waltzHits.remove(id(p));});
         }
@@ -607,7 +686,9 @@ public final class LegendaryExpansion {
         return;
       }
       String relic=relic(main(damager));
-      if(!known(relic))return;
+      if(!known(relic)){
+        legacyImpact(damager,victim,relic);return;
+      }
       if("faultline".equals(relic))capFinal(e,8);
       if("deadpoint".equals(relic)){
         if(breakneckUntil.getOrDefault(id(damager),0L)>now())capFinal(e,14);
@@ -624,6 +705,28 @@ public final class LegendaryExpansion {
       }else if("flicker".equals(relic)){
         flickerStrike(damager,victim,e);
       }
+    }
+    private void legacyImpact(Object attacker,Object victim,String relic){
+      String fx=switch(relic){
+        case "tundra"->"tundra_freeze";case "butcherer"->"blood_butcher_cleave";
+        case "stormbreaker"->"stormbreaker_cloud";case "aquafier"->"aquifer_wave";
+        case "darkheart"->"darkheart_sweep";case "bloodsbane"->"bloodsbane_echo";
+        default->null;
+      };
+      if(fx==null||!ready(attacker,"legacy_hit_"+relic))return;
+      cooldown(attacker,"legacy_hit_"+relic,1.8);
+      visual(victim,fx,9);
+      if(relic.equals("bloodsbane")){
+        sound(victim,"howluma:ability.bloodsbane",.55f,1.2f);
+      }
+    }
+    private void projectileLaunch(Object e){
+      try{
+        Object projectile=call(e,"getEntity"),shooter=maybe(projectile,"getShooter");
+        if(shooter!=null&&player(shooter)&&"hailstorm".equals(relic(main(shooter)))){
+          visual(projectile,"hailstorm_bullet",6);
+        }
+      }catch(Throwable ignored){}
     }
     private final Map<UUID,Boolean> generatedAttack=new HashMap<>();
     private void hurt(Object from,Object target,double rawDamage){
@@ -668,7 +771,7 @@ public final class LegendaryExpansion {
       }
     }
     private void phantomThrust(Object p){
-      sound(p,"ENTITY_WARDEN_SONIC_BOOM",1f,1.65f);
+      sound(p,"howluma:ability.deadpoint",1f,1.3f);
       Object world=call(p,"getWorld");Object look=normalize(vector(p));Object base=call(p,"getEyeLocation");
       double dx=number(call(look,"getX")),dy=number(call(look,"getY")),dz=number(call(look,"getZ"));
       Set<UUID> hit=new HashSet<>();
@@ -684,7 +787,7 @@ public final class LegendaryExpansion {
       }
     }
     private void faultlineUpheaval(Object p){
-      Object world=call(p,"getWorld");sound(p,"ENTITY_IRON_GOLEM_ATTACK",1.3f,.55f);
+      Object world=call(p,"getWorld");sound(p,"howluma:ability.faultline",1.3f,.75f);
       visual(p,"faultline_launch",15);particle(p,"CLOUD",34,1.0,.2,1.0);
       Object eye=vector(p);double dx=number(call(eye,"getX")),dz=number(call(eye,"getZ"));
       for(Object v:players(world))if(!id(v).equals(id(p))&&distance(p,v)<4.4){
@@ -701,7 +804,8 @@ public final class LegendaryExpansion {
       int slot=((Number)call(e,"getNewSlot")).intValue();
       Object next=call(inv,"getItem",slot);String r=relic(next);
       String previous=lastHeld.getOrDefault(id(p),relic(main(p)));
-      if(!r.equals("flicker") && !r.equals(previous))lastOtherHeld.put(id(p),now());
+      if(!"flicker".equals(r) && "flicker".equals(previous))lastOtherHeld.put(id(p),now());
+      if(!"flicker".equals(r))lastOtherHeld.putIfAbsent(id(p),now());
       if("flicker".equals(r)&&!"flicker".equals(previous)&&unlocked(p,5)){
         if(now()-lastOtherHeld.getOrDefault(id(p),now())>=2000){
           quickdrawUntil.put(id(p),now()+2500);sound(p,"ITEM_ARMOR_EQUIP_CHAIN",.65f,1.7f);
@@ -758,7 +862,7 @@ public final class LegendaryExpansion {
       Object loc=call(p,"getLocation"),world=call(p,"getWorld");
       for(int i=-1;i<=1;i++){
         Object pos=call(call(loc,"clone"),"add",i*1.15,1.9,-.65);
-        display(world,pos,"crescendo_blade",18);
+        display(world,pos,"crescendo_blade",105);
       }
     }
     private void fireBlade(Object p){
@@ -806,7 +910,7 @@ public final class LegendaryExpansion {
         direction=call(velocity,"clone");call(direction,"setY",0.0);normalize(direction);call(direction,"multiply",1.45);
       }
       call(direction,"setY",.11);call(p,"setVelocity",direction);
-      sound(p,"ENTITY_ENDERMAN_TELEPORT",.55f,1.65f);particle(p,"CLOUD",21,.3,.45,.3);
+      sound(p,"howluma:ability.flicker",.9f,1.2f);particle(p,"CLOUD",21,.3,.45,.3);
       visual(atLocation(call(p,"getWorld"),base),"flicker_afterimage",28);
     }
     private void afterimage(Object p,Object pos){
@@ -863,6 +967,30 @@ public final class LegendaryExpansion {
         call(instance,"addModifier",add);
       }catch(Throwable ignored){}
     }
+    private void purgeVirtualAmmo(Object p){
+      Object inv=call(p,"getInventory");Object contents=call(inv,"getContents");
+      if(!(contents instanceof Object[] array))return;
+      for(int slot=0;slot<array.length;slot++)if("parallax_ammo".equals(relicAmmo(array[slot]))){
+        call(inv,"setItem",slot,(Object)null);
+      }
+      dummyArrowSlots.remove(id(p));
+    }
+    private void virtualAmmoClick(Object e){
+      if("parallax_ammo".equals(relicAmmo(maybe(e,"getCurrentItem"))) ||
+         "parallax_ammo".equals(relicAmmo(maybe(e,"getCursor"))))cancel(e);
+    }
+    private void virtualAmmoDrag(Object e){
+      if("parallax_ammo".equals(relicAmmo(maybe(e,"getOldCursor"))))cancel(e);
+    }
+    private void virtualAmmoDrop(Object e){
+      Object item=maybe(maybe(e,"getItemDrop"),"getItemStack");
+      if("parallax_ammo".equals(relicAmmo(item)))cancel(e);
+    }
+    private void virtualAmmoDeath(Object e){
+      Object drops=maybe(e,"getDrops");
+      if(drops instanceof Collection<?> collection){collection.removeIf(x->"parallax_ammo".equals(relicAmmo(x)));}
+      Object p=maybe(e,"getEntity");if(p!=null)dummyArrowSlots.remove(id(p));
+    }
     private void maintainAmmo(Object p){
       if(!"parallax".equals(relic(main(p))))return;
       Object inv=call(p,"getInventory");UUID owner=id(p);
@@ -901,7 +1029,6 @@ public final class LegendaryExpansion {
     }
     private void launchArrow(Object p,double force){
       if(!ready(p,"parallax_shot"))return;
-      cooldown(p,"parallax_shot",10);
       try{
         Class<?> arrowType=Class.forName("org.bukkit.entity.Arrow");Object projectile=call(p,"launchProjectile",arrowType);
         double speed=1.0+2.1*force;call(projectile,"setVelocity",vec(p,speed));
@@ -915,7 +1042,8 @@ public final class LegendaryExpansion {
           arcshiftArmed.remove(id(p));controlledArrow.put(id(p),shot.arrow);cooldown(p,"arcshift",20);
         }
         arrows.put(shot.arrow,shot);
-        sound(p,shot.crossfire?"ENTITY_WARDEN_SONIC_BOOM":"ENTITY_ARROW_SHOOT",1.35f,shot.crossfire?.55f:.8f);
+        cooldown(p,"parallax_shot",10);
+        sound(p,shot.crossfire?"howluma:ability.parallax":"ENTITY_ARROW_SHOOT",1.35f,shot.crossfire?1.0f:.8f);
         particle(p,"CRIT",12,.15,.12,.15);
       }catch(Throwable err){log.warning("Parallax shot failed: "+err);}
     }
@@ -952,7 +1080,7 @@ public final class LegendaryExpansion {
       double x=number(call(v,"getZ")),z=-number(call(v,"getX"));double mag=Math.max(.01,Math.hypot(x,z));
       for(int s:new int[]{-1,1}){
         Object pos=call(call(origin,"clone"),"add",s*x/mag*1.45,1.0,s*z/mag*1.45);
-        display(world,pos,"parallax_archer",32);
+        display(world,pos,"parallax_archer",40);
       }
     }
     private void chain(Object source,Object first,int remaining){
