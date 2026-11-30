@@ -337,7 +337,7 @@ public final class LegendaryExpansion {
     }
     private void heartbeat(){
       try{
-        boolean updateLore=(++loreCycles%4)==0;
+        boolean updateLore=(++loreCycles%2)==0;
         Object online=call(call(plugin,"getServer"),"getOnlinePlayers");if(!(online instanceof Collection<?> ps))return;
         for(Object p:ps){
           String r=relic(main(p));
@@ -449,13 +449,12 @@ public final class LegendaryExpansion {
     }
     private Object create(String id,boolean test){
       String material=switch(id){
-        case "deadpoint"->"NETHERITE_SPEAR";case "faultline"->"MACE";
-        case "parallax"->"BOW";case "crescendo","flicker"->"NETHERITE_SWORD";
+        case "deadpoint"->"COPPER_SPEAR";case "faultline"->"MACE";
+        case "parallax"->"BOW";case "crescendo","flicker"->"COPPER_SWORD";
         default->"STICK";
       };
       Object stack=newItem(material);
       if(!id.equals("parallax")){addEnchant(stack,"UNBREAKING",3);addEnchant(stack,"MENDING",1);}
-      if(id.equals("parallax"))addEnchant(stack,"INFINITY",1);
       if(id.equals("crescendo"))addEnchant(stack,"SHARPNESS",4);
       if(id.equals("deadpoint") || id.equals("flicker"))addEnchant(stack,"SHARPNESS",5);
       if(id.equals("faultline"))addEnchant(stack,"DENSITY",2);
@@ -468,6 +467,8 @@ public final class LegendaryExpansion {
       if(test)call(call(m,"getPersistentDataContainer"),"set",key("spreecore","test_copy"),pdcType("BYTE"),Byte.valueOf((byte)1));
       if(id.equals("deadpoint"))attributes(m,8,1.0);
       if(id.equals("flicker"))attributes(m,6,2.0);
+      // Copper sword appearance without losing Sharpness IV Netherite sword damage.
+      if(id.equals("crescendo"))attributes(m,8,1.6);
       call(stack,"setItemMeta",m);
       UnifiedLegendaryLore.refreshItem(stack,0,plugin);
       return stack;
