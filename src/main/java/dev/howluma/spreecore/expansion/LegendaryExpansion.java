@@ -56,7 +56,7 @@ public final class LegendaryExpansion {
     public static void install(Object plugin){
       if(instance!=null)return;
       LegendaryExpansion ext=new LegendaryExpansion(plugin);instance=ext;
-      try { ext.register();ext.wrapCommand();ext.runTimer(10L,10L,ext::heartbeat);ext.log.info("[Legendary Expansion] Five new weapons and tier handlers registered."); }
+      try { DarkheartEffects.install(plugin);ext.register();ext.wrapCommand();ext.runTimer(10L,10L,ext::heartbeat);ext.log.info("[SpreeCore] Legendary ability and UI parity active for all 12 weapons."); }
       catch(Throwable ex){ ext.log.severe("[Legendary Expansion] Startup failed: "+ex);ex.printStackTrace(); }
     }
     /** Adapter for the original native LegendaryManager; null means an original legendary. */
@@ -130,7 +130,7 @@ public final class LegendaryExpansion {
       if(ext!=null && !maceOverlayAllowed(player)) ext.maybe(player,"setCooldown",ext.material("MACE"),0);
     }
     public static void shutdown(Object plugin){
-      if(instance!=null){ instance.arrows.clear();instance.timeouts.clear();instance=null; }
+      if(instance!=null){ DarkheartEffects.shutdown();instance.arrows.clear();instance.timeouts.clear();instance=null; }
     }
     @SuppressWarnings({"rawtypes","unchecked"})
     private void register() throws Exception{
@@ -271,7 +271,15 @@ public final class LegendaryExpansion {
       final Object target=p;
       runLater(2L,()->UnifiedLegendaryLore.refreshPlayer(target,plugin,true));
     }
-    private void send(Object receiver,String message){maybe(receiver,"sendMessage",colors(message));}
+    /** Use the same action-bar feedback as the original legendary manager.
+     * Command senders that are not players still receive normal chat. */
+    private void send(Object receiver,String message){
+      if(player(receiver)){
+        try{invokeStatic("dev.howluma.spreecore.Text","action",receiver,message);return;}
+        catch(Throwable ignored){}
+      }
+      maybe(receiver,"sendMessage",colors(message));
+    }
     private static String colors(String s){return s.replace('&','\u00a7');}
     private static String loreLine(String raw){
       try{return (String)invokeStatic("dev.howluma.spreecore.LegendaryNamePalette","loreLine",raw);}
