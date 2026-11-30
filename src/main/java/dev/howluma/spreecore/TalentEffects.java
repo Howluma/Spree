@@ -141,6 +141,7 @@ public final class TalentEffects implements Listener {
      */
     @EventHandler(priority=EventPriority.HIGHEST)
     public void smash(EntityAttemptSmashAttackEvent e) {
+        if (dev.howluma.spreecore.expansion.LegendaryExpansion.bypassMace(e)) return;
         if (!(e.getEntity() instanceof Player attacker)
                 || e.getWeapon().getType() != Material.MACE
                 || !plugin.progression().hasPrivilege(attacker,"mace_wielder")
