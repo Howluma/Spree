@@ -9,6 +9,7 @@ public final class SpreeLorePatch212 {
   private static final String LIST="Ljava/util/List;";
   private static final String OBJECT="Ljava/lang/Object;";
   private static final String RENDER="("+OBJECT+"IZ"+OBJECT+")"+LIST;
+  private static final String RENDER_FALLBACK="("+LIST+OBJECT+"IZ"+OBJECT+")"+LIST;
   private static final String MANAGER="dev/howluma/spreecore/LegendaryManager";
   private static final String PLUGIN="dev/howluma/spreecore/SpreeCorePlugin";
   private static MethodVisitor begin(ClassVisitor v,int access,String name,String desc,String sig,String[] except){
@@ -36,6 +37,10 @@ public final class SpreeLorePatch212 {
         replaced[0]++;
         MethodVisitor m=super.visitMethod(access,method,desc,sig,except);
         m.visitCode();
+        boolean fallback = name.equals("dev/howluma/spreecore/FinalLegendaries1868")
+            || method.equals("replaceCreatedLore") || method.equals("replaceCreatedLoreOriginal1853")
+            || method.equals("replaceMigratedLore");
+        if(fallback)m.visitVarInsn(Opcodes.ALOAD,0);
         switch(name){
           case MANAGER -> {
             m.visitVarInsn(Opcodes.ALOAD,1);m.visitInsn(Opcodes.ICONST_0);m.visitVarInsn(Opcodes.ILOAD,2);
@@ -65,7 +70,8 @@ public final class SpreeLorePatch212 {
           }
           default->throw new IllegalArgumentException(name);
         }
-        m.visitMethodInsn(Opcodes.INVOKESTATIC,U,"render",RENDER,false);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC,U,fallback?"renderOrOriginal":"render",
+          fallback?RENDER_FALLBACK:RENDER,false);
         m.visitInsn(Opcodes.ARETURN);
         m.visitMaxs(0,0);m.visitEnd();
         return null; // consume the original implementation, not merely prepend a cosmetic format.
