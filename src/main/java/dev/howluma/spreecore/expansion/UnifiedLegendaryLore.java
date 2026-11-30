@@ -188,8 +188,16 @@ public final class UnifiedLegendaryLore {
       Object meta=invoke(stack,"getItemMeta");if(meta==null)return false;
       Object pdc=invoke(meta,"getPersistentDataContainer");if(pdc==null)return false;
       Object stringType=Class.forName("org.bukkit.persistence.PersistentDataType").getField("STRING").get(null);
-      String id=String.valueOf(invoke(pdc,"get",namespacedKey("spreecore","relic",plugin),stringType));
-      if(!CATALOG.containsKey(canonicalId(id)))return false;
+      Object tagged=invoke(pdc,"get",namespacedKey("spreecore","relic",plugin),stringType);
+      String id=tagged instanceof String text ? canonicalId(text) : "";
+      if(!CATALOG.containsKey(id)){
+        // Older legitimate ritual rewards may predate the spreecore:relic tag.
+        // Use native LegendaryManager.type() recognition (which honors its
+        // legacy migration policy), never a display-name-only guess.
+        Object manager=invokeQuiet(plugin,"legendaries");
+        id=idOf(invokeQuiet(manager,"type",stack));
+        if(!CATALOG.containsKey(id))return false;
+      }
       Object byteType=Class.forName("org.bukkit.persistence.PersistentDataType").getField("BYTE").get(null);
       Object flag=invokeQuiet(pdc,"get",namespacedKey("spreecore","test_copy",plugin),byteType);
       boolean test=flag instanceof Number && ((Number)flag).intValue()!=0;
