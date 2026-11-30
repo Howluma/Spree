@@ -164,24 +164,7 @@ public final class LegendaryStorageGuard {
     try{return call(o,method,args);}catch(Throwable ignored){return null;}
   }
   private static Object call(Object o,String method,Object... args)throws Exception{
-    if(o==null)throw new IllegalArgumentException("Null call: "+method);
-    for(Method m:o.getClass().getMethods()){
-      if(!m.getName().equals(method)||m.getParameterCount()!=args.length)continue;
-      Class<?>[] params=m.getParameterTypes();boolean good=true;
-      for(int i=0;i<args.length;i++){
-        if(args[i]==null){if(params[i].isPrimitive()){good=false;break;}continue;}
-        Class<?> p=params[i];
-        if(p.isPrimitive())p=switch(p.getName()){
-          case "int"->Integer.class;case "long"->Long.class;case "boolean"->Boolean.class;
-          case "double"->Double.class;case "float"->Float.class;case "short"->Short.class;
-          case "byte"->Byte.class;default->p;};
-        if(!p.isInstance(args[i])){good=false;break;}
-      }
-      if(good){try{return m.invoke(o,args);}catch(InvocationTargetException cause){
-        if(cause.getCause() instanceof Exception ex)throw ex;
-        throw new RuntimeException(cause.getCause());}}
-    }
-    throw new NoSuchMethodException(o.getClass().getName()+"."+method);
+    return PublicBukkitMethods.call(o,method,args);
   }
   private static void warn(Object plugin,String kind,Throwable t){
     if(!WARNED.add(kind))return;
