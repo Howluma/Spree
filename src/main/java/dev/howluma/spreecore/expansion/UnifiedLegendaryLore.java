@@ -15,7 +15,8 @@ public final class UnifiedLegendaryLore {
   private record Skill(String name, String[] detail, String unlockKey, String activationOverride, String cooldownKey, int defaultCooldown) {}
   private record Weapon(String id, String title, String tint, String kind, String base,
                         Skill[] abilities) {}
-  // One lore layout for every legendary. Only weapon-specific colors vary.
+  // Precisely the same lore spacing, headings, order, and unlock status for
+  // all twelve legendaries. Only weapon-specific color pairs vary.
   private record Tone(int bright,int dark) {}
   private static final Map<String,Tone> THEMES=Map.ofEntries(
     Map.entry("tundra",new Tone(0x93EAFF,0x276CA5)),
@@ -29,15 +30,15 @@ public final class UnifiedLegendaryLore {
     Map.entry("faultline",new Tone(0xB4EEFF,0x386578)),
     Map.entry("parallax",new Tone(0xFFD58D,0x995F2E)),
     Map.entry("crescendo",new Tone(0xFFE7A2,0x8C6D35)),
-    Map.entry("flicker",new Tone(0xB1F4CA,0x37795E)));
-  private static String hex(int color){
-    StringBuilder builder=new StringBuilder("§x");
-    for(char c:String.format(Locale.ROOT,"%06x",color).toCharArray())builder.append('§').append(c);
-    return builder.toString();
+    Map.entry("flicker",new Tone(0xB1F4CA,0x37795E))
+  );
+  private static String hex(int value){
+    StringBuilder s=new StringBuilder("§x");
+    for(char c:String.format(Locale.ROOT,"%06x",value).toCharArray())s.append('§').append(c);
+    return s.toString();
   }
   private static String tint(Weapon w,boolean bright){
-    Tone t=THEMES.get(w.id);
-    return hex(t==null?0xA8B3BE:(bright?t.bright:t.dark));
+    Tone t=THEMES.get(w.id);return hex(t==null?0xA8B3BE:(bright?t.bright:t.dark));
   }
   private static String gradient(Weapon w,String text){
     Tone tone=THEMES.get(w.id);if(tone==null)return "§7"+text;
@@ -46,10 +47,10 @@ public final class UnifiedLegendaryLore {
     for(char c:text.toCharArray()){
       double t=(double)index++/total;
       int a=tone.bright,b=tone.dark;
-      int red=(int)Math.round(((a>>16)&255)*(1-t)+((b>>16)&255)*t);
-      int green=(int)Math.round(((a>>8)&255)*(1-t)+((b>>8)&255)*t);
-      int blue=(int)Math.round((a&255)*(1-t)+(b&255)*t);
-      result.append(hex((red<<16)|(green<<8)|blue)).append(c);
+      int r=(int)Math.round(((a>>16)&255)*(1-t)+((b>>16)&255)*t);
+      int g=(int)Math.round(((a>>8)&255)*(1-t)+((b>>8)&255)*t);
+      int bl=(int)Math.round((a&255)*(1-t)+(b&255)*t);
+      result.append(hex((r<<16)|(g<<8)|bl)).append(c);
     }
     return result.toString();
   }
@@ -192,15 +193,22 @@ public final class UnifiedLegendaryLore {
     out.add(divider(weapon));
     out.add(tint(weapon,true)+"§lABILITIES §8• §7Spree §f"+level);
     for(int i=0;i<4;i++){
-      Skill skill=weapon.abilities[i];int at=unlock(weapon,i,plugin);boolean open=test||level>=at;
+      Skill skill=weapon.abilities[i];int at=unlock(weapon,i,plugin);boolean open=test || level>=at;
       out.add("");
-      out.add((open?tint(weapon,true):"§8")+(open?"◆ ":"◇ ")+"§l"+skill.name.toUpperCase(Locale.ROOT)+" §8[§7"+at+"§8]");
+      if(!open){
+        // Do NOT reveal names, activation inputs, cooldowns or effects of
+        // abilities the player has not yet earned.
+        out.add("§8◇ §lUNDISCOVERED ABILITY §8[§7"+at+"§8]");
+        out.add("§8LOCKED §8• §7Unlock at Spree "+at);
+        continue;
+      }
+      out.add(tint(weapon,true)+"◆ §l"+skill.name.toUpperCase(Locale.ROOT)
+        +" §8[§7"+at+"§8]");
       out.add("§8"+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)
-          +" §8• "+(open?tint(weapon,true)+"UNLOCKED":"§cLOCKED"));
-      for(String line:skill.detail)out.add((open?"§7":"§8")+line);
+        +" §8• "+tint(weapon,true)+"UNLOCKED");
+      for(String line:skill.detail)out.add("§7"+line);
       int seconds=cooldown(weapon,skill,plugin);
-      if(seconds>0)out.add("§8Cooldown §8• "+(open?"§f":"§8")+seconds+"s");
-      if(!open)out.add("§8Requires §7Spree "+at);
+      if(seconds>0)out.add("§8Cooldown §8• §f"+seconds+"s");
     }
     out.add("");out.add(divider(weapon));
     if(test)out.add("§b§lTEST COPY §8• §7All abilities unlocked");
@@ -209,15 +217,28 @@ public final class UnifiedLegendaryLore {
   }
   public static List<String> menuPreview(Object type,int spree,Object plugin,List<String> nativeLore){
     Weapon w=CATALOG.get(idOf(type));if(w==null)return nativeLore;
+    int level=Math.max(0,spree);
     List<String> lines=new ArrayList<>();
-    if(nativeLore!=null)lines.addAll(nativeLore);
+    // Build the GUI preview from the SAME catalog rather than appending to
+    // legacy lore (which leaked locked abilities, stats and enchant names).
+    lines.add("§8LEGENDARY §8• "+gradient(w,w.title.toUpperCase(Locale.ROOT)));
+    lines.add("§7"+w.kind+" §8• §7Spree SMP");
     lines.add(divider(w));
-    lines.add(tint(w,true)+"§lABILITY PROGRESSION §8• §7Spree §f"+Math.max(0,spree));
+    lines.add(tint(w,true)+"§lABILITY PROGRESSION §8• §7Spree §f"+level);
     for(int i=0;i<4;i++){
-      Skill skill=w.abilities[i];int at=unlock(w,i,plugin);boolean open=spree>=at;
-      lines.add((open?tint(w,true):"§8")+(open?"◆ ":"◇ ")+skill.name
-        +" §8[§7"+at+"§8] §8• "+(open?"§aUnlocked":"§cLocked"));
+      int at=unlock(w,i,plugin);
+      if(level<at){
+        lines.add("§8◇ §lUNDISCOVERED ABILITY §8[§7"+at+"§8]");
+        lines.add("§8  Unlock at Spree "+at);
+      }else{
+        Skill skill=w.abilities[i];
+        lines.add(tint(w,true)+"◆ §l"+skill.name.toUpperCase(Locale.ROOT)
+          +" §8[§7"+at+"§8]");
+        lines.add("§7  "+skill.detail[0]);
+        lines.add("§7  "+skill.detail[1]);
+      }
     }
+    lines.add(divider(w));
     return lines;
   }
 
