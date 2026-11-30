@@ -1,4 +1,4 @@
-# Spree SMP Legendary Expansion 2.1.0 (draft)
+# Spree SMP Legendary Expansion 2.1.2 (draft)
 
 This branch contains a reviewable **in-place extension** for the supplied SpreeCore **2.0.8** binary, preserving the installed plugin's existing implementations. The repository's Java source on `main` does **not** match that deployed 2.0.8 JAR, so this change cannot be treated as a clean source rebuild yet.
 
@@ -24,11 +24,23 @@ The generated local JAR was checked for Java compilation and ZIP integrity; **no
 - Parallax drawing from a truly empty inventory without consuming items, ricochet after a block collision, Arcshift, and Crossfire chain targets.
 - Crescendo's shield reduction, independently available abilities, and 4-heart Grand Finale aggregate cap.
 - Flicker's server-authoritative damage, afterimage appearance, and weapon-switch detection.
-- Lore normalization for *older* legendary items, item migration, GUI integration and SMPCore ritual compatibility. The new class formats new item lore similarly; it has **not** migrated all old lore.
+- Unified lore and migration for all 12 legendaries is compiled and mock-tested; live item inventories, GUI previews and progression changes still need Paper server verification. SMPCore ritual compatibility remains a separate integration task.
 - Model rendering in first and third person, animation/draw states, custom effects and nearby combat sound clarity.
 
 ## Assets and licensing
 
-The separate Spree SMP 1.11 resource pack was generated locally from the user's supplied Spree SMP 1.10, Pantheon 1.8.24 and purchased model assets. It contains five recolored weapon models, supplied Darkheart/Hailstorm weapon models and 19 separate **16x16 pixel** item-effect sprites. The original source textures may have larger atlases to preserve Blockbench UVs. These third-party assets are **not committed to this public GitHub repo** until the seller's redistribution/license rights have been checked.
+The separate Spree SMP 1.12 resource pack was generated locally from the user's supplied Spree SMP 1.10, Pantheon 1.8.24 and purchased model assets. It contains five recolored weapon models, supplied Darkheart/Hailstorm weapon models and 21 separate **16x16 pixel** item-effect sprites and 13 sound cues. The original source textures may have larger atlases to preserve Blockbench UVs. These third-party assets are **not committed to this public GitHub repo** until the seller's redistribution/license rights have been checked.
 
-The 2.1.0 extension should be tested on a **practice server** with backup before promotion.
+The 2.1.2 extension should be tested on a **practice server** with backup before promotion.
+
+## Unified lore system (2.1.2)
+
+There is now **one canonical renderer**: `src/main/java/dev/howluma/spreecore/expansion/UnifiedLegendaryLore.java`. It contains every weapon's display data and four ability definitions, uses the exact same 0/3/5/7 progression presentation, preserves each legendary's unique accent color, and displays locked abilities consistently. Old configurable unlock thresholds (Tundra Tanto, Blood Butcher, Stormbreaker, Aquifer, Blood's Bane) read from the active SpreeCore configuration rather than using an unrelated hardcoded number. Test copies unlock all descriptions but retain their test marker.
+
+`tools/SpreeLorePatch212.java` redirects `LegendaryManager.buildLore`, `LegendaryLore1841` migration/create/forItem methods, and `FinalLegendaries1868.lore` to this renderer. The patch preserves legacy return-value fallback for unknown/non-legendary types. No gameplay ability handler is modified by this lore patch. `LegendaryExpansion.java` now calls the same renderer when creating or refreshing new weapons; the old duplicate ability-description registry was removed.
+
+Existing **PDC-tagged** legendary items update automatically on join, inventory GUI open/click/drag, pickup, and periodically when the player's spree changes. It scans carried inventories, ender chests, and currently open inventories; **closed arbitrary chests are updated only when a player opens them**. It changes lore only, not enchantments, stats, PDC identifiers, models or items. Untagged legacy items still need the plugin's original recognition/migration process before the canonical renderer can safely identify them.
+
+**Local tests completed:** all 12 legendries render with the same header and four ability blocks; test mode displays all unlocked; lock/unlock states and config-level override; replacing lore on carried items, ender chest and open container/cursor; no changes to unrelated items; idempotent subsequent refresh; version and JAR archive integrity checks; patched class bytecode inspected. The checked build SHA-256 is `0c0e45e7221095233073e27bb73180061af202a0902e99cb1badca124cfc6bdf`.
+
+**Not yet tested:** running Paper 1.21.11 with real client inventories, opening the browse GUI, old untagged relic migration across joins, and observing every killstreak transition in live combat. This PR stays in draft until server integration checks pass. The binary is built from the supplied 2.1.1 JAR because the GitHub `main` Java source is behind the deployed 2.0.8 code; source integration and reproducible Gradle build remain to be completed before merging.
