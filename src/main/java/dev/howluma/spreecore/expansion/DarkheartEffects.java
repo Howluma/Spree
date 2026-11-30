@@ -137,7 +137,7 @@ public final class DarkheartEffects {
     quiet(entity,"setPersistent",false);quiet(entity,"setGravity",false);
     quiet(entity,"setInvulnerable",true);quiet(entity,"setSilent",true);
     quiet(entity,"setTeleportDuration",3);
-    Object billboard=Enum.valueOf((Class)Class.forName("org.bukkit.entity.Display$Billboard").asSubclass(Enum.class),"FIXED");
+    Object billboard=Enum.valueOf((Class)Class.forName("org.bukkit.entity.Display$Billboard").asSubclass(Enum.class),"CENTER");
     call(entity,"setBillboard",billboard);
     Object material=Enum.valueOf((Class)Class.forName("org.bukkit.Material").asSubclass(Enum.class),"PAPER");
     Object item=Class.forName("org.bukkit.inventory.ItemStack").getConstructor(Class.forName("org.bukkit.Material")).newInstance(material);
