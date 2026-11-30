@@ -197,8 +197,8 @@ public final class UnifiedLegendaryLore {
       Object top=invokeQuiet(view,"getTopInventory");
       if(top!=inv && top!=ender)changed+=refreshInventory(top,streak,plugin);
       Object cursor=invokeQuiet(view,"getCursor");
-      changed+=refreshItem(cursor,streak,plugin)?1:0;
-      if(cursor!=null && view!=null && changed>0)invokeQuiet(view,"setCursor",cursor);
+      boolean cursorChanged=refreshItem(cursor,streak,plugin);
+      if(cursorChanged){changed++;if(view!=null)invokeQuiet(view,"setCursor",cursor);}
     }
     return changed;
   }
