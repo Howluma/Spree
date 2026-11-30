@@ -56,7 +56,7 @@ public final class LegendaryExpansion {
     public static void install(Object plugin){
       if(instance!=null)return;
       LegendaryExpansion ext=new LegendaryExpansion(plugin);instance=ext;
-      try { DarkheartEffects.install(plugin);ext.register();ext.wrapCommand();ext.runTimer(10L,10L,ext::heartbeat);ext.log.info("[SpreeCore] Legendary ability and UI parity active for all 12 weapons."); }
+      try { DarkheartEffects.install(plugin);HailstormVisuals.install(plugin);ext.register();ext.wrapCommand();ext.runTimer(10L,10L,ext::heartbeat);ext.log.info("[SpreeCore] Legendary ability and UI parity active for all 12 weapons."); }
       catch(Throwable ex){ ext.log.severe("[Legendary Expansion] Startup failed: "+ex);ex.printStackTrace(); }
     }
     /** Adapter for the original native LegendaryManager; null means an original legendary. */
@@ -102,17 +102,8 @@ public final class LegendaryExpansion {
     }
     /** Emitted by the native Hailstorm implementation for actual summoned ice bullets. */
     public static void hailstormFired(Object player){
-      if(instance==null||player==null)return;
-      try{
-        Object eye=call(player,"getEyeLocation");Object v=call(eye,"getDirection");
-        Object position=call(call(eye,"clone"),"add",call(v,"multiply",1.0));
-        instance.display(call(player,"getWorld"),position,"hailstorm_bullet",9);
-        instance.particle(player,"SNOWFLAKE",6,.15,.1,.15);
-        if(instance.ready(player,"hailstorm_impact_sound")){
-          instance.cooldown(player,"hailstorm_impact_sound",0.26);
-          instance.sound(player,"howluma:ability.hailstorm",.8f,1.0f);
-        }
-      }catch(Throwable ignore){}
+      // The native shot's actual position is tracked by HailstormVisuals.
+      // Do not spawn an unbound, stationary fake projectile here.
     }
     public static boolean bypassMace(Object event){
       LegendaryExpansion ext=instance;
@@ -129,7 +120,14 @@ public final class LegendaryExpansion {
       LegendaryExpansion ext=instance;
       if(ext!=null && !maceOverlayAllowed(player)) ext.maybe(player,"setCooldown",ext.material("MACE"),0);
     }
-    /** Refresh all twelve native /legendary browser icons after SpreeVisualBridge finishes. */
+    /**
+     * The original MenuManager builds the legendary browser using plain
+     * Material icons, while SpreeVisualBridge only applies custom model data
+     * for the original seven entries. Called after the original menu finish:
+     * all twelve preview icons now receive their model via the SAME native
+     * ModelData.legendary(ItemMeta, LegendaryType) used by real weapons.
+     * Retains the menu's original name, click instructions and status lore.
+     */
     public static void refreshLegendaryMenu(Object menu,Object viewer){
       LegendaryExpansion ext=instance;
       if(ext==null||viewer==null)return;
@@ -143,11 +141,13 @@ public final class LegendaryExpansion {
         if(!(enums instanceof Object[] types))return;
         Object models=ext.call(ext.plugin,"models");
         for(int i=0;i<types.length;i++){
-          int slot=10+i;
-          Object icon=ext.maybe(inv,"getItem",slot);if(icon==null)continue;
+          int slot=10+i; // identical to native MenuManager.openLegendary.
+          Object icon=ext.maybe(inv,"getItem",slot);
+          if(icon==null)continue;
           String id=UnifiedLegendaryLore.idOf(types[i]);
           if(!UnifiedLegendaryLore.ids().contains(id))continue;
-          Object meta=ext.call(icon,"getItemMeta");if(meta==null)continue;
+          Object meta=ext.call(icon,"getItemMeta");
+          if(meta==null)continue;
           ext.call(models,"legendary",meta,types[i]);
           String model=switch(id){
             case "tundra"->"tundra_tanto";
@@ -171,7 +171,7 @@ public final class LegendaryExpansion {
     }
 
     public static void shutdown(Object plugin){
-      if(instance!=null){ DarkheartEffects.shutdown();instance.arrows.clear();instance.timeouts.clear();instance=null; }
+      if(instance!=null){ DarkheartEffects.shutdown();HailstormVisuals.shutdown();instance.arrows.clear();instance.timeouts.clear();instance=null; }
     }
     @SuppressWarnings({"rawtypes","unchecked"})
     private void register() throws Exception{
@@ -363,6 +363,8 @@ public final class LegendaryExpansion {
       }catch(Throwable ignored){}
     }
     private void visual(Object at,String model,int lifetime){
+      // Animated, oriented 3D model renderer. Never misreport a particle as
+      // the promised custom mesh; failures are logged with the model ID.
       AbilityModelRenderer.spawn(plugin,at,model,lifetime);
     }
     private Object vector(Object p){return call(call(p,"getLocation"),"getDirection");}
