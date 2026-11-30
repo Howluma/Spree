@@ -52,6 +52,14 @@ public final class LegendaryStorageGuard {
     }catch(Throwable err){warn(plugin,event.getClass().getSimpleName(),err);}
   }
   private static void onClick(Object e,Object plugin){
+    // InventoryCreativeEvent is fired for moving items within the player's
+    // creative inventory. Treating its top creative inventory as a chest
+    // cancels normal moves and the client can appear to delete the item.
+    if("InventoryCreativeEvent".equals(e.getClass().getSimpleName())){
+      Object view=quiet(e,"getView"), top=quiet(view,"getTopInventory");
+      String kind=String.valueOf(quiet(top,"getType"));
+      if("CREATIVE".equals(kind)||"PLAYER".equals(kind)||"CRAFTING".equals(kind))return;
+    }
     Object view=quiet(e,"getView");
     Object top=quiet(view,"getTopInventory");
     Object who=quiet(e,"getWhoClicked");
@@ -116,7 +124,7 @@ public final class LegendaryStorageGuard {
     // player is NOT currently holding. Conservatively inspect all nine.
     if(shelf && Boolean.TRUE.equals(quiet(quiet(block,"getBlockData"),"isPowered"))){
       Object inv=quiet(player,"getInventory");
-      for(int slot=0;slot<9;slot++)if(isLegendaryItem(quiet(inv,"getItem",slot),plugin))){
+      for(int slot=0;slot<9;slot++)if(isLegendaryItem(quiet(inv,"getItem",slot),plugin)){
         deny(e,player);return;
       }
     }
