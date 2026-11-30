@@ -26,11 +26,11 @@ public final class UnifiedLegendaryLore {
     Map.entry("darkheart",new Tone(0xBC8DE9,0x593587)),
     Map.entry("hailstorm",new Tone(0x94F5F8,0x368CA6)),
     Map.entry("bloodsbane",new Tone(0xF48CA2,0x802848)),
-    Map.entry("deadpoint",new Tone(0x65DAE4,0x1B586B)),
-    Map.entry("faultline",new Tone(0xB4EEFF,0x386578)),
-    Map.entry("parallax",new Tone(0xFFD58D,0x995F2E)),
-    Map.entry("crescendo",new Tone(0xFFE7A2,0x8C6D35)),
-    Map.entry("flicker",new Tone(0xB1F4CA,0x37795E))
+    Map.entry("deadpoint",new Tone(0xF07469,0x682A39)),
+    Map.entry("faultline",new Tone(0xE5A16A,0x6C3F31)),
+    Map.entry("parallax",new Tone(0xF5D37F,0x87602C)),
+    Map.entry("crescendo",new Tone(0xF5B9AA,0x966E64)),
+    Map.entry("flicker",new Tone(0xB4EFCE,0x367458))
   );
   private static String hex(int value){
     StringBuilder s=new StringBuilder("§x");
@@ -277,6 +277,13 @@ public final class UnifiedLegendaryLore {
       Object old=invokeQuiet(meta,"getLore");
       boolean loreChanged=!expected.equals(old);
       boolean metaChanged=ensureVisualMetadata(meta,canonicalId(id)) | ensureCombatAttributes(meta,canonicalId(id));
+      if(Set.of("deadpoint","faultline","parallax","crescendo","flicker").contains(id)){
+        String expectedName=LegendaryVisualParity.gradientName(id);
+        Object oldName=invokeQuiet(meta,"getDisplayName");
+        if(expectedName!=null && !expectedName.equals(oldName)){
+          invoke(meta,"setDisplayName",expectedName);metaChanged=true;
+        }
+      }
       // Copper is accessible without Netherite progression. Convert existing
       // new-legendary swords/spears while keeping the serialized item metadata.
       boolean copperChanged=upgradeCopperBase(stack,id);
