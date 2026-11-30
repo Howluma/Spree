@@ -108,8 +108,18 @@ public final class LegendaryStorageGuard {
     Object material=quiet(block,"getType");
     if(material==null)return;
     String blockType=String.valueOf(material);
-    if(!DIRECT_STORAGE.contains(blockType) && !blockType.endsWith("_SHELF"))return;
-    if(isLegendaryItem(quiet(e,"getItem"),plugin))deny(e,quiet(e,"getPlayer"));
+    boolean shelf="SHELF".equals(blockType)||blockType.endsWith("_SHELF");
+    if(!DIRECT_STORAGE.contains(blockType) && !shelf)return;
+    Object player=quiet(e,"getPlayer");
+    if(isLegendaryItem(quiet(e,"getItem"),plugin)){deny(e,player);return;}
+    // Powered shelves can swap 3/6/9 hotbar slots, including items the
+    // player is NOT currently holding. Conservatively inspect all nine.
+    if(shelf && Boolean.TRUE.equals(quiet(quiet(block,"getBlockData"),"isPowered"))){
+      Object inv=quiet(player,"getInventory");
+      for(int slot=0;slot<9;slot++)if(isLegendaryItem(quiet(inv,"getItem",slot),plugin))){
+        deny(e,player);return;
+      }
+    }
   }
   private static void onEntityInteract(Object e,Object plugin){
     Object clicked=quiet(e,"getRightClicked");
