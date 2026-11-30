@@ -169,21 +169,7 @@ public final class DarkheartEffects {
     f.setAccessible(true);return f.get(target);
   }
   private static Object call(Object target,String method,Object...args)throws Exception{
-    if(target==null)throw new IllegalArgumentException(method+" on null");
-    for(Method m:target.getClass().getMethods()){
-      if(!m.getName().equals(method)||m.getParameterCount()!=args.length)continue;
-      Class<?>[] types=m.getParameterTypes();boolean match=true;
-      for(int i=0;i<types.length;i++){
-        if(args[i]==null){if(types[i].isPrimitive())match=false;continue;}
-        Class<?> t=types[i];if(t.isPrimitive())t=switch(t.getName()){
-          case "int"->Integer.class;case "long"->Long.class;case "float"->Float.class;
-          case "double"->Double.class;case "boolean"->Boolean.class;default->t;
-        };
-        if(!t.isAssignableFrom(args[i].getClass())){match=false;break;}
-      }
-      if(match){try{return m.invoke(target,args);}catch(InvocationTargetException err){Throwable e=err.getCause();if(e instanceof Exception ex)throw ex;throw new RuntimeException(e);}}
-    }
-    throw new NoSuchMethodException(method+Arrays.toString(args));
+    return PublicBukkitMethods.call(target,method,args);
   }
   private static Object quiet(Object o,String method,Object...args){try{return call(o,method,args);}catch(Throwable ignored){return null;}}
   private static double num(Object n){return n instanceof Number?((Number)n).doubleValue():0;}
