@@ -12,7 +12,7 @@ import java.util.logging.Logger;
  */
 public final class UnifiedLegendaryLore {
   private UnifiedLegendaryLore() {}
-  private record Skill(String name, String[] detail, String unlockKey, String activationOverride) {}
+  private record Skill(String name, String[] detail, String unlockKey, String activationOverride, String cooldownKey, int defaultCooldown) {}
   private record Weapon(String id, String title, String tint, String kind, String base,
                         Skill[] abilities) {}
   private static final String DIV = "&8&m----------------------------";
@@ -20,9 +20,10 @@ public final class UnifiedLegendaryLore {
   private static final int[] DEFAULT_UNLOCK={0,3,5,7};
   private static final Map<String,Weapon> CATALOG = new LinkedHashMap<>();
   private static final String ROOT="legendary.weapons.";
-  private static Skill s(String name,String d1,String d2){return new Skill(name,new String[]{d1,d2},null,null);}
-  private static Skill s(String name,String d1,String d2,String unlockKey){return new Skill(name,new String[]{d1,d2},unlockKey,null);}
-  private static Skill act(String name,String d1,String d2,String role){return new Skill(name,new String[]{d1,d2},null,role);}
+  private static Skill s(String name,String d1,String d2){return new Skill(name,new String[]{d1,d2},null,null,null,0);}
+  private static Skill s(String name,String d1,String d2,String unlockKey){return new Skill(name,new String[]{d1,d2},unlockKey,null,null,0);}
+  private static Skill act(String name,String d1,String d2,String role){return new Skill(name,new String[]{d1,d2},null,role,null,0);}
+  private static Skill cd(Skill base,String key,int fallback){return new Skill(base.name,base.detail,base.unlockKey,base.activationOverride,key,fallback);}
   private static void add(String id,String title,String tint,String kind,String base,Skill... skills){
     if(skills.length!=4)throw new IllegalArgumentException("Exactly 4 skills per weapon: "+id);
     CATALOG.put(id,new Weapon(id,title,tint,kind,base,skills));
@@ -30,66 +31,66 @@ public final class UnifiedLegendaryLore {
   static {
     // Original abilities follow the shipped SpreeCore 2.0.8 legendary handlers.
     add("tundra","Tundra Tanto","&b","Dagger","Frost / control",
-      s("Frostbite","Hits can slow opponents.","Chill builds pressure during melee."),
-      s("Ice Lock","Prime a strike to freeze the target.","Frozen targets cannot move briefly.","freeze-unlock"),
+      cd(s("Frostbite","Hits can slow opponents.","Chill builds pressure during melee."),"frostbite-cooldown-seconds",10),
+      cd(s("Ice Lock","Prime a strike to freeze the target.","Frozen targets cannot move briefly.","freeze-unlock"),"cooldown-seconds",40),
       s("Shatterpoint","Deal bonus damage against slowed foes.","Rewards applying frost first.","shatterpoint-unlock"),
-      s("Glacial Rift","Create a chilling path ahead.","Slows opponents within the rift.","glacial-rift-unlock"));
+      cd(s("Glacial Rift","Create a chilling path ahead.","Slows opponents within the rift.","glacial-rift-unlock"),"glacial-rift-cooldown-seconds",65));
     add("butcherer","Blood Butcher","&c","Axe","Bleeding / lifesteal",
-      s("Bleeding","Melee hits can inflict bleeding.","Bleeding damages over time."),
-      s("Blood Rush","Sacrifice health for Strength III.","Temporary offensive power.","blood-rush-unlock"),
+      cd(s("Bleeding","Melee hits can inflict bleeding.","Bleeding damages over time."),"bleed-proc-cooldown-seconds",10),
+      cd(s("Blood Rush","Sacrifice health for Strength III.","Temporary offensive power.","blood-rush-unlock"),"blood-rush-cooldown-seconds",50),
       s("Bloodthirst","Restore health from melee damage.","Rewards sustained offense.","bloodthirst-unlock"),
-      s("Crimson Cleave","Sweep an area ahead with a bloody arc.","Strike multiple nearby enemies.","crimson-cleave-unlock"));
+      cd(s("Crimson Cleave","Sweep an area ahead with a bloody arc.","Strike multiple nearby enemies.","crimson-cleave-unlock"),"crimson-cleave-cooldown-seconds",60));
     add("stormbreaker","Stormbreaker","&6","Axe","Lightning / area pressure",
-      s("Static Momentum","Movement charges the next attack.","Release stored energy on impact."),
-      s("Thunderclap","Release a powerful shockwave.","Damages and launches nearby foes.","thunderclap-unlock"),
-      s("Stormbrand","Attacks mark enemies with lightning.","Marks discharge after a delay.","stormbrand-unlock"),
-      s("Tempest","Summon a storm over the battlefield.","Lightning strikes nearby enemies.","tempest-unlock"));
+      cd(s("Static Momentum","Movement charges the next attack.","Release stored energy on impact."),"static-momentum-cooldown-seconds",4),
+      cd(s("Thunderclap","Release a powerful shockwave.","Damages and launches nearby foes.","thunderclap-unlock"),"thunderclap-cooldown-seconds",35),
+      cd(s("Stormbrand","Attacks mark enemies with lightning.","Marks discharge after a delay.","stormbrand-unlock"),"stormbrand-per-target-cooldown-seconds",7),
+      cd(s("Tempest","Summon a storm over the battlefield.","Lightning strikes nearby enemies.","tempest-unlock"),"tempest-cooldown-seconds",75));
     add("aquafier","Aquifer","&3","Blade","Water / momentum",
       s("Hydrokinetic","Movement speed increases melee damage.","Faster movement gives more power."),
-      s("Riptide","Dash toward your aim direction.","Hit nearby enemies along the dash.","riptide-unlock"),
+      cd(s("Riptide","Dash toward your aim direction.","Hit nearby enemies along the dash.","riptide-unlock"),"riptide-cooldown-seconds",15),
       s("Slipstream","Gain a second dash during cooldown.","Press Offhand to trigger it.","slipstream-unlock"),
-      s("Maelstrom","Pull entities into a water vortex.","Absorb water, then release a burst.","maelstrom-unlock"));
+      cd(s("Maelstrom","Pull entities into a water vortex.","Absorb water, then release a burst.","maelstrom-unlock"),"maelstrom-cooldown-seconds",45));
     add("darkheart","Darkheart","&5","Scythe","Sweeping / soul binding",
       s("Dark Attraction","Sweep a wide frontal arc at full power.","Nearby enemies are pulled inward."),
-      s("Soulbound","Bind a nearby target for 6 seconds.","Pull them back if they leave the radius."),
+      cd(s("Soulbound","Bind a nearby target for 6 seconds.","Pull them back if they leave the radius."),null,35),
       s("Unrestrained","Airborne attacks can sweep freely.","Keep normal primary critical strikes."),
-      s("Abyssal Exchange","Swap with a visible nearby opponent.","A brief cast warns of the exchange."));
+      cd(s("Abyssal Exchange","Swap with a visible nearby opponent.","A brief cast warns of the exchange."),null,60));
     add("hailstorm","Hailstorm","&b","Ice Blaster","Rapid ranged ice attacks",
-      act("Icebreaker","Fire seven rapid ice bullets.","Each bullet deals true damage.","Right Click"),
-      s("Cold Frenzy","Accelerate firing and reload speed.","Unleash a brief icy barrage."),
+      cd(act("Icebreaker","Fire seven rapid ice bullets.","Each bullet deals true damage.","Right Click"),null,10),
+      cd(s("Cold Frenzy","Accelerate firing and reload speed.","Unleash a brief icy barrage."),null,90),
       s("Ricochet","Ice projectiles rebound off blocks once.","Bank shots around cover."),
-      s("Glacial Rail","Fire a piercing rail of ice.","Heavy true damage along its path."));
+      cd(s("Glacial Rail","Fire a piercing rail of ice.","Heavy true damage along its path."),null,45));
     add("bloodsbane","Blood's Bane","&d","Sword","Combos / blood echoes",
       s("Bloodlust","Consecutive hits build combo damage.","Combos reset when you disengage."),
-      s("Crimson Thread","Mark a target and dash toward them.","Terrain stops the dash.","crimson-thread-unlock"),
+      cd(s("Crimson Thread","Mark a target and dash toward them.","Terrain stops the dash.","crimson-thread-unlock"),"crimson-thread-cooldown-seconds",45),
       s("Relentless","Sustain a combo for a movement boost.","Keep attacking to retain momentum.","relentless-unlock"),
-      s("Bloodstorm","Summon echoes of recent combat.","Echoes repeat a share of your damage.","bloodstorm-unlock"));
+      cd(s("Bloodstorm","Summon echoes of recent combat.","Echoes repeat a share of your damage.","bloodstorm-unlock"),"bloodstorm-cooldown-seconds",75));
     // New legendaries agreed in the 2.1.x expansion discussions.
     add("deadpoint","Deadpoint","&3","Spear","8 damage  /  1.0 speed",
-      s("Vanguard","Lunge III, once every 10 seconds.","Normal jab and charge remain usable."),
-      s("Riposte","Block 50% of an incoming attack.","Next jab (5s) sends a pushing phantom thrust."),
+      cd(s("Vanguard","Lunge III, once every 10 seconds.","Normal jab and charge remain usable."),null,10),
+      cd(s("Riposte","Block 50% of an incoming attack.","Next jab (5s) sends a pushing phantom thrust."),null,22),
       s("Sweet Spot","Maximum-range jabs gain bonus damage.","Accurate jabs shorten Lunge cooldown."),
-      s("Breakneck","Dash with a prepared spear charge.","Maximum 7 actual hearts per charge."));
+      cd(s("Breakneck","Dash with a prepared spear charge.","Maximum 7 actual hearts per charge."),null,45));
     add("faultline","Faultline","&b","Mace","Density II  /  4-heart hit cap",
       s("Unrelenting Impact","No special mace cooldown between smashes.","Direct hits cap at 4 actual hearts."),
-      s("Upheaval","Launch enemies and yourself upward.","Prepare an immediate aerial smash."),
+      cd(s("Upheaval","Launch enemies and yourself upward.","Prepare an immediate aerial smash."),null,22),
       s("Second Wind","Gain Wind Burst I for chained smashes.","Reposition after successful impacts."),
-      s("Earthsplitter","Send three widening seismic waves.","Launch enemies without breaking terrain."));
+      cd(s("Earthsplitter","Send three widening seismic waves.","Launch enemies without breaking terrain."),null,60));
     add("parallax","Parallax","&6","Bow","No ammo  /  10s firing cooldown",
-      s("Bankshot","Fully charged hits deal about 3 hearts.","Arrows can bounce off terrain once."),
-      s("Arcshift","Redirect one arrow while airborne.","Re-aim manually; no target homing."),
+      cd(s("Bankshot","Fully charged hits deal about 3 hearts.","Arrows can bounce off terrain once."),null,10),
+      cd(s("Arcshift","Redirect one arrow while airborne.","Re-aim manually; no target homing."),null,20),
       s("Deadeye","Ricochets and redirects hit harder.","Successful trickshots reduce cooldown."),
-      s("Crossfire","Summon two spectral archers at your sides.","Merged beam chains between nearby foes."));
+      cd(s("Crossfire","Summon two spectral archers at your sides.","Merged beam chains between nearby foes."),null,60));
     add("crescendo","Crescendo","&e","Staff","Sharpness IV netherite equivalent",
       s("Spellweave","Every third melee hit sends a slash.","Slash travels five blocks forward."),
-      s("Runebreak","Release a piercing magical crescent.","Aimed spell, no prior charges needed."),
-      s("Harmonic Guard","Two quick hits create a short barrier.","Absorbs up to 1.5 hearts of damage."),
-      s("Grand Finale","Summon three separately aimed blades.","Their combined hit damage is capped."));
+      cd(s("Runebreak","Release a piercing magical crescent.","Aimed spell, no prior charges needed."),null,16),
+      cd(s("Harmonic Guard","Two quick hits create a short barrier.","Absorbs up to 1.5 hearts of damage."),null,20),
+      cd(s("Grand Finale","Summon three separately aimed blades.","Their combined hit damage is capped."),null,55));
     add("flicker","Flicker","&a","Dagger","6 damage  /  2.0 speed",
-      s("Blindside","Strike from a side or rear angle.","Flanking hits receive bonus damage."),
-      s("Feintstep","Dash four blocks along your movement.","Leave a short-lived spectral decoy."),
-      s("Quickdraw","Switch from a different weapon to prime.","Next dagger hit partially bypasses armor."),
-      s("Blade Waltz","Empower three rapid dagger strikes.","Escalating slashes and attack speed."));
+      cd(s("Blindside","Strike from a side or rear angle.","Flanking hits receive bonus damage."),null,5),
+      cd(s("Feintstep","Dash four blocks along your movement.","Leave a short-lived spectral decoy."),null,18),
+      cd(s("Quickdraw","Switch from a different weapon to prime.","Next dagger hit partially bypasses armor."),null,10),
+      cd(s("Blade Waltz","Empower three rapid dagger strikes.","Escalating slashes and attack speed."),null,50));
   }
   public static Set<String> ids(){return Collections.unmodifiableSet(CATALOG.keySet());}
   public static String idOf(Object type){
@@ -129,6 +130,16 @@ public final class UnifiedLegendaryLore {
     }
     return null;
   }
+  private static int cooldown(Weapon w,Skill skill,Object plugin){
+    if(skill.defaultCooldown<=0)return 0;
+    if(skill.cooldownKey==null)return skill.defaultCooldown;
+    try{
+      Object cfg=config(plugin);
+      Object result=invoke(cfg,"getDouble",ROOT+w.id+"."+skill.cooldownKey,(double)skill.defaultCooldown);
+      if(result instanceof Number n)return Math.max(0,(int)Math.round(n.doubleValue()));
+    }catch(Throwable ignored){}
+    return skill.defaultCooldown;
+  }
   /** Deterministic single output path, used by every producer and the item migrator. */
   public static List<String> render(Object type,int spree,boolean test,Object plugin){
     Weapon weapon=CATALOG.get(idOf(type));if(weapon==null)return null;
@@ -144,6 +155,8 @@ public final class UnifiedLegendaryLore {
       out.add(tabulate(icon+" &8| "+(open?weapon.tint:"&8")+"&l"+skill.name.toUpperCase(Locale.ROOT)
           +" &8| "+(open?"&f":"&8")+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)+" &8["+at+"]"));
       for(String line:skill.detail)out.add(tabulate((open?"&7":"&8")+line));
+      int seconds=cooldown(weapon,skill,plugin);
+      if(seconds>0)out.add(tabulate("&8Cooldown: "+(open?"&f":"&8")+seconds+"s"));
       if(!open)out.add(tabulate("&8Requires &fSpree "+at));
     }
     out.add("");out.add(tabulate(DIV));
