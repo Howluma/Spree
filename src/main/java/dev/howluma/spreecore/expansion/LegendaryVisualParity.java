@@ -12,11 +12,11 @@ public final class LegendaryVisualParity {
   private LegendaryVisualParity(){}
   private record Hue(String name,int highlight,int shadow){}
   private static final Map<String,Hue> HUES=Map.of(
-    "deadpoint",new Hue("Deadpoint",0x65DAE4,0x1B586B),
-    "faultline",new Hue("Faultline",0xB4EEFF,0x386578),
-    "parallax",new Hue("Parallax",0xFFD58D,0x995F2E),
-    "crescendo",new Hue("Crescendo",0xFFE7A2,0x8C6D35),
-    "flicker",new Hue("Flicker",0xB1F4CA,0x37795E));
+    "deadpoint",new Hue("Deadpoint",0xF07469,0x682A39),
+    "faultline",new Hue("Faultline",0xE5A16A,0x6C3F31),
+    "parallax",new Hue("Parallax",0xF5D37F,0x87602C),
+    "crescendo",new Hue("Crescendo",0xF5B9AA,0x966E64),
+    "flicker",new Hue("Flicker",0xB4EFCE,0x367458));
   private static String id(Object input){
     if(input==null)return "";
     if(input instanceof String text)return simplify(text);
@@ -42,6 +42,22 @@ public final class LegendaryVisualParity {
       b.append("\u00a7l").append(c);
     }
     return b.toString();
+  }
+  /** Reconcile names for the native item factory, menus and held-item refresh. */
+  public static String nameForType(String original,String rawId){
+    String recolored=gradientName(rawId);
+    return recolored==null?original:recolored;
+  }
+  /** Patch the ORIGINAL dropped-item glow registry, rather than adding a
+   * competing scoreboard task that flickers with the legacy plugin. */
+  public static void extendDropGlowColors(Map<String,String> colors,Map<String,String> teams){
+    Map<String,String> additions=Map.of(
+      "deadpoint","RED", "faultline","GOLD", "parallax","YELLOW",
+      "crescendo","WHITE", "flicker","GREEN");
+    for(Map.Entry<String,String> entry:additions.entrySet()){
+      colors.put(entry.getKey(),entry.getValue());
+      teams.put(entry.getKey(),"spree_l_"+entry.getKey().substring(0,Math.min(5,entry.getKey().length())));
+    }
   }
   /** Only new IDs; old seven continue to return native tooltip sprites. */
   public static String tooltipId(Object type){String id=id(type);return HUES.containsKey(id)?id:null;}
