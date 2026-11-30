@@ -81,6 +81,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         talents.registerRecipes();
         Bukkit.getScheduler().runTaskTimer(this, this::heartbeat, 20L, 20L);
         scheduleConfigurableTasks();
+        dev.howluma.spreecore.expansion.LegendaryExpansion.install(this);
         getLogger().info("SpreeCore enabled. No Skript dependency required.");
     }
     private int heartbeatCount;
@@ -116,6 +117,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         if (hunt != null) hunt.shutdown();
         if (talents != null) talents.shutdown();
         if (quickHands != null) quickHands.shutdown();
+        dev.howluma.spreecore.expansion.LegendaryExpansion.shutdown(this);
         if (data != null) data.save();
     }
     public PlayerDataStore data() { return data; }
