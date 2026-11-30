@@ -129,6 +129,47 @@ public final class LegendaryExpansion {
       LegendaryExpansion ext=instance;
       if(ext!=null && !maceOverlayAllowed(player)) ext.maybe(player,"setCooldown",ext.material("MACE"),0);
     }
+    /** Refresh all twelve native /legendary browser icons after SpreeVisualBridge finishes. */
+    public static void refreshLegendaryMenu(Object menu,Object viewer){
+      LegendaryExpansion ext=instance;
+      if(ext==null||viewer==null)return;
+      try{
+        Object view=ext.maybe(viewer,"getOpenInventory");
+        String title=String.valueOf(ext.maybe(view,"getTitle"));
+        if(!title.toLowerCase(Locale.ROOT).contains("legendaries"))return;
+        Object inv=ext.maybe(view,"getTopInventory");
+        if(inv==null||number(ext.maybe(inv,"getSize"))<22)return;
+        Object enums=invokeStatic("dev.howluma.spreecore.LegendaryType","values");
+        if(!(enums instanceof Object[] types))return;
+        Object models=ext.call(ext.plugin,"models");
+        for(int i=0;i<types.length;i++){
+          int slot=10+i;
+          Object icon=ext.maybe(inv,"getItem",slot);if(icon==null)continue;
+          String id=UnifiedLegendaryLore.idOf(types[i]);
+          if(!UnifiedLegendaryLore.ids().contains(id))continue;
+          Object meta=ext.call(icon,"getItemMeta");if(meta==null)continue;
+          ext.call(models,"legendary",meta,types[i]);
+          String model=switch(id){
+            case "tundra"->"tundra_tanto";
+            case "butcherer"->"blood_butcher";
+            case "bloodsbane"->"bloods_bane";
+            default->id;
+          };
+          ext.call(meta,"setItemModel",ext.key("howluma",model));
+          UnifiedLegendaryLore.decorateNativeModel(meta,id);
+          Object streaks=ext.call(ext.plugin,"streaks");
+          Object level=ext.call(streaks,"streak",viewer);
+          int spree=level instanceof Number?((Number)level).intValue():0;
+          Object oldLore=ext.maybe(meta,"getLore");
+          List<String> preview=UnifiedLegendaryLore.menuPreview(id,spree,ext.plugin,
+             oldLore instanceof List<?>?((List<?>)oldLore).stream().map(String::valueOf).toList():null);
+          ext.call(meta,"setLore",preview);
+          ext.call(icon,"setItemMeta",meta);
+          ext.call(inv,"setItem",slot,icon);
+        }
+      }catch(Throwable err){ext.log.warning("[Legendary Expansion] Menu model setup failed: "+err);}
+    }
+
     public static void shutdown(Object plugin){
       if(instance!=null){ DarkheartEffects.shutdown();instance.arrows.clear();instance.timeouts.clear();instance=null; }
     }
@@ -185,6 +226,25 @@ public final class LegendaryExpansion {
         Object delegate=Proxy.newProxyInstance(commandType.getClassLoader(),new Class[]{commandType},(p,m,a)->{
           if(m.getName().equals("onCommand") && a!=null && a.length==4){
             String[] arguments=(String[])a[3];
+            if(arguments.length>=2 && "previewfx".equalsIgnoreCase(arguments[0])){
+              Object sender=a[0];
+              if(!Boolean.TRUE.equals(maybe(sender,"hasPermission","spree.admin"))){send(sender,"&cAdmin only.");return true;}
+              String effect=arguments[1].toLowerCase(Locale.ROOT);
+              if(effect.equals("list")){
+                send(sender,"&b3D effects: &f"+String.join(", ",new TreeSet<>(AbilityModelRenderer.EFFECTS)));
+                return true;
+              }
+              if(!AbilityModelRenderer.EFFECTS.contains(effect)){
+                send(sender,"&cUnknown 3D effect. Run /legendary previewfx list.");return true;
+              }
+              if(!player(sender))return true;
+              Object eye=call(sender,"getEyeLocation");
+              Object facing=call(eye,"getDirection");call(facing,"multiply",3.0);
+              Object spot=call(call(eye,"clone"),"add",facing);
+              boolean visible=AbilityModelRenderer.spawn(plugin,atLocation(call(sender,"getWorld"),spot),effect,45);
+              send(sender,visible?"&a3D model: &f"+effect:"&cModel failed. Check console for [Legendary FX].");
+              return true;
+            }
             if(arguments.length>=2 && ("give".equalsIgnoreCase(arguments[0])||"test".equalsIgnoreCase(arguments[0]))) {
               String id=arguments[1].toLowerCase(Locale.ROOT).replace("_","").replace("-","");
               if(TITLES.containsKey(id)){
@@ -224,8 +284,11 @@ public final class LegendaryExpansion {
       try {return Class.forName("org.bukkit.entity.Player").isInstance(entity);}catch(Exception e){return false;}
     }
     private boolean unlocked(Object player,int tier){
-      Object m=maybe(plugin,"streaks");Object n=m==null?null:maybe(m,"streak",player);
-      return (n instanceof Number && ((Number)n).intValue()>=tier)||Boolean.TRUE.equals(maybe(player,"hasPermission","spree.legendary.give")) && testCopy(main(player));
+      if(testCopy(main(player)))return true;
+      Object streakManager=call(plugin,"streaks");
+      Object level=call(streakManager,"streak",player);
+      if(!(level instanceof Number))throw new IllegalStateException("Native SpreeCore streak unavailable");
+      return ((Number)level).intValue()>=tier;
     }
     private boolean testCopy(Object stack){
       Object m=meta(stack);if(m==null)return false;
@@ -300,17 +363,7 @@ public final class LegendaryExpansion {
       }catch(Throwable ignored){}
     }
     private void visual(Object at,String model,int lifetime){
-      try {
-        Class<?> display=Class.forName("org.bukkit.entity.ItemDisplay");
-        Object spawned=call(call(at,"getWorld"),"spawn",call(at,"getLocation"),display);
-        Object stack=newItem("PAPER"); Object m=call(stack,"getItemMeta");call(m,"setItemModel",key("howluma","fx_"+model));call(stack,"setItemMeta",m);
-        call(spawned,"setItemStack",stack);
-        try {
-          Object bill=Enum.valueOf((Class)Class.forName("org.bukkit.entity.Display$Billboard").asSubclass(Enum.class),"CENTER");
-          call(spawned,"setBillboard",bill);
-        }catch(Throwable ignored){}
-        runLater(lifetime,()->maybe(spawned,"remove"));
-      }catch(Throwable err){particle(at,"END_ROD",5,.35,.25,.35);}
+      AbilityModelRenderer.spawn(plugin,at,model,lifetime);
     }
     private Object vector(Object p){return call(call(p,"getLocation"),"getDirection");}
     private Object normalize(Object v){return call(v,"normalize");}
@@ -395,28 +448,8 @@ public final class LegendaryExpansion {
       try{return target==null?null:reflect(target.getClass(),target,name,args);}catch(Throwable ignored){return null;}
     }
     private static Object reflect(Class<?> cls,Object target,String name,Object... args) throws Exception {
-      Method matched=null;
-      for(Method m:cls.getMethods()){
-        if(!m.getName().equals(name)||m.getParameterCount()!=args.length)continue;
-        Class<?>[] types=m.getParameterTypes();boolean good=true;
-        for(int i=0;i<types.length;i++){
-          if(args[i]==null){if(types[i].isPrimitive()){good=false;break;}continue;}
-          Class<?> t=types[i];if(t.isPrimitive()){
-            t=switch(t.getName()){
-              case "boolean"->Boolean.class;case "byte"->Byte.class;case "short"->Short.class;
-              case "int"->Integer.class;case "long"->Long.class;case "float"->Float.class;
-              case "double"->Double.class;case "char"->Character.class;default->t;
-            };
-          }
-          if(!t.isAssignableFrom(args[i].getClass())){good=false;break;}
-        }
-        if(good){matched=m;break;}
-      }
-      if(matched==null)throw new NoSuchMethodException(name+Arrays.toString(args));
-      try{return matched.invoke(target,args);}catch(InvocationTargetException ex){
-        Throwable cause=ex.getCause();if(cause instanceof Exception e)throw e;
-        throw new RuntimeException(cause);
-      }
+      return target==null ? PublicBukkitMethods.staticCall(cls,name,args)
+                          : PublicBukkitMethods.call(target,name,args);
     }
     private static Object newItem(String material){
       try {
@@ -468,8 +501,12 @@ public final class LegendaryExpansion {
       if(id.equals("faultline"))addEnchant(stack,"DENSITY",2);
       if(id.equals("deadpoint"))addEnchant(stack,"LUNGE",3);
       Object m=call(stack,"getItemMeta");
-      call(m,"setDisplayName",colors(COLORS.get(id)+"&l"+TITLES.get(id)));
+      Object gradientName=invokeStatic("dev.howluma.spreecore.LegendaryNamePalette","nameForId",id);
+      call(m,"setDisplayName",gradientName instanceof String?gradientName:colors(COLORS.get(id)+"&l"+TITLES.get(id)));
       call(m,"setLore",lore(id,test));
+      Object nativeType=invokeStatic("dev.howluma.spreecore.LegendaryType","byId",id);
+      if(nativeType==null)throw new IllegalStateException("Missing native LegendaryType: "+id);
+      call(call(plugin,"models"),"legendary",m,nativeType);
       call(m,"setItemModel",key("howluma",id));
       putPdc(m,"relic",id);
       if(test)call(call(m,"getPersistentDataContainer"),"set",key("spreecore","test_copy"),pdcType("BYTE"),Byte.valueOf((byte)1));
