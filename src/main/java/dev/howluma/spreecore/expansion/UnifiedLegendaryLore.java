@@ -15,9 +15,45 @@ public final class UnifiedLegendaryLore {
   private record Skill(String name, String[] detail, String unlockKey, String activationOverride, String cooldownKey, int defaultCooldown) {}
   private record Weapon(String id, String title, String tint, String kind, String base,
                         Skill[] abilities) {}
-  private static final String DIV = "&m----------------------------";
-  /** One layout, but borders and unlock styling are tinted for each relic. */
-  private static String divider(Weapon w){return w.tint+DIV+"&r";}
+  // One lore layout for every legendary. Only weapon-specific colors vary.
+  private record Tone(int bright,int dark) {}
+  private static final Map<String,Tone> THEMES=Map.ofEntries(
+    Map.entry("tundra",new Tone(0x93EAFF,0x276CA5)),
+    Map.entry("butcherer",new Tone(0xF38B9C,0x94384F)),
+    Map.entry("stormbreaker",new Tone(0xFFDA79,0xA4671F)),
+    Map.entry("aquafier",new Tone(0x6AE7D8,0x266F91)),
+    Map.entry("darkheart",new Tone(0xBC8DE9,0x593587)),
+    Map.entry("hailstorm",new Tone(0x94F5F8,0x368CA6)),
+    Map.entry("bloodsbane",new Tone(0xF48CA2,0x802848)),
+    Map.entry("deadpoint",new Tone(0x65DAE4,0x1B586B)),
+    Map.entry("faultline",new Tone(0xB4EEFF,0x386578)),
+    Map.entry("parallax",new Tone(0xFFD58D,0x995F2E)),
+    Map.entry("crescendo",new Tone(0xFFE7A2,0x8C6D35)),
+    Map.entry("flicker",new Tone(0xB1F4CA,0x37795E)));
+  private static String hex(int color){
+    StringBuilder builder=new StringBuilder("§x");
+    for(char c:String.format(Locale.ROOT,"%06x",color).toCharArray())builder.append('§').append(c);
+    return builder.toString();
+  }
+  private static String tint(Weapon w,boolean bright){
+    Tone t=THEMES.get(w.id);
+    return hex(t==null?0xA8B3BE:(bright?t.bright:t.dark));
+  }
+  private static String gradient(Weapon w,String text){
+    Tone tone=THEMES.get(w.id);if(tone==null)return "§7"+text;
+    StringBuilder result=new StringBuilder();
+    int total=Math.max(1,text.length()-1),index=0;
+    for(char c:text.toCharArray()){
+      double t=(double)index++/total;
+      int a=tone.bright,b=tone.dark;
+      int red=(int)Math.round(((a>>16)&255)*(1-t)+((b>>16)&255)*t);
+      int green=(int)Math.round(((a>>8)&255)*(1-t)+((b>>8)&255)*t);
+      int blue=(int)Math.round((a&255)*(1-t)+(b&255)*t);
+      result.append(hex((red<<16)|(green<<8)|blue)).append(c);
+    }
+    return result.toString();
+  }
+  private static String divider(Weapon w){return gradient(w,"━━━━━━━━━━━━━━━━━━━━");}
   private static final String[] SLOTS={"Passive", "Offhand", "Passive", "Sneak + Offhand"};
   private static final int[] DEFAULT_UNLOCK={0,3,5,7};
   private static final Map<String,Weapon> CATALOG = new LinkedHashMap<>();
@@ -150,28 +186,41 @@ public final class UnifiedLegendaryLore {
   public static List<String> render(Object type,int spree,boolean test,Object plugin){
     Weapon weapon=CATALOG.get(idOf(type));if(weapon==null)return null;
     int level=Math.max(0,spree);
-    List<String> out=new ArrayList<>(36);
-    out.add(tabulate("&8&lLEGENDARY &8| "+weapon.tint+"&l"+weapon.title.toUpperCase(Locale.ROOT)));
-    out.add(tabulate("&7"+weapon.kind+" &8| &7Legendary Weapon"));
-    out.add(tabulate(divider(weapon)));
-    out.add(tabulate(weapon.tint+"&lABILITY PROGRESSION &8| &fSpree "+level));
+    List<String> out=new ArrayList<>(37);
+    out.add(tabulate("&8&lLEGENDARY &8• ")+gradient(weapon,weapon.title.toUpperCase(Locale.ROOT)));
+    out.add(tabulate("&7"+weapon.kind+" &8• &7Spree SMP"));
+    out.add(divider(weapon));
+    out.add(tint(weapon,true)+"§lABILITIES §8• §7Spree §f"+level);
     for(int i=0;i<4;i++){
-      Skill skill=weapon.abilities[i];int at=unlock(weapon,i,plugin);boolean open=test || level>=at;
+      Skill skill=weapon.abilities[i];int at=unlock(weapon,i,plugin);boolean open=test||level>=at;
       out.add("");
-      out.add(tabulate((open?weapon.tint+"+":"&8-")+" &8| "+(open?weapon.tint:"&8")+"&l"+skill.name.toUpperCase(Locale.ROOT)
-          +" &8[&f"+at+"&8]"));
-      out.add(tabulate("&8"+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)
-          +" &8| "+(open?weapon.tint+"UNLOCKED":"&cLOCKED")));
-      for(String line:skill.detail)out.add(tabulate((open?"&7":"&8")+line));
+      out.add((open?tint(weapon,true):"§8")+(open?"◆ ":"◇ ")+"§l"+skill.name.toUpperCase(Locale.ROOT)+" §8[§7"+at+"§8]");
+      out.add("§8"+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)
+          +" §8• "+(open?tint(weapon,true)+"UNLOCKED":"§cLOCKED"));
+      for(String line:skill.detail)out.add((open?"§7":"§8")+line);
       int seconds=cooldown(weapon,skill,plugin);
-      if(seconds>0)out.add(tabulate("&8Cooldown &8| "+(open?"&f":"&8")+seconds+"s"));
-      if(!open)out.add(tabulate("&8Requires &fSpree "+at));
+      if(seconds>0)out.add("§8Cooldown §8• "+(open?"§f":"§8")+seconds+"s");
+      if(!open)out.add("§8Requires §7Spree "+at);
     }
-    out.add("");out.add(tabulate(divider(weapon)));
-    if(test)out.add(tabulate("&b&lTEST COPY &8| &7All abilities unlocked"));
-    else out.add(tabulate("&8Current Spree &8| &f"+level));
+    out.add("");out.add(divider(weapon));
+    if(test)out.add("§b§lTEST COPY §8• §7All abilities unlocked");
+    else out.add("§8Current Spree §8• §f"+level);
     return Collections.unmodifiableList(out);
   }
+  public static List<String> menuPreview(Object type,int spree,Object plugin,List<String> nativeLore){
+    Weapon w=CATALOG.get(idOf(type));if(w==null)return nativeLore;
+    List<String> lines=new ArrayList<>();
+    if(nativeLore!=null)lines.addAll(nativeLore);
+    lines.add(divider(w));
+    lines.add(tint(w,true)+"§lABILITY PROGRESSION §8• §7Spree §f"+Math.max(0,spree));
+    for(int i=0;i<4;i++){
+      Skill skill=w.abilities[i];int at=unlock(w,i,plugin);boolean open=spree>=at;
+      lines.add((open?tint(w,true):"§8")+(open?"◆ ":"◇ ")+skill.name
+        +" §8[§7"+at+"§8] §8• "+(open?"§aUnlocked":"§cLocked"));
+    }
+    return lines;
+  }
+
   public static List<String> renderOrOriginal(List<String> original,Object type,int spree,boolean test,Object plugin){
     List<String> unified=render(type,spree,test,plugin);return unified==null?original:unified;
   }
@@ -383,21 +432,6 @@ public final class UnifiedLegendaryLore {
     try{return invoke(object,name,args);}catch(Throwable ignored){return null;}
   }
   private static Object invoke(Object object,String name,Object... args)throws Exception{
-    if(object==null)throw new IllegalArgumentException("null target: "+name);
-    for(Method m:object.getClass().getMethods()){
-      if(!m.getName().equals(name)||m.getParameterCount()!=args.length)continue;
-      Class<?>[] params=m.getParameterTypes();boolean valid=true;
-      for(int i=0;i<params.length;i++){
-        if(args[i]==null){if(params[i].isPrimitive()){valid=false;break;}continue;}
-        Class<?> p=params[i];if(p.isPrimitive())p=switch(p.getName()){
-          case "boolean"->Boolean.class;case "byte"->Byte.class;case "short"->Short.class;
-          case "int"->Integer.class;case "long"->Long.class;case "double"->Double.class;
-          case "float"->Float.class;default->p;};
-        if(!p.isInstance(args[i])){valid=false;break;}
-      }
-      if(valid){try{return m.invoke(object,args);}catch(InvocationTargetException e){
-        if(e.getCause() instanceof Exception ex)throw ex;throw new RuntimeException(e.getCause());}}
-    }
-    throw new NoSuchMethodException(object.getClass().getName()+"."+name);
+    return PublicBukkitMethods.call(object,name,args);
   }
 }
