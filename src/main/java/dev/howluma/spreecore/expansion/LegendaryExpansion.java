@@ -43,31 +43,13 @@ public final class LegendaryExpansion {
     private Object listener, executor;
     private static final String[] IDS={"deadpoint","faultline","parallax","crescendo","flicker"};
     private static final String[] OLD_IDS={"tundra","butcherer","stormbreaker","aquafier","darkheart","hailstorm","bloodsbane"};
-    private static final String[] TIERS={"&7Passive &8[0]","&fOffhand &8[3]","&7Passive &8[5]","&fSneak + Offhand &8[7]"};
-    private static final Map<String,String[]> ABILITIES=new LinkedHashMap<>();
-    private static final Map<String,String[]> DESCRIPTIONS=new LinkedHashMap<>();
-    private static final Map<String,String> TITLES=new LinkedHashMap<>();
-    private static final Map<String,String> COLORS=new LinkedHashMap<>();
-    static {
-        define("deadpoint","Deadpoint","&3",new String[]{"Vanguard","Riposte","Sweet Spot","Breakneck"},new String[]{
-           "Lunge III; 10s between lunges.","Halve next incoming hit; phantom counter.",
-           "Max-reach jabs empower your strikes.","Dash to amplify a spear charge; 7 hearts cap."});
-        define("faultline","Faultline","&b",new String[]{"Unrelenting Impact","Upheaval","Second Wind","Earthsplitter"},new String[]{
-           "No special mace cooldown; 4 hearts hit cap.","Launch foes and yourself upward.",
-           "Gain Wind Burst I for chained smashes.","Three directional seismic shockwaves."});
-        define("parallax","Parallax","&6",new String[]{"Bankshot","Arcshift","Deadeye","Crossfire"},new String[]{
-           "3-heart precision arrows; 10s reload; no ammo.","Redirect one arrow while in flight.",
-           "Trickshots deal bonus damage.","Spectral archers fire a chained beam."});
-        define("crescendo","Crescendo","&e",new String[]{"Spellweave","Runebreak","Harmonic Guard","Grand Finale"},new String[]{
-           "Every third melee strike sends a slash.","Unleash a wide ranged magic crescent.",
-           "Consecutive hits briefly form a ward.","Summon and fire three spectral blades."});
-        define("flicker","Flicker","&a",new String[]{"Blindside","Feintstep","Quickdraw","Blade Waltz"},new String[]{
-           "Strike from the side or rear for bonus damage.","Sidestep and leave an afterimage.",
-           "Weapon swaps prime a piercing strike.","Three fast, increasingly strong cuts."});
-    }
-    private static void define(String id,String title,String color,String[] abilities,String[] desc){
-      TITLES.put(id,title);COLORS.put(id,color);ABILITIES.put(id,abilities);DESCRIPTIONS.put(id,desc);
-    }
+    private static final Map<String,String> TITLES=Map.of(
+      "deadpoint","Deadpoint","faultline","Faultline","parallax","Parallax",
+      "crescendo","Crescendo","flicker","Flicker");
+    private static final Map<String,String> COLORS=Map.of(
+      "deadpoint","&3","faultline","&b","parallax","&6",
+      "crescendo","&e","flicker","&a");
+    private int loreCycles;
     private LegendaryExpansion(Object plugin){
       this.plugin=plugin;Object l=maybe(plugin,"getLogger");log=l instanceof Logger?(Logger)l:Logger.getLogger("SpreeCore-LegendaryExpansion");
     }
@@ -93,7 +75,7 @@ public final class LegendaryExpansion {
       if(instance==null||type==null)return null;
       try {
         String id=String.valueOf(type.getClass().getField("id").get(type));
-        return instance.known(id)?instance.lore(id,test):null;
+        return instance.known(id)?UnifiedLegendaryLore.render(id,0,test,instance.plugin):null;
       }catch(Throwable error){instance.log.warning("Native legendary lore failed: "+error);return null;}
     }
     /** Real legacy ability cooldowns call this method only after an active is used. */
@@ -170,7 +152,8 @@ public final class LegendaryExpansion {
           "org.bukkit.event.entity.ProjectileLaunchEvent",
           "org.bukkit.event.inventory.InventoryClickEvent", "org.bukkit.event.inventory.InventoryDragEvent",
           "org.bukkit.event.player.PlayerDropItemEvent", "org.bukkit.event.entity.PlayerDeathEvent",
-          "org.bukkit.event.player.PlayerJoinEvent", "org.bukkit.event.player.PlayerQuitEvent"};
+          "org.bukkit.event.player.PlayerJoinEvent", "org.bukkit.event.player.PlayerQuitEvent",
+          "org.bukkit.event.inventory.InventoryOpenEvent", "org.bukkit.event.entity.EntityPickupItemEvent"};
       for(String event:events){
         Class<?> eventType=Class.forName(event);
         call(manager,"registerEvent",eventType,listener,priority,executor,plugin,false);
@@ -256,15 +239,26 @@ public final class LegendaryExpansion {
         case "EntityShootBowEvent"->shoot(event);
         case "ProjectileHitEvent"->impact(event);
         case "ProjectileLaunchEvent"->projectileLaunch(event);
-        case "InventoryClickEvent"->virtualAmmoClick(event);
-        case "InventoryDragEvent"->virtualAmmoDrag(event);
+        case "InventoryClickEvent"->{virtualAmmoClick(event);scheduleLoreFromEvent(event); }
+        case "InventoryDragEvent"->{virtualAmmoDrag(event);scheduleLoreFromEvent(event); }
         case "PlayerDropItemEvent"->virtualAmmoDrop(event);
         case "PlayerDeathEvent"->virtualAmmoDeath(event);
         case "PlayerJoinEvent"->runLater(3,()->{
-          Object p=maybe(event,"getPlayer");if(p!=null){purgeVirtualAmmo(p);sync(p);}
+          Object p=maybe(event,"getPlayer");if(p!=null){purgeVirtualAmmo(p);sync(p);
+            UnifiedLegendaryLore.refreshPlayer(p,plugin,true);}
         });
+        case "InventoryOpenEvent"->scheduleLoreFromEvent(event);
+        case "EntityPickupItemEvent"->scheduleLoreFromEvent(event);
         case "PlayerQuitEvent"->{Object p=call(event,"getPlayer");UUID u=id(p);removeAmmo(p);controlledArrow.remove(u);}
       }
+    }
+    private void scheduleLoreFromEvent(Object event){
+      Object p=maybe(event,"getWhoClicked");
+      if(p==null)p=maybe(event,"getPlayer");
+      if(p==null)p=maybe(event,"getEntity");
+      if(p==null||!player(p))return;
+      final Object target=p;
+      runLater(2L,()->UnifiedLegendaryLore.refreshPlayer(target,plugin,true));
     }
     private void send(Object receiver,String message){maybe(receiver,"sendMessage",colors(message));}
     private static String colors(String s){return s.replace('&','\u00a7');}
@@ -332,6 +326,7 @@ public final class LegendaryExpansion {
     }
     private void heartbeat(){
       try{
+        boolean updateLore=(++loreCycles%4)==0;
         Object online=call(call(plugin,"getServer"),"getOnlinePlayers");if(!(online instanceof Collection<?> ps))return;
         for(Object p:ps){
           String r=relic(main(p));
@@ -339,9 +334,10 @@ public final class LegendaryExpansion {
           if(!"flicker".equals(r))lastOtherHeld.putIfAbsent(id(p),now());
           if("deadpoint".equals(r))syncLunge(p);
           if("faultline".equals(r)){syncWindBurst(p);afterSmash(p);}
-          if(known(r))refreshLore(p,r);
+
           if("flicker".equals(r))syncWaltz(p);
           if(now()>bladesUntil.getOrDefault(id(p),0L))bladesLeft.remove(id(p));
+          if(updateLore)UnifiedLegendaryLore.refreshPlayer(p,plugin,false);
         }
         for(Shot s:new ArrayList<>(arrows.values())){
           if(now()-s.start>9000){arrows.remove(s.arrow);continue;}
@@ -465,43 +461,13 @@ public final class LegendaryExpansion {
     }
     private List<String> lore(String id,boolean test){return lore(id,test,0);}
     private List<String> lore(String id,boolean test,int streak){
-      List<String> result=new ArrayList<>();
-      result.add(loreLine("&8&lLEGENDARY &8| &7Ability Progression"));
-      result.add(loreLine("&8&m----------------------------"));
-      String[] skills=ABILITIES.get(id),descr=DESCRIPTIONS.get(id);
-      for(int i=0;i<4;i++){
-        int unlock=new int[]{0,3,5,7}[i];
-        result.add("");
-        result.add(loreLine(COLORS.get(id)+"&l"+skills[i].toUpperCase(Locale.ROOT)+" &8| "+TIERS[i]));
-        if(!test && streak<unlock)result.add(loreLine("&8Requires spree "+unlock));
-        else result.add(loreLine("&7"+descr[i]));
-      }
-      if(test){result.add("");result.add(loreLine("&8Test Copy"));}
-      return result;
+      return UnifiedLegendaryLore.render(id,streak,test,plugin);
     }
-    private void refreshLore(Object player,String r){
-      try {
-        Object stack=main(player),m=meta(stack);if(m==null)return;
-        Object s=maybe(plugin,"streaks"),st=s==null?null:maybe(s,"streak",player);
-        int streak=st instanceof Number?((Number)st).intValue():0;
-        List<String> expected=lore(r,testCopy(stack),streak);
-        if(expected.equals(maybe(m,"getLore")))return;
-        call(m,"setLore",expected);call(stack,"setItemMeta",m);
-        call(call(player,"getInventory"),"setItemInMainHand",stack);
-      }catch(Throwable err){log.warning("Cannot refresh new legendary lore: "+err);}
+    private void refreshLore(Object player,String relic){
+      UnifiedLegendaryLore.refreshPlayer(player,plugin,false);
     }
-    // All new items share the exact original LegendaryLore1866 header and four-tier layout.
-    // Existing legacy lore is normalized by normalizeLegacyLore on the native creation path.
-    public static List<String> normalizeLegacyLore(List<String> raw){
-      if(raw==null||raw.isEmpty())return raw;
-      // Preserve ability descriptions, formatting and effects, standardizing the heading
-      // across the old and the five new weapons. Never invent/remove old abilities.
-      List<String> result=new ArrayList<>(raw);
-      result.set(0,loreLine("&8&lLEGENDARY &8| &7Ability Progression"));
-      if(result.size()>1){String second=result.get(1).replaceAll("\u00a7[0-9a-fk-orx]","").trim();
-        if(second.startsWith("---"))result.set(1,loreLine("&8&m----------------------------"));
-      }
-      return result;
+    public static List<String> normalizeLegacyLore(List<String> original){
+      return UnifiedLegendaryLore.fromLegacy(original);
     }
 
     private boolean cancelled(Object e){return Boolean.TRUE.equals(maybe(e,"isCancelled"));}
