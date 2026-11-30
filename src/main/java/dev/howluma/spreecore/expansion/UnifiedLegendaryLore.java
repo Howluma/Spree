@@ -12,7 +12,7 @@ import java.util.logging.Logger;
  */
 public final class UnifiedLegendaryLore {
   private UnifiedLegendaryLore() {}
-  private record Skill(String name, String[] detail, String unlockKey) {}
+  private record Skill(String name, String[] detail, String unlockKey, String activationOverride) {}
   private record Weapon(String id, String title, String tint, String kind, String base,
                         Skill[] abilities) {}
   private static final String DIV = "&8&m----------------------------";
@@ -20,8 +20,9 @@ public final class UnifiedLegendaryLore {
   private static final int[] DEFAULT_UNLOCK={0,3,5,7};
   private static final Map<String,Weapon> CATALOG = new LinkedHashMap<>();
   private static final String ROOT="legendary.weapons.";
-  private static Skill s(String name,String d1,String d2){return new Skill(name,new String[]{d1,d2},null);}
-  private static Skill s(String name,String d1,String d2,String unlockKey){return new Skill(name,new String[]{d1,d2},unlockKey);}
+  private static Skill s(String name,String d1,String d2){return new Skill(name,new String[]{d1,d2},null,null);}
+  private static Skill s(String name,String d1,String d2,String unlockKey){return new Skill(name,new String[]{d1,d2},unlockKey,null);}
+  private static Skill act(String name,String d1,String d2,String role){return new Skill(name,new String[]{d1,d2},null,role);}
   private static void add(String id,String title,String tint,String kind,String base,Skill... skills){
     if(skills.length!=4)throw new IllegalArgumentException("Exactly 4 skills per weapon: "+id);
     CATALOG.put(id,new Weapon(id,title,tint,kind,base,skills));
@@ -54,7 +55,7 @@ public final class UnifiedLegendaryLore {
       s("Unrestrained","Airborne attacks can sweep freely.","Keep normal primary critical strikes."),
       s("Abyssal Exchange","Swap with a visible nearby opponent.","A brief cast warns of the exchange."));
     add("hailstorm","Hailstorm","&b","Ice Blaster","Rapid ranged ice attacks",
-      s("Icebreaker","Fire seven rapid ice bullets.","Each bullet deals true damage."),
+      act("Icebreaker","Fire seven rapid ice bullets.","Each bullet deals true damage.","Right Click"),
       s("Cold Frenzy","Accelerate firing and reload speed.","Unleash a brief icy barrage."),
       s("Ricochet","Ice projectiles rebound off blocks once.","Bank shots around cover."),
       s("Glacial Rail","Fire a piercing rail of ice.","Heavy true damage along its path."));
@@ -141,7 +142,7 @@ public final class UnifiedLegendaryLore {
       out.add("");
       String icon=open?"&a+":"&c-";
       out.add(tabulate(icon+" &8| "+(open?weapon.tint:"&8")+"&l"+skill.name.toUpperCase(Locale.ROOT)
-          +" &8| "+(open?"&f":"&8")+SLOTS[i]+" &8["+at+"]"));
+          +" &8| "+(open?"&f":"&8")+(skill.activationOverride==null?SLOTS[i]:skill.activationOverride)+" &8["+at+"]"));
       for(String line:skill.detail)out.add(tabulate((open?"&7":"&8")+line));
       if(!open)out.add(tabulate("&8Requires &fSpree "+at));
     }
