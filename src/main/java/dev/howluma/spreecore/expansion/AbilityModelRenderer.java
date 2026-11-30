@@ -2,15 +2,15 @@ package dev.howluma.spreecore.expansion;
 
 import java.lang.reflect.*;
 import java.util.*;
-import java.util.logging.Logger;
+import java.util.logging.*;
 
 /**
- * Visible, oriented 3D model effects for Paper 1.21.11.
+ * Combat-readable legendary effects: vanilla particles plus optional flat,
+ * resource-pack sprite ItemDisplays. No custom voxel meshes, oversized
+ * model geometry, or simulated projectiles that can obscure hitboxes.
  *
- * The resource pack contains voxel models at howluma:item/fx_*. ItemDisplay
- * is vanilla's 3D model renderer; this is not a particle replacement texture.
- * The model is spawned fixed in world space, scaled and animated on the MAIN
- * thread. Preview via /legendary previewfx <model> to audit one model at a time.
+ * The visual system is deliberately optional. If the pack or a display API is
+ * missing, the attack and its sound/particles still work independently.
  */
 public final class AbilityModelRenderer {
   private AbilityModelRenderer() {}
@@ -21,138 +21,106 @@ public final class AbilityModelRenderer {
     "flicker_afterimage","flicker_cut","hailstorm_bullet","hailstorm_railshot","hailstorm_frenzy",
     "parallax_archer","parallax_beam","parallax_ricochet","phantom_thrust",
     "soulbound_chain","stormbreaker_cloud","tundra_freeze");
-  private static final Set<String> warned=new HashSet<>();
-  public static int previewCount(){return EFFECTS.size();}
+  // Only major, occasional cues need an ItemDisplay. Everything else stays
+  // as simple unobtrusive particles, as in the original legendary abilities.
+  private static final Set<String> ICONS=Set.of(
+     "phantom_thrust","parallax_archer","crescendo_blade","flicker_afterimage",
+     "hailstorm_railshot","abyssal_exchange","crimson_thread");
+  private static final Set<String> WARNED=new HashSet<>();
 
   private static Object call(Object o,String method,Object...args)throws Exception{return PublicBukkitMethods.call(o,method,args);}
-  private static Object maybe(Object o,String method,Object...args){try{return o==null?null:call(o,method,args);}catch(Throwable ignored){return null;}}
-  private static Object api(String cls)throws ClassNotFoundException{return Class.forName(cls);}
-  private static Object key(String name)throws Exception {
-    Class<?> c=Class.forName("org.bukkit.NamespacedKey");
-    return c.getConstructor(String.class,String.class).newInstance("howluma",name);
+  private static Object quiet(Object o,String method,Object...args){try{return o==null?null:call(o,method,args);}catch(Throwable e){return null;}}
+  private static void warn(Object plugin,String name,Throwable cause){
+    if(!WARNED.add(name+":"+cause.getClass().getSimpleName()))return;
+    Object logger=quiet(plugin,"getLogger");
+    if(logger instanceof Logger l)l.warning("[Legendary FX] "+name+": "+cause);
   }
-  private static Object enumValue(String cl,String name)throws Exception{
-    return Enum.valueOf((Class)Class.forName(cl).asSubclass(Enum.class),name);
+  @SuppressWarnings({"rawtypes","unchecked"})
+  private static Object value(String klass,String name)throws Exception{
+    return Enum.valueOf((Class)Class.forName(klass).asSubclass(Enum.class),name);
   }
-  private static Object copy(Object o)throws Exception{return call(o,"clone");}
-  private static Object at(Object o)throws Exception{return call(o,"getLocation");}
-  private static Object direction(Object location)throws Exception{return call(location,"getDirection");}
-  private static void log(Object plugin,String model,Throwable error){
-    // One warning per failed effect model. The prior implementation silently
-    // replaced every broken model with particles, masking the actual failure.
-    if(!warned.add(model))return;
-    Object l=maybe(plugin,"getLogger");
-    Logger logger=l instanceof Logger x?x:Logger.getLogger("SpreeCore");
-    logger.warning("[Legendary FX] Model '"+model+"' could not render: "+error);
+  private static Object particle(Object world,Object at,String name,int count,double spread){
+    try{
+      Object type=value("org.bukkit.Particle",name);
+      return call(world,"spawnParticle",type,at,count,spread,spread*.65,spread);
+    }catch(Throwable error){return null;}
   }
-  private static Object scaled(Object display,float size){
-    try {
-      Object current=call(display,"getTransformation");
-      Object t=call(current,"getTranslation");
-      Object r1=call(current,"getLeftRotation");
-      Object r2=call(current,"getRightRotation");
-      Object s=call(current,"getScale");
-      call(s,"set",size,size,size);
-      Class<?> clazz=Class.forName("org.bukkit.util.Transformation");
-      Object replacement=clazz.getConstructor(Class.forName("org.joml.Vector3f"),Class.forName("org.joml.Quaternionf"),
-          Class.forName("org.joml.Vector3f"),Class.forName("org.joml.Quaternionf")).newInstance(t,r1,s,r2);
-      call(display,"setTransformation",replacement);
-    }catch(Throwable ignored){}
-    return display;
+  private static void effectParticles(Object world,Object at,String fx){
+    String particle=switch(fx){
+      case "faultline_launch","faultline_wave","deadpoint_dash"->"CLOUD";
+      case "hailstorm_bullet","hailstorm_railshot","hailstorm_frenzy","tundra_freeze"->"SNOWFLAKE";
+      case "crescendo_rune","crescendo_blade","crescendo_slash","parallax_archer"->"ENCHANT";
+      case "parallax_beam","parallax_ricochet","phantom_thrust","flicker_cut"->"CRIT";
+      case "darkheart_sweep","abyssal_exchange","soulbound_chain","bloodsbane_echo"->"PORTAL";
+      case "stormbreaker_cloud"->"ELECTRIC_SPARK";
+      case "blood_butcher_cleave","crimson_thread","flicker_afterimage"->"WITCH";
+      default->"END_ROD";
+    };
+    int count=fx.equals("parallax_archer")?18:fx.equals("faultline_wave")?20:10;
+    particle(world,at,particle,count,fx.equals("faultline_wave")?1.0:0.45);
+    if(Set.of("phantom_thrust","parallax_beam","hailstorm_railshot","crescendo_blade").contains(fx))
+      particle(world,at,"END_ROD",5,0.15);
   }
-  private static float size(String fx){return switch(fx){
-    case "parallax_archer"->1.55f;
-    case "faultline_wave","aquifer_wave","abyssal_exchange"->1.6f;
-    case "phantom_thrust","crescendo_blade","crescendo_slash"->1.3f;
-    case "flicker_afterimage"->1.3f;
-    case "hailstorm_bullet"->0.72f;
-    case "hailstorm_railshot"->2.1f;
-    case "parallax_beam"->1.35f;
-    default->1.05f;
-  };}
-  private static boolean flyForward(String fx){return Set.of(
-      "phantom_thrust","crescendo_slash","crescendo_blade","parallax_beam",
-      "hailstorm_bullet","hailstorm_railshot","deadpoint_dash","blood_butcher_cleave").contains(fx);}
-  private static boolean expanding(String fx){return Set.of(
-      "faultline_wave","faultline_launch","aquifer_wave","abyssal_exchange",
-      "tundra_freeze","bloodsbane_echo","darkheart_sweep","flicker_cut",
-      "parallax_ricochet","hailstorm_frenzy").contains(fx);}
-
-  /** 
-   * @return true only when the 3D model was successfully spawned. All
-   * failures are logged (once per model), not silently called successful.
-   */
-  public static boolean spawn(Object plugin,Object subject,String effect,int ticks){
-    if(plugin==null||subject==null||!EFFECTS.contains(effect))return false;
+  private static boolean sprite(Object plugin,Object subject,Object world,Object where,String fx,int ticks){
     Object display=null;
-    try {
-      Object initial=at(subject);
-      Object world=call(subject,"getWorld");
-      if(world==null||initial==null)return false;
-      if(Set.of("phantom_thrust","crescendo_slash","crescendo_blade","parallax_beam","hailstorm_bullet").contains(effect)){
-        Object shift=direction(initial);call(shift,"multiply",0.6);
-        call(initial,"add",shift);
-      }
-      Class<?> displayType=Class.forName("org.bukkit.entity.ItemDisplay");
-      display=call(world,"spawn",initial,displayType);
-      // Mark transient immediately; aborted renders cannot litter the world.
-      maybe(display,"setPersistent",false);
-      maybe(display,"setGravity",false);
-      maybe(display,"setInvulnerable",true);
-      maybe(display,"setSilent",true);
-      maybe(display,"setTeleportDuration",3);
-      maybe(display,"setInterpolationDuration",3);
-      Object billboard=enumValue("org.bukkit.entity.Display$Billboard","FIXED");
+    try{
+      Class<?> displayClass=Class.forName("org.bukkit.entity.ItemDisplay");
+      display=call(world,"spawn",where,displayClass);
+      quiet(display,"setPersistent",false);
+      quiet(display,"setGravity",false);
+      quiet(display,"setInvulnerable",true);
+      quiet(display,"setSilent",true);
+      Object billboard=value("org.bukkit.entity.Display$Billboard","CENTER");
       call(display,"setBillboard",billboard);
-      Object held=enumValue("org.bukkit.entity.ItemDisplay$ItemDisplayTransform","FIXED");
-      call(display,"setItemDisplayTransform",held);
-      Object paper=enumValue("org.bukkit.Material","PAPER");
-      Object stack=Class.forName("org.bukkit.inventory.ItemStack").getConstructor(Class.forName("org.bukkit.Material")).newInstance(paper);
-      Object meta=call(stack,"getItemMeta");
-      call(meta,"setItemModel",key("fx_"+effect));
-      maybe(meta,"setEnchantmentGlintOverride",Boolean.FALSE);
-      call(stack,"setItemMeta",meta);
-      call(display,"setItemStack",stack);
-      scaled(display,size(effect));
-      int ttl=Math.max(10,Math.min(ticks,100));
+      Object transform=value("org.bukkit.entity.ItemDisplay$ItemDisplayTransform","FIXED");
+      call(display,"setItemDisplayTransform",transform);
+      Object paper=value("org.bukkit.Material","PAPER");
+      Object item=Class.forName("org.bukkit.inventory.ItemStack")
+        .getConstructor(Class.forName("org.bukkit.Material")).newInstance(paper);
+      Object meta=call(item,"getItemMeta");
+      Object model=Class.forName("org.bukkit.NamespacedKey")
+        .getConstructor(String.class,String.class).newInstance("howluma","fx_"+fx);
+      call(meta,"setItemModel",model);
+      quiet(meta,"setEnchantmentGlintOverride",Boolean.FALSE);
+      call(item,"setItemMeta",meta);
+      call(display,"setItemStack",item);
+      // Flat display sprites remain modest in size, never gigantic voxel props.
+      try{
+        Object t=call(display,"getTransformation");Object scale=call(t,"getScale");
+        float size=fx.equals("parallax_archer")?0.85f:fx.equals("hailstorm_railshot")?1.2f:0.65f;
+        call(scale,"set",size,size,size);
+        call(display,"setTransformation",t);
+      }catch(Throwable ignored){}
+      int life=Math.max(6,Math.min(ticks,90));Object live=display;
       Object scheduler=call(call(plugin,"getServer"),"getScheduler");
-      Object fixed=display;
-      Object start=copy(initial);
-      Object facing=direction(initial);
-      final long[] age={0};
-      final Object[] task={null};
-      Runnable animation=()->{
-        try {
-          long t=++age[0];
-          if(t>=ttl){maybe(fixed,"remove");if(task[0]!=null)maybe(task[0],"cancel");return;}
-          Object location=copy(start);
-          if(flyForward(effect)){
-            // Do not create duplicate pseudo-projectiles that drift from an
-            // existing arrow; they follow the real entity when possible.
-            Object current=maybe(subject,"getLocation");
-            String type=String.valueOf(maybe(subject,"getType"));
-            if(current!=null && (type.contains("ARROW") || type.contains("SNOWBALL"))) location=current;
-            else {
-              Object step=copy(facing);
-              call(step,"multiply",Math.min(8.0,t*0.55));
-              call(location,"add",step);
+      // A short lived visual entity, never a hitbox or a new projectile.
+      if(Set.of("hailstorm_railshot","parallax_beam","phantom_thrust").contains(fx)
+         && quiet(subject,"getUniqueId")!=null){
+        final Object[] task={null}; final int[] age={0};
+        Runnable follow=()->{
+          try{
+            if(++age[0]>=life || Boolean.FALSE.equals(quiet(subject,"isValid"))){
+              quiet(live,"remove");if(task[0]!=null)quiet(task[0],"cancel");return;
             }
-          }
-          call(fixed,"teleport",location);
-          if(expanding(effect)){
-            float k=(float)(size(effect)*(0.65+0.55*Math.sin(Math.PI*Math.min(1,(double)t/ttl))));
-            scaled(fixed,k);
-          }
-        }catch(Throwable error){
-          maybe(fixed,"remove");if(task[0]!=null)maybe(task[0],"cancel");log(plugin,effect,error);
-        }
-      };
-      task[0]=call(scheduler,"runTaskTimer",plugin,animation,1L,1L);
+            Object loc=quiet(subject,"getLocation");if(loc!=null)quiet(live,"teleport",loc);
+          }catch(Throwable bad){quiet(live,"remove");if(task[0]!=null)quiet(task[0],"cancel");}
+        };
+        task[0]=call(scheduler,"runTaskTimer",plugin,follow,1L,2L);
+      }else call(scheduler,"runTaskLater",plugin,(Runnable)()->quiet(live,"remove"),(long)life);
       return true;
-    }catch(Throwable error){
-      if(display!=null)maybe(display,"remove");
-      log(plugin,effect,error);
-      return false;
+    }catch(Throwable fail){
+      if(display!=null)quiet(display,"remove");warn(plugin,fx,fail);return false;
     }
+  }
+  /** @return true if the effect was emitted (even when sprites are disabled). */
+  public static boolean spawn(Object plugin,Object subject,String fx,int ticks){
+    if(!EFFECTS.contains(fx)||plugin==null||subject==null)return false;
+    try{
+      Object location=call(subject,"getLocation"),world=call(subject,"getWorld");
+      if(location==null||world==null)return false;
+      effectParticles(world,location,fx);
+      if(ticks>=12 && ICONS.contains(fx))sprite(plugin,subject,world,location,fx,ticks);
+      return true;
+    }catch(Throwable fail){warn(plugin,fx,fail);return false;}
   }
 }
