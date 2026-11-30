@@ -54,9 +54,9 @@ public final class UnifiedLegendaryLore {
       cd(s("Maelstrom","Gather nearby water into a vortex.","Pull enemies, then release a wave.","maelstrom-unlock"),"maelstrom-cooldown-seconds",45));
     add("darkheart","Darkheart","&5","Scythe","Sweeping / soul binding",
       s("Dark Attraction","Wide sweeps hit several enemies.","The scythe draws targets inward."),
-      cd(s("Soulbound","Bind a nearby target with a chain.","They are pulled back if they escape."),null,35),
+      cd(s("Soulbound","Bind an enemy in a visible 6s chain.","Bound enemies have Weakness I."),null,35),
       s("Unrestrained","Sweeping attacks strike a wider arc.","Critical blows retain their damage."),
-      cd(s("Abyssal Exchange","Exchange places with a visible target.","A cast cue warns nearby players."),null,60));
+      cd(s("Abyssal Exchange","Swap positions with a visible enemy.","Target: Blindness + Wither V (5s)."),null,60));
     add("hailstorm","Hailstorm","&b","Ice Blaster","Rapid ranged ice attacks",
       cd(act("Icebreaker","Fire a rapid volley of icy bullets.","Each hit deals true damage.","Right Click"),null,10),
       cd(s("Cold Frenzy","Temporarily fire without reloading.","Shots become faster and relentless."),null,90),
