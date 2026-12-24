@@ -1,5 +1,6 @@
 package dev.howluma.spreecore;
 
+import dev.howluma.spreecore.expansion.UnifiedLegendaryLore;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.OutputStream;
@@ -26,6 +27,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.logging.Logger;
+import org.bukkit.entity.Player;
 
 public final class PublicLegendaryCatalog {
     static final String ROOT = "dev.howluma.spreecore.";
@@ -371,6 +373,12 @@ public final class PublicLegendaryCatalog {
             if (!var15.equals(var14)) {
                 holdings.put(var2, var15);
                 dirty = true;
+
+                for (Object id : var6) {
+                    if (var14 == null || !var14.ids().contains(id)) {
+                        SpreeLore.legendaryGained((Player)var1, (String)id, UnifiedLegendaryLore.name((String)id));
+                    }
+                }
             }
         }
     }
@@ -426,6 +434,20 @@ public final class PublicLegendaryCatalog {
         } catch (Exception var2) {
             warn(var0, var2);
         }
+    }
+
+    /** Every legendary that a player had when last seen. */
+    static Set<String> held(SpreeCorePlugin plugin) {
+        Set<String> held = new TreeSet<>();
+
+        try {
+            init(plugin);
+            holdings.values().forEach(holding -> held.addAll(holding.ids()));
+        } catch (Exception error) {
+            warn(plugin, error);
+        }
+
+        return held;
     }
 
     static List<String> wielders(String var0) {

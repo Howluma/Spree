@@ -288,6 +288,7 @@ public final class SeasonLaunch implements Listener, TabExecutor {
         this.phase = Phase.GRACE;
         this.skipped = false;
         this.eggsGiven.clear();
+        SpreeLore.newSeason();
         this.enforce(world);
         this.restoreRules(world);
         this.save();
@@ -300,6 +301,7 @@ public final class SeasonLaunch implements Listener, TabExecutor {
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6F, 1.0F);
         }
 
+        SpreeLore.announce(SpreeLore.START);
         this.announce("&aThe SMP has started! You cannot take damage or lose hunger for &f" + clock(this.total) + "&a.");
         if (!majorLocked(0)) {
             this.announce("&eYour first major is unlocked. Open &f/spree &eto choose it.");
@@ -316,6 +318,7 @@ public final class SeasonLaunch implements Listener, TabExecutor {
         }
 
         this.save();
+        SpreeLore.announce(SpreeLore.GRACE_END);
         this.announce("&cThe grace period has ended. Damage, hunger and PvP are on, and spawn is no longer protected.");
         if (majorWaited) {
             this.announce("&eYour first major is unlocked. Open &f/spree &eto choose it.");
@@ -354,6 +357,7 @@ public final class SeasonLaunch implements Listener, TabExecutor {
         this.phase = Phase.OFF;
         this.launched = false;
         this.eggsGiven.clear();
+        SpreeLore.newSeason();
         world.getWorldBorder().setCenter(this.oldX, this.oldZ);
         world.getWorldBorder().setSize(this.oldSize);
         this.restoreRules(world);

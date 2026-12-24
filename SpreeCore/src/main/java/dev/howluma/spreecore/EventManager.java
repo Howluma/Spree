@@ -138,6 +138,7 @@ public final class EventManager implements Listener {
     }
 
     public void startFreeze(long seconds) {
+        boolean running = this.freezeActive();
         this.freezeEnds = StreakFreezeMath.endAt(System.currentTimeMillis(), seconds);
         this.persist();
         Bukkit.broadcastMessage(
@@ -147,6 +148,9 @@ public final class EventManager implements Listener {
                     + "&b. &7PvP and other gameplay continue."
             )
         );
+        if (!running) {
+            SpreeLore.announce(SpreeLore.FREEZE_START);
+        }
     }
 
     public void stopFreeze() {
@@ -154,6 +158,7 @@ public final class EventManager implements Listener {
             this.freezeEnds = 0L;
             this.persist();
             Bukkit.broadcastMessage(Text.c("&9&lSPREE FREEZE &7| &aEnded. &7Spree gains and losses resumed."));
+            SpreeLore.announce(SpreeLore.FREEZE_END);
         }
     }
 

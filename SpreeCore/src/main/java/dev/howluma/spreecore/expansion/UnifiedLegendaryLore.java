@@ -3,6 +3,7 @@ package dev.howluma.spreecore.expansion;
 import dev.howluma.spreecore.LegendaryIdentity;
 import dev.howluma.spreecore.LegendaryRework242;
 import dev.howluma.spreecore.Recovery251;
+import dev.howluma.spreecore.SpreeLore;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -109,6 +110,12 @@ public final class UnifiedLegendaryLore {
         return Collections.unmodifiableSet(CATALOG.keySet());
     }
 
+    /** The weapon's name in its own colors. */
+    public static String name(String id) {
+        UnifiedLegendaryLore.Weapon weapon = CATALOG.get(canonicalId(id));
+        return weapon == null ? "§f" + id : gradient(weapon, weapon.title);
+    }
+
     public static String idOf(Object var0) {
         if (var0 == null) {
             return "";
@@ -212,7 +219,8 @@ public final class UnifiedLegendaryLore {
         }
 
         int var5 = Math.max(0, var1);
-        ArrayList var6 = new ArrayList(37);
+        ArrayList var6 = new ArrayList(39);
+        var6.addAll(SpreeLore.legendary(var4.id));
         var6.add(tabulate("&8&lLEGENDARY &8• ") + gradient(var4, var4.title.toUpperCase(Locale.ROOT)));
         var6.add(tabulate("&7" + var4.kind + " &8• &7Spree SMP"));
         var6.add(divider(var4));
@@ -266,6 +274,7 @@ public final class UnifiedLegendaryLore {
 
         int var5 = Math.max(0, var1);
         ArrayList var6 = new ArrayList();
+        var6.addAll(SpreeLore.legendary(var4.id));
         var6.add("§8LEGENDARY §8• " + gradient(var4, var4.title.toUpperCase(Locale.ROOT)));
         var6.add("§7" + var4.kind + " §8• §7Spree SMP");
         var6.add(divider(var4));

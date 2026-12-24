@@ -149,6 +149,10 @@ public final class StreakManager implements Listener {
                     this.tabName(online);
                 }
 
+                if (online != null) {
+                    SpreeLore.spreeChanged(online, old, newStreak);
+                }
+
                 this.plugin.legendaries().queueBloodsBaneSync();
             }
         }
@@ -422,6 +426,11 @@ public final class StreakManager implements Listener {
                         awardKillOrDrop19(this, var6, var18, var2, var5);
                         this.plugin.talents().onEligibleKill(var6);
                         Text.send(var6, killRewardMessage19(this.plugin.prefix(), var18, var2.getName()));
+                        if (var18 == 0) {
+                            Text.send(var6, SpreeLore.chat(SpreeLore.KILL_AT_LIMIT));
+                        } else {
+                            SpreeLore.spreeTaken(var6, var2);
+                        }
                     } else {
                         Text.action(var6, "&cNo Spree earned (anti-farm protection)");
                     }

@@ -44,7 +44,7 @@ final class SpreeHelp extends Command implements Listener {
         }
     }
 
-    record Section(String title, String note, List<Entry> commands, List<String> lines, Entry button) {
+    record Section(String title, String note, List<Entry> commands, List<String> lines, Entry button, List<String> text) {
     }
 
     record Page(String title, List<Section> sections) {
@@ -52,7 +52,7 @@ final class SpreeHelp extends Command implements Listener {
 
     private static final String RULE = "§9§m" + " ".repeat(12) + "§r";
     /** The version in help.yml. Raise it with every change there, and keep the old file as help-versions/<version>.yml. */
-    static final int VERSION = 3;
+    static final int VERSION = 4;
     /** Old and new titles of pages that got another name. */
     private static final Map<String, String> RENAMED = Map.of("Spree", "Commands", "Locked Gear", "Banned Items");
     private static SpreeHelp active;
@@ -209,21 +209,20 @@ final class SpreeHelp extends Command implements Listener {
                     }
                 }
 
-                List<String> lines = new ArrayList<>();
-                if (section.get("lines") instanceof List<?> list) {
-                    list.forEach(line -> lines.add(text(line)));
-                }
-
                 Entry button = section.get("button") instanceof Map<?, ?> map
                     ? new Entry(text(map.get("command")), text(map.get("text")), text(map.get("permission")))
                     : null;
-                sections.add(new Section(text(section.get("title")), text(section.get("note")), entries, lines, button));
+                sections.add(new Section(text(section.get("title")), text(section.get("note")), entries, texts(section.get("lines")), button, texts(section.get("text"))));
             }
 
             pages.add(new Page(text(page.get("title")), sections));
         }
 
         return pages;
+    }
+
+    private static List<String> texts(Object value) {
+        return value instanceof List<?> list ? list.stream().map(SpreeHelp::text).toList() : List.of();
     }
 
     private static List<Map<?, ?>> maps(Object value) {
@@ -294,8 +293,8 @@ final class SpreeHelp extends Command implements Listener {
             for (Section section : page.sections()) {
                 List<Entry> entries = section.commands().stream().filter(entry -> usable(sender, entry)).toList();
                 Entry button = section.button() != null && usable(sender, section.button()) ? section.button() : null;
-                if (!entries.isEmpty() || !section.lines().isEmpty()) {
-                    sections.add(new Section(section.title(), section.note(), entries, section.lines(), button));
+                if (!entries.isEmpty() || !section.lines().isEmpty() || !section.text().isEmpty()) {
+                    sections.add(new Section(section.title(), section.note(), entries, section.lines(), button, section.text()));
                 }
             }
 
@@ -319,7 +318,8 @@ final class SpreeHelp extends Command implements Listener {
         sender.sendMessage(Component.empty());
         sender.sendMessage(legacy(RULE + " §9§lSPREE SMP §8| §f" + Text.c(page.title()) + " " + RULE));
         for (Section section : page.sections()) {
-            if (section != page.sections().getFirst()) {
+            // A story is long, so its parts follow each other without an empty line.
+            if (section != page.sections().getFirst() && section.text().isEmpty()) {
                 sender.sendMessage(Component.empty());
             }
 
@@ -330,6 +330,10 @@ final class SpreeHelp extends Command implements Listener {
 
             for (String line : section.lines()) {
                 sender.sendMessage(legacy(info(line)));
+            }
+
+            for (String line : section.text()) {
+                sender.sendMessage(legacy(story(line)));
             }
 
             if (section.button() != null) {
@@ -359,6 +363,10 @@ final class SpreeHelp extends Command implements Listener {
 
     static String info(String line) {
         return " §8• §7" + Text.c(line);
+    }
+
+    static String story(String line) {
+        return " §7" + Text.c(line);
     }
 
     /** Page numbers, with the name of the next page. The names show on hover. */

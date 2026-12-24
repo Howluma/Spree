@@ -1,0 +1,159 @@
+# The /help and /info menu. Edit the text here, then run /spreeadmin reload.
+# commands: a line is hidden while its command does not exist on the server or the player may not use it.
+#   "permission" is only needed when the plugin checks one inside its command.
+#   <text in angle brackets> is something the player fills in.
+# lines: plain information. &f and other color codes work.
+# button: a line that runs a command when it is clicked.
+# An open chat shows 20 lines, so keep each page that short.
+# Do not change the version. It tells a later SpreeCore which pages this file already has.
+version: 3
+pages:
+- title: Commands
+  sections:
+  - title: SPREE
+    commands:
+    - {command: /spree, text: Open the Spree menu}
+    - {command: /spree upgrades, text: Browse every possible upgrade}
+    - {command: /spree build, text: See your current build}
+    - {command: /spree claim, text: Choose your unlocked upgrades}
+    - {command: /spree withdraw <amount>, text: Turn Spree into items, permission: spree.withdraw}
+    - {command: /spree top, text: See who has the most Spree}
+    - {command: /spree hud, text: Show or hide your Spree HUD}
+    - {command: /spree achievements, text: Press L to open achievements}
+  - title: ITEMS
+    commands:
+    - {command: /legendary, text: Browse legendary weapons}
+    - {command: /recipes, text: See the custom recipes}
+  - title: PLAYTIME
+    commands:
+    - {command: /playtime, text: See how long you have played}
+    - {command: /playtime top, text: See who has played the most}
+- title: Chat, Voice & Images
+  sections:
+  - title: CHAT
+    commands:
+    - {command: /msg <player> <message>, text: Send a private message}
+    - {command: /reply <message>, text: Answer your last message}
+  - title: VOICE CHAT
+    note: Needs the Simple Voice Chat mod. Press V in game to set it up.
+    commands:
+    - {command: /voicechat invite <player>, text: Invite to your group}
+    - {command: /voicechat join <group>, text: Join a voice group}
+    - {command: /voicechat leave, text: Leave your voice group}
+  - title: IMAGES
+    note: Size is in blocks. Uses 1 empty map per block.
+    commands:
+    - {command: /imageframe create <name> <link> <width> <height>, text: Make one, permission: imageframe.create}
+    - {command: /imageframe get <name>, text: Get an image you made, permission: imageframe.get}
+    - {command: /imageframe list, text: See all your images, permission: imageframe.list}
+    - {command: /imageframe delete <name>, text: Delete an image, permission: imageframe.delete}
+- title: Server Info
+  sections:
+  - title: WORLD
+    lines:
+    - 'The border is &f4000 x 4000&7: &f2000 &7blocks each way from 0, 0'
+    - 'Explosions spare terrain within &f100 blocks &7of villagers'
+    - 'Vaults can be opened &fagain &7with another key'
+    - 'String dupers &fwork&7. Anvils &fnever break'
+  - title: VILLAGERS
+    lines:
+    - 'Trades &fnever run out&7. &fReroll &7them in the trade menu'
+    - '&bCleric &7potions  &bArmorer &7totems'
+    - '&bButcher &7honey, slime  &bMason &7stone, quartz, obsidian'
+    - '&bCartographer &7wood, armor stands, signs'
+  - title: ENCHANTING
+    lines:
+    - 'Tables &fshow every enchant&7. Reroll them for &f1 level'
+    - 'Max levels need a &flevel 30 &7option (15 bookshelves)'
+    - 'Books need level 30 too, and hold &f1 max enchant'
+    - 'Protection stops at &fIII&7. There is no Fire Aspect'
+- title: The Kit
+  sections:
+  - title: GEAR
+    lines:
+    - 'Weapons: &fSharpness V'
+    - 'Armor: &fdiamond &7with &fProtection III'
+    - 'Potions: &fStrength I&7, lasting 8 minutes'
+    - 'All players have &f+1 &7base attack damage'
+    - 'Spears have &fno minimum range'
+  - title: CARRY LIMITS
+    lines:
+    - 'Cobwebs: &f1 stack'
+    - 'XP bottles: &f1 stack'
+    - 'Wind charges: &fno limit'
+    - 'Totems: &f1&7, with &aUndying'
+    - 'Enchanted golden apples: &f4&7, with &aForbidden Fruit'
+    note: Some upgrades raise these limits.
+- title: How Spree Works
+  sections:
+  - title: GAINING AND LOSING
+    lines:
+    - 'Killing a player gives &f+1 Spree&7, up to &f15'
+    - 'Dying &fhalves &7your Spree, rounded down'
+    - 'The same player counts again after &f30 minutes'
+    - 'At 15, each kill drops &f1 Spree &7and &f1 Fate Sigil'
+    - 'If no player killed you, &f1 Spree &7drops where you died'
+  - title: SPREE ITEMS
+    lines:
+    - '&f/spree withdraw &7turns your Spree into items'
+    - 'Right-click one to gain &f+1 Spree'
+    - 'Store them only in your &fender chest'
+    - 'They &fdrop from it &7when you die'
+  - title: SPREE FREEZE
+    lines:
+    - 'During a freeze, nobody gains or loses Spree'
+- title: Your Build
+  sections:
+  - title: CHOOSING UPGRADES
+    lines:
+    - 'Every Spree you gain: pick &f1 of 3 &bPerks'
+    - 'At &f0, 3, 6, 9, 12 and 15&7: pick a &fmajor &7upgrade'
+    - 'Majors are &dInfusions&7, &6Talents &7or &aPrivileges'
+  - title: WHAT THEY ARE
+    lines:
+    - '&bPerks &7are small stat boosts that stack'
+    - '&dInfusions &7are passive effects that are always on'
+    - '&6Talents &7are combat abilities, most with a cooldown'
+    - '&aPrivileges &7unlock and improve powerful gear'
+    button: {command: /spree upgrades, text: Click to browse all upgrades}
+  - title: CHANGING YOUR BUILD
+    lines:
+    - 'Lost Spree turns its upgrades &foff&7. Regain it to use them'
+    - 'Swap a saved upgrade for an active one in &f/spree build'
+    - 'A &fFate Sigil &7rerolls up to 3 Perks or 1 major'
+- title: Banned Items
+  sections:
+  - title: BANNED WITHOUT THE PRIVILEGE
+    lines:
+    - 'Maces &8» &aMace Wielder'
+    - 'TNT &8» &aTNT User'
+    - 'TNT minecarts &8» &aDemolitionist'
+    - 'Netherite weapons and tools &8» &aNetherite Specialist'
+    - 'Totems of Undying &8» &aUndying'
+    - 'Enchanted golden apples &8» &aForbidden Fruit'
+    - 'Turtle Master potions &8» &aTurtle Master'
+    - 'Tipped arrows &8» &aToxicologist'
+    - 'Lunge on spears &8» &aLancer'
+    - 'Riptide on tridents &8» &aTidewalker'
+    - 'Punch on bows &8» &aHeavy Draw'
+    - 'Crafting shulker boxes &8» &aShulker Crafter'
+  - title: ALWAYS BANNED
+    lines:
+    - 'Netherite armor, crystal PvP and bed bombs'
+- title: Special Items
+  sections:
+  - title: CRAFTED SPREE
+    lines:
+    - 'Right-click for &f+1 Spree'
+    - 'Recipe: &fHeart of the Sea &7in the middle'
+    - '&fEcho Shards &7in the corners, &fNetherite Ingots &7around'
+  - title: FATE SIGIL
+    lines:
+    - 'Rerolls up to 3 Perks or 1 major'
+    - 'Recipe: &fDiamond Block &7in the middle'
+    - '&fOminous Trial Keys &7in the corners, &fNetherite Scrap &7around'
+  - title: LEGENDARIES
+    lines:
+    - 'Rare weapons with their own abilities'
+    - 'Their abilities unlock at &f5, 10 and 15 Spree'
+    - '&f/legendary &7shows each one and who holds it'

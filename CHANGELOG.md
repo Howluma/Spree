@@ -1,5 +1,24 @@
 # Changelog
 
+## SpreeCore 3.76 (2026-12-24)
+
+### Added: the Spree story
+
+- `/help` has a new last page, The Story of Spree. In help.yml, a section can now hold `text`, a story without dots in front of its lines.
+- All 12 legendaries, Spree, Crafted Spree, Fate Sigils and the Dragon Egg have a story line in gray italics under their name. Ability and rules text is unchanged. Items that already exist are updated when a player joins, picks them up or uses an inventory. A Dragon Egg that already has a description keeps it.
+- Story messages in chat, next to the existing messages: `/start`, end of grace, Spree Freeze start and end, the dragon waking and dying, a player's first time at 15 Spree, and a legendary's first owner.
+- The first player kill on the server that gives Spree is announced to everyone.
+- Private story messages: first Spree gained, dropping to 0 Spree, and a rewarded kill while already at 15.
+- The dragon message appears when the event dragon is first there, not when `/dragon start` arms the event. Making a running freeze longer does not repeat the freeze message.
+- The first-time messages are remembered in the new file lore.yml. Players and legendaries from before this version count as already seen. `/start` and `/spreelaunch reset` clear the list, so a test run does not use them up. Legendaries taken in creative mode do not count.
+- An older help.yml is updated once at startup. Pages you did not edit are replaced, edited pages stay, and the new page is added. The old file is saved as help-old.yml.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Do not do this between `/spreelaunch setup` and the end of grace. To go back, use the 3.75 JAR and rename help-old.yml to help.yml. Dragon Eggs keep their story line.
+
+Tested on a Purpur 1.21.11 server with simulated players. The dragon's death message was tested by ending the event by hand, not with a real fight. Not tried with a real game client.
+
+Files: SpreeLore.java (new), UnifiedLegendaryLore.java, SpreeItemText.java, StreakManager.java, SeasonLaunch.java, EventManager.java, DragonEvent254.java, PublicLegendaryCatalog.java, SpreeCorePlugin.java, SpreeHelp.java, help.yml, help-versions/3.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.75 (2026-12-24)
 
 - Spears of every material now have no minimum range. Before, stone, copper, iron and gold spears still had one. The setting is still named `rod-combat-tuning.diamond-netherite-spear-close-range`; wooden spears keep their own.

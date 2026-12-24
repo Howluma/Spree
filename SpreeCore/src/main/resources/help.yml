@@ -3,10 +3,11 @@
 #   "permission" is only needed when the plugin checks one inside its command.
 #   <text in angle brackets> is something the player fills in.
 # lines: plain information. &f and other color codes work.
+# text: a story, without dots in front of the lines.
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 3
+version: 4
 pages:
 - title: Commands
   sections:
@@ -157,3 +158,26 @@ pages:
     - 'Rare weapons with their own abilities'
     - 'Their abilities unlock at &f5, 10 and 15 Spree'
     - '&f/legendary &7shows each one and who holds it'
+- title: The Story of Spree
+  sections:
+  - title: THE FIRST POWER
+    text:
+    - 'Before this world had a name, there was Spree.'
+    - 'Spree is power, and it wants nothing.'
+    - 'It is people who hunger for it.'
+    - 'The Dragon claimed it first, and her egg still holds it.'
+  - title: THE SEALS
+    text:
+    - 'The old world feared what Spree could do.'
+    - 'It sealed away the mace, the flame and the black metal.'
+    - 'Only those who carry Spree can break a seal.'
+  - title: THE LIMIT
+    text:
+    - 'Every kill takes power. Every death gives half away.'
+    - 'A body can only hold so much.'
+    - 'What spills over becomes Fate, and Fate can be rewritten.'
+  - title: THE LOST CHAMPIONS
+    text:
+    - 'Twelve champions reached that limit. All of them wanted more.'
+    - 'Only their weapons remain, waiting for someone worthy.'
+    note: The last seal broke the day you arrived. Spree is awake.

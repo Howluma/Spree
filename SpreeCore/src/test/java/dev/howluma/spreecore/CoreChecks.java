@@ -232,7 +232,7 @@ public final class CoreChecks {
             throw new AssertionError(error);
         }
         var pages = SpreeHelp.parse(config);
-        check(pages.size() == 8 && config.getInt("version") == SpreeHelp.VERSION);
+        check(pages.size() == 9 && config.getInt("version") == SpreeHelp.VERSION);
         try {
             String now = resource("/help.yml");
             for (int version = 1; version < SpreeHelp.VERSION; version++) {
@@ -241,17 +241,19 @@ public final class CoreChecks {
                 var edited = new org.bukkit.configuration.file.YamlConfiguration();
                 edited.loadFromString(SpreeHelp.merge(old.replace("Send a private message", "Mine"), old, now));
                 var merged = SpreeHelp.parse(edited);
-                check(merged.size() == 8 && merged.get(1).sections().get(0).commands().get(0).text().equals("Mine"));
-                for (int i = 0; i < 8; i++) check(i == 1 || merged.get(i).equals(pages.get(i)));
+                check(merged.size() == 9 && merged.get(1).sections().get(0).commands().get(0).text().equals("Mine"));
+                for (int i = 0; i < 9; i++) check(i == 1 || merged.get(i).equals(pages.get(i)));
             }
         } catch (Exception error) {
             throw new AssertionError(error);
         }
         for (var page : pages) {
             int lines = 2 + page.sections().size();
+            for (int i = 1; i < page.sections().size(); i++) if (!page.sections().get(i).text().isEmpty()) lines--;
             for (var section : page.sections()) {
-                lines += 1 + section.commands().size() + section.lines().size() + (section.button() == null ? 0 : 1) + (section.note().isEmpty() ? 0 : 1);
+                lines += 1 + section.commands().size() + section.lines().size() + section.text().size() + (section.button() == null ? 0 : 1) + (section.note().isEmpty() ? 0 : 1);
                 for (var line : section.lines()) check(width(SpreeHelp.info(line)) <= 320);
+                for (var line : section.text()) check(width(SpreeHelp.story(line)) <= 320);
                 for (var entry : section.commands()) check(entry.command().startsWith("/") && !entry.text().isBlank() && !entry.typed().contains("<"));
             }
             // An open chat shows 20 lines.
@@ -268,6 +270,9 @@ public final class CoreChecks {
     private static void itemText() {
         // Every legendary unlocks at 5, 10 and 15 Spree.
         for (var id : dev.howluma.spreecore.expansion.UnifiedLegendaryLore.ids()) {
+            var story = SpreeLore.legendary(id);
+            check(story.stream().allMatch(line -> line.replaceAll("§.", "").length() <= 44));
+            check(!story.isEmpty() && dev.howluma.spreecore.expansion.UnifiedLegendaryLore.render(id, 0, false, null).subList(0, story.size()).equals(story));
             int[] unlocks = {5, 10, 15};
             for (int level = 0; level <= 15; level++) {
                 String lore = String.join("\n", dev.howluma.spreecore.expansion.UnifiedLegendaryLore.render(id, level, false, null));

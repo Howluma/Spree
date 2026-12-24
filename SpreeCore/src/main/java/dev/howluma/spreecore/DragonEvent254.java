@@ -476,6 +476,8 @@ public final class DragonEvent254 {
                 this.dirty = true;
                 this.persist();
                 this.log.info("[DragonEvent] Bound native dragon " + this.dragonId + ".");
+                // The event can be armed long before anyone enters the End. The dragon is there now.
+                this.broadcast(SpreeLore.chat(SpreeLore.DRAGON_START));
                 return true;
             } else {
                 this.warn(
@@ -1158,6 +1160,7 @@ public final class DragonEvent254 {
             this.stopAll();
             SpreeAchievements.dragon(var1);
             this.broadcast("§6§lTHE END HAS BEEN CONQUERED");
+            this.broadcast(SpreeLore.chat(SpreeLore.DRAGON_END));
 
             for (int var2 = 0; var2 < Math.min(3, var1.size()); var2++) {
                 UUID var3 = (UUID)var1.get(var2);
@@ -1445,11 +1448,10 @@ public final class DragonEvent254 {
                             throw var12;
                         }
 
+                        this.broadcast("§5§lThe End event is armed! §fHighest dragon damage earns Faultline. /dragon");
                         if (var9 != null) {
                             this.bindDragon(var9);
                         }
-
-                        this.broadcast("§5§lThe End event is armed! §fHighest dragon damage earns Faultline. /dragon");
                         break;
                     case "reset":
                         if (var2.length < 2 || !var2[1].equalsIgnoreCase("confirm")) {

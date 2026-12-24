@@ -45,7 +45,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        Startup252.trace("Starting SpreeCore initialization (3.75).");
+        Startup252.trace("Starting SpreeCore initialization (3.76).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -202,6 +202,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         CombatExtensions.install(this);
         SpreeAchievements.install(this);
         TalentStatus.install(this);
+        SpreeLore.install(this);
         SeasonLaunch.install(this);
         WanderingTraders.install(this);
         SpreeItemText.install(this);
@@ -283,6 +284,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         SpreeUpdate220.stop(this);
         LegendaryCombat216.clear();
         PublicLegendaryCatalog.shutdown(this);
+        SpreeLore.shutdown();
         SpreeUpdate206.shutdown(this);
         SpreeUi20.shutdown();
         FinalLegendaries1868.stop();

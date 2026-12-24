@@ -1,5 +1,5 @@
 name: SpreeCore
-version: '3.75'
+version: '3.76'
 main: dev.howluma.spreecore.SpreeCorePlugin
 api-version: 1.21.11
 authors:
