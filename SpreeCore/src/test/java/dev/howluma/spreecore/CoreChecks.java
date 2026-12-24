@@ -1,0 +1,330 @@
+package dev.howluma.spreecore;
+
+import java.util.*;
+import eu.zjck.cartDebuffer.util.ExplosionMath;
+
+public final class CoreChecks {
+    private static int checked;
+    private static void check(boolean value) {
+        checked++;
+        if (!value) throw new AssertionError("Core check " + checked);
+    }
+    private static void maceCooldown() {
+        check(MaceCooldownGate.blocks(1.5, false, 100, 99));
+        check(MaceCooldownGate.blocks(30, false, 100, 99));
+        check(!MaceCooldownGate.blocks(1.49, false, 100, 99));
+        check(!MaceCooldownGate.blocks(30, true, 100, 99));
+        check(!MaceCooldownGate.blocks(30, false, 100, 100));
+        check(MaceCooldownGate.ORDINARY_FALL < MaceCooldownGate.TRIGGER_FALL);
+        float[] fall = {12};
+        UUID id = new UUID(0, 1);
+        var player = (org.bukkit.entity.Player) java.lang.reflect.Proxy.newProxyInstance(
+            CoreChecks.class.getClassLoader(), new Class<?>[]{org.bukkit.entity.Player.class}, (p, m, a) -> switch (m.getName()) {
+                case "getUniqueId" -> id;
+                case "getFallDistance" -> fall[0];
+                case "setFallDistance" -> { fall[0] = (Float) a[0]; yield null; }
+                default -> throw new UnsupportedOperationException(m.getName());
+            });
+        var gate = new MaceCooldownGate();
+        gate.withhold(player);
+        check(fall[0] == 1);
+        check(gate.landed(player) && fall[0] == 0);
+        gate.restore(player);
+        check(fall[0] == 0);
+        fall[0] = 12;
+        gate.withhold(player);
+        fall[0] += 0.5F;
+        gate.restore(player);
+        check(fall[0] == 12.5F);
+        gate.withhold(player);
+        fall[0] = 0;
+        gate.restore(player);
+        check(fall[0] == 0);
+        check(!gate.landed(player));
+    }
+
+    private static void talentStatus() {
+        var none = new LinkedHashMap<String, Long>();
+        check(TalentStatus.strip(none).isEmpty());
+        none.put("Laceration", 0L);
+        check(TalentStatus.strip(none).equals("&a✔ Laceration"));
+        none.put("Grapple", 12L);
+        check(TalentStatus.strip(none).equals("&7Grapple &c12s &8| &a✔ Laceration"));
+        none.put("Siphon", 3L);
+        none.put("Pursuit", 75L);
+        none.put("Rearm", 9L);
+        check(TalentStatus.strip(none).equals("&7Siphon &c3s &8| &7Rearm &c9s &8| &7Grapple &c12s &8| &7+1 more &8| &a✔ 1 ready"));
+        check(TalentStatus.progress(100, 180, 100) == 1 && TalentStatus.progress(100, 180, 140) == 0.5F);
+        check(TalentStatus.progress(100, 180, 200) == 0 && TalentStatus.progress(100, 100, 100) == 0);
+        for (var option : SeasonProgress.OPTIONS.values()) {
+            if (option.kind().equals("T")) check(TalentStatus.label(option.id()).equals(option.name()));
+        }
+        check(TalentStatus.label("mace_wielder").equals("Mace Slam"));
+    }
+
+    private static void catalog() {
+        for (String kind : List.of("I", "P", "T", "V")) {
+            check(SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals(kind)).count() == 30);
+        }
+        for (var option : SeasonProgress.OPTIONS.values()) {
+            check(option.prerequisite().isEmpty() || SeasonProgress.OPTIONS.containsKey(option.prerequisite()));
+            if (option.kind().equals("T") && !option.id().equals("aftershock")) check(SeasonUI.defaultCooldown(option) > 0);
+        }
+        for (String id : Season61.REPLACED) check(!SeasonProgress.OPTIONS.containsKey(id));
+    }
+
+    private static void airSteering() {
+        var still = new org.bukkit.util.Vector();
+        var east = new org.bukkit.util.Vector(1, 0, 0);
+        var west = new org.bukkit.util.Vector(-1, 0, 0);
+        check(Math.abs(AirSteering.push(still, east, 1).getX() - AirSteering.VANILLA) < 1.0E-9);
+        for (double speed : new double[]{0.1, 0.28, 1.5}) {
+            var motion = new org.bukkit.util.Vector(speed, -3, 0);
+            var ahead = AirSteering.push(motion, east, 3);
+            check(ahead.getY() == 0 && speed + ahead.getX() <= Math.max(speed, AirSteering.CRUISE) + 1.0E-9);
+            check(AirSteering.push(motion, west, 1).getX() < 0);
+            var turned = motion.clone().setY(0).add(AirSteering.push(motion, new org.bukkit.util.Vector(0, 0, 1), 1));
+            check(turned.getZ() > 0 && turned.length() <= Math.max(speed, AirSteering.CRUISE) + 1.0E-9);
+        }
+    }
+
+    private static void replacedUpgrades() {
+        var state = new SeasonProgress.State();
+        state.majors.putAll(Map.of(0, "adrenaline", 3, "siphon", 6, "portable_cache"));
+        state.kinds.putAll(Map.of(0, "T", 3, "T", 6, "V"));
+        state.cooldowns.put("chainbreaker", 5L);
+        state.cooldowns.put("siphon", 5L);
+        state.offers.put("m9", List.of("chainbreaker", "siphon"));
+        state.offers.put("m12", List.of("adrenaline"));
+        Season61.migrate(state);
+        check(state.majors.equals(Map.of(3, "siphon")) && state.kinds.equals(Map.of(3, "T")));
+        check(state.cooldowns.keySet().equals(Set.of("siphon")));
+        check(state.offers.equals(Map.of("m9", List.of("siphon"))));
+    }
+
+    private static void upgradeSwaps() {
+        var state = new SeasonProgress.State();
+        state.majors.putAll(Map.of(0, "tnt_user", 3, "airburst", 6, "siphon", 9, "laceration", 12, "unrestrained"));
+        state.kinds.putAll(Map.of(0, "V", 3, "T", 6, "T", 9, "T", 12, "V"));
+        var majors = Map.copyOf(state.majors);
+        // Spree 6: Laceration and Unrestrained are saved, the other three are active.
+        check(UpgradeSwap.savedSlot(state, 6, "laceration") == 9 && UpgradeSwap.savedSlot(state, 6, "siphon") == -1);
+        check(UpgradeSwap.targets(state, 6, "laceration").equals(List.of(0, 3, 6)));
+        check(UpgradeSwap.problem(state, 6, "laceration", 9, 6).isEmpty());
+        check(UpgradeSwap.problem(state, 6, "laceration", 9, 0).equals("Needed by Breach Charge"));
+        check(UpgradeSwap.problem(state, 6, "unrestrained", 12, 0).equals("Requires TNT User"));
+        check(!UpgradeSwap.swap(state, 6, "laceration", 9, 0) && state.majors.equals(majors));
+        check(!UpgradeSwap.swap(state, 9, "laceration", 9, 6) && !UpgradeSwap.swap(state, 6, "laceration", 9, 12));
+        check(UpgradeSwap.swap(state, 6, "unrestrained", 12, 6));
+        check(state.majors.get(6).equals("unrestrained") && state.majors.get(12).equals("siphon"));
+        check(state.kinds.get(6).equals("V") && state.kinds.get(12).equals("T"));
+        check(state.active(6).equals(Set.of("tnt_user", "airburst", "unrestrained")));
+        check(new HashSet<>(state.majors.values()).equals(new HashSet<>(majors.values())));
+        // Perks trade with perks, and swapping a perk for itself is not offered.
+        var perks = SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals("P")).map(SeasonProgress.Option::id).limit(2).toList();
+        state.perks.putAll(Map.of(1, perks.get(0), 2, perks.get(1), 7, perks.get(0)));
+        check(UpgradeSwap.targets(state, 6, perks.get(0)).equals(List.of(2)));
+        check(UpgradeSwap.swap(state, 6, perks.get(0), 7, 2));
+        check(state.stacks(6, perks.get(0)) == 2 && state.stacks(6, perks.get(1)) == 0 && state.perks.get(7).equals(perks.get(1)));
+    }
+
+    static void seasonLaunch() {
+        check(SeasonLaunch.inside(-10, -10, 20) && SeasonLaunch.inside(9.99, 9, 20));
+        check(!SeasonLaunch.inside(10, 0, 20) && !SeasonLaunch.inside(0, -10.01, 20));
+        check(SeasonLaunch.clock(1800000).equals("30:00") && SeasonLaunch.clock(59001).equals("1:00") && SeasonLaunch.clock(-5).equals("0:00"));
+        check(SeasonLaunch.warningPassed(600500, 599500) == 600 && SeasonLaunch.warningPassed(599500, 598500) == 0);
+        check(!SeasonLaunch.majorLocked(0));
+        check(WanderingTraders.interval(24000, 1) == 24000 && WanderingTraders.interval(24000, 1.35) == 17778 && WanderingTraders.interval(24000, 99) == 2400);
+    }
+
+    private static EnchantRolls.Entry entry(String id, int max, int weight, String... conflicts) {
+        return new EnchantRolls.Entry(id, max, weight, Set.of(conflicts));
+    }
+
+    private static void enchantRolls() {
+        var sword = List.of(entry("sharpness", 5, 100), entry("unbreaking", 3, 25), entry("mending", 1, 15), entry("looting", 3, 12), entry("sweeping_edge", 3, 8), entry("off", 1, 0));
+        int sharp = 0, count = 0, full = 0, rounds = 20000;
+        for (int seed = 0; seed < rounds; seed++) {
+            check(EnchantRolls.cost(seed, 2, 15) == 30 && EnchantRolls.cost(seed, 0, 0) >= 1);
+            var top = EnchantRolls.gear(sword, seed, 2, 30, 0.7, 0.1);
+            check(top.equals(EnchantRolls.gear(sword, seed, 2, 30, 0.7, 0.1)));
+            for (var e : sword) check(!top.containsKey(e.id()) || top.get(e.id()) == e.max());
+            check(!top.isEmpty() && !top.containsKey("off"));
+            sharp += top.containsKey("sharpness") ? 1 : 0;
+            count += top.size();
+            full += top.size() == 5 ? 1 : 0;
+        }
+        System.out.println("level 30 sword: Sharpness " + sharp * 100.0 / rounds + "%, average enchantments " + count / (double)rounds);
+        check(sharp > rounds * 0.75 && count < rounds * 2.5);
+        check(full > rounds * 0.09 && full < rounds * 0.11);
+        var shield = List.of(entry("unbreaking", 3, 25), entry("mending", 1, 15));
+        for (int seed = 0; seed < 5000; seed++) {
+            check(EnchantRolls.gear(shield, seed, 2, 30, 1.0, 0.0).size() == 1 && EnchantRolls.gear(shield, seed, 2, 30, 0.0, 1.0).size() == 2);
+        }
+
+        var tool = List.of(entry("efficiency", 5, 100), entry("fortune", 3, 12, "silk_touch"), entry("silk_touch", 1, 6, "fortune"));
+        for (int seed = 0; seed < 5000; seed++) {
+            var got = EnchantRolls.gear(tool, seed, 2, 30, 1.0, 1.0);
+            check(got.size() == 2 && !(got.containsKey("fortune") && got.containsKey("silk_touch")));
+            check(EnchantRolls.gear(tool, seed, 0, 1, 1.0, 1.0).values().stream().allMatch(level -> level >= 1 && level <= 2));
+        }
+
+        for (int seed = 0; seed < 5000; seed++) {
+            for (int slot = 0; slot < 3; slot++) {
+                int cost = EnchantRolls.cost(seed, slot, 0);
+                check(cost <= 8);
+                if (cost > 0) {
+                    var weak = EnchantRolls.gear(sword, seed, slot, cost, 0.7, 0.1);
+                    check(!weak.isEmpty() && !weak.containsKey("mending") && weak.values().stream().allMatch(level -> level <= 2));
+                }
+            }
+        }
+        for (int cost = 1; cost < 30; cost++) {
+            check(EnchantRolls.level(5, cost, 1.0) <= 4 && EnchantRolls.level(5, cost, 1.0) <= EnchantRolls.level(5, cost + 1, 1.0));
+            check(EnchantRolls.level(5, cost, 0.0) >= 1 && EnchantRolls.level(3, cost, 0.99) <= 2);
+        }
+        check(EnchantRolls.level(5, 30, 0.0) == 5 && EnchantRolls.level(5, 1, 1.0) == 1);
+
+        var books = new java.util.ArrayList<EnchantRolls.Entry>();
+        for (int i = 0; i < 20; i++) books.add(entry("e" + i, 4, 1));
+        books.add(entry("knockback", 2, 1));
+        var seen = new java.util.TreeMap<String, Integer>();
+        for (int seed = 0; seed < 42000; seed++) {
+            var ids = new HashSet<String>();
+            for (int slot = 0; slot < 3; slot++) {
+                var book = EnchantRolls.book(books, seed, slot);
+                check(book.size() == 1);
+                book.forEach((id, level) -> {
+                    ids.add(id);
+                    seen.merge(id.equals("knockback") ? id + level : id, 1, Integer::sum);
+                    check(id.equals("knockback") || level == 4);
+                });
+            }
+            check(ids.size() == 3);
+        }
+        for (var e : seen.entrySet()) check(Math.abs(e.getValue() - (e.getKey().startsWith("knockback") ? 3000 : 6000)) < 400);
+        check(EnchantRolls.name("bane_of_arthropods", 5, 5).equals("Bane of Arthropods V") && EnchantRolls.name("mending", 1, 1).equals("Mending"));
+    }
+
+    /** Width in pixels in Minecraft's default font. Chat is 320 wide. */
+    private static int width(String text) {
+        int width = 0;
+        boolean bold = false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '§') { bold = text.charAt(++i) == 'l'; continue; }
+            width += (bold ? 1 : 0) + ("i!.,:;|'•".indexOf(c) >= 0 ? 2 : c == 'l' ? 3 : " tI[]()".indexOf(c) >= 0 ? 4 : "fk<>".indexOf(c) >= 0 ? 5 : c == '»' ? 7 : 6);
+        }
+        return width;
+    }
+
+    private static String resource(String name) throws java.io.IOException {
+        try (var in = CoreChecks.class.getResourceAsStream(name)) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    private static void help() {
+        var config = new org.bukkit.configuration.file.YamlConfiguration();
+        try (var in = new java.io.InputStreamReader(CoreChecks.class.getResourceAsStream("/help.yml"), java.nio.charset.StandardCharsets.UTF_8)) {
+            config.load(in);
+        } catch (Exception error) {
+            throw new AssertionError(error);
+        }
+        var pages = SpreeHelp.parse(config);
+        check(pages.size() == 8 && config.getInt("version") == SpreeHelp.VERSION);
+        try {
+            String now = resource("/help.yml");
+            for (int version = 1; version < SpreeHelp.VERSION; version++) {
+                String old = resource("/help-versions/" + version + ".yml");
+                check(SpreeHelp.merge(old, old, now).equals(now));
+                var edited = new org.bukkit.configuration.file.YamlConfiguration();
+                edited.loadFromString(SpreeHelp.merge(old.replace("Send a private message", "Mine"), old, now));
+                var merged = SpreeHelp.parse(edited);
+                check(merged.size() == 8 && merged.get(1).sections().get(0).commands().get(0).text().equals("Mine"));
+                for (int i = 0; i < 8; i++) check(i == 1 || merged.get(i).equals(pages.get(i)));
+            }
+        } catch (Exception error) {
+            throw new AssertionError(error);
+        }
+        for (var page : pages) {
+            int lines = 2 + page.sections().size();
+            for (var section : page.sections()) {
+                lines += 1 + section.commands().size() + section.lines().size() + (section.button() == null ? 0 : 1) + (section.note().isEmpty() ? 0 : 1);
+                for (var line : section.lines()) check(width(SpreeHelp.info(line)) <= 320);
+                for (var entry : section.commands()) check(entry.command().startsWith("/") && !entry.text().isBlank() && !entry.typed().contains("<"));
+            }
+            // An open chat shows 20 lines.
+            check(lines <= 20);
+        }
+        for (String kind : List.of("P", "I", "T", "V")) {
+            var slots = new HashSet<Integer>();
+            for (int i = 0; i < UpgradeGuide.options(kind).size(); i++) slots.add(UpgradeGuide.slot(i));
+            check(slots.size() == 30 && Collections.max(slots) < 45);
+        }
+        check(new SpreeHelp.Entry("/spree withdraw <amount>", "", "").typed().equals("/spree withdraw "));
+    }
+
+    private static void itemText() {
+        // Every legendary unlocks at 5, 10 and 15 Spree.
+        for (var id : dev.howluma.spreecore.expansion.UnifiedLegendaryLore.ids()) {
+            int[] unlocks = {5, 10, 15};
+            for (int level = 0; level <= 15; level++) {
+                String lore = String.join("\n", dev.howluma.spreecore.expansion.UnifiedLegendaryLore.render(id, level, false, null));
+                for (int unlock : unlocks) check(lore.contains("Unlock at Spree " + unlock) == (level < unlock));
+            }
+        }
+        for (var lines : List.of(SpreeItemText.SPREE, SpreeItemText.crafted(false), SpreeItemText.crafted(true), SpreeItemText.SIGIL))
+            check(lines.stream().allMatch(line -> Text.c(line).replaceAll("§.", "").length() <= 42));
+    }
+
+    public static void main(String[] args) throws Exception {
+        check(SeasonProgress.OPTIONS.size() == 120);
+        for (int level = -2; level <= 20; level++) {
+            int clamped = Math.min(15, Math.max(0, level));
+            check(SpreeMath.benefitLevel(level) == clamped);
+            check(SpreeMath.killGain(level) == 1);
+            check(SpreeMath.deathStreak(level) == clamped / 2);
+            check(SpreeMath.naturalDeathStreak(level) == clamped / 2);
+            check(SpreeMath.applyKill(level, 1, 15) == Math.min(15, Math.max(level, 0) + 1));
+            if (level >= 0 && level <= 15) check(Season3.craftNext(level, 0) == Math.min(level + 1, 15));
+        }
+        for (String kind : List.of("I","P","T","V")) {
+            var state = new SeasonProgress.State();
+            var choices = state.roll("test", kind, 6, 3, new Random(1701));
+            check(choices.size() == 3 && new HashSet<>(choices).size() == 3);
+            check(state.roll("test", kind, 6, 3, new Random(8)).equals(choices));
+            check(choices.stream().allMatch(id -> SeasonProgress.OPTIONS.get(id).kind().equals(kind)));
+            System.out.println(kind + " " + choices);
+        }
+        check(SpreeAchievements.fivePairs(List.of("a/1", "a/2", "b/1", "c/3", "d/4", "e/5")));
+        check(!SpreeAchievements.fivePairs(List.of("a/1", "a/2", "a/3", "d/4", "e/5")));
+        check(!SpreeAchievements.fivePairs(List.of("a/1", "b/2", "c/3", "d/4", "e/4")));
+        check(SeasonSettings.adjust(5L, 5L, 1).equals(6L));
+        check(SeasonSettings.adjust(5, 5, -1).equals(4));
+        check(SeasonSettings.adjust(0.5, 0.5, 1).equals(0.55));
+        check(CartBalance1867.falloffFactor(Double.NaN, 1, 8, null) == 0);
+        for (String curve : new String[]{null, "linear", "quadratic", "exponential"}) {
+            double last = 1;
+            for (int i=0; i<=36; i++) {
+                double d=i*0.25;
+                double factor=CartBalance1867.falloffFactor(d, 1, 8, curve);
+                check(factor >= 0 && factor <= last);
+                check(d <= 1 ? factor == 1 : d < 8 || factor == 0);
+                last = factor;
+                System.out.println(curve + " " + d + " " + factor + " " + ExplosionMath.applyFalloffCurve(15, d, 8, curve));
+            }
+        }
+        maceCooldown();
+        talentStatus();
+        catalog();
+        airSteering();
+        replacedUpgrades();
+        upgradeSwaps();
+        seasonLaunch();
+        enchantRolls();
+        itemText();
+        help();
+        System.out.println("SpreeCore checks passed: " + checked);
+    }
+}
