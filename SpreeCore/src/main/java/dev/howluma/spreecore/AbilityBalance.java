@@ -9,156 +9,27 @@ public final class AbilityBalance {
     private AbilityBalance() {
     }
 
-    public static double perCopy(String var0) {
-        String var1 = var0;
-        switch (var0.hashCode()) {
-            case -2031175266:
-                if (var1.equals("blast_guard")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -1714720249:
-                if (var1.equals("endurance")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -1376177026:
-                if (var1.equals("precision")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -1184809658:
-                if (var1.equals("impact")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -1057361851:
-                if (var1.equals("agility")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -1003141925:
-                if (var1.equals("featherweight")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -919880447:
-                if (var1.equals("alchemy")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -848170085:
-                if (var1.equals("consumption")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -799113323:
-                if (var1.equals("recovery")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case -67824454:
-                if (var1.equals("capacity")) {
-                    return v("capacity.items");
-                }
-                break;
-            case 9280860:
-                if (var1.equals("preservation")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 13609900:
-                if (var1.equals("attrition")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 106858757:
-                if (var1.equals("power")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 108386675:
-                if (var1.equals("reach")) {
-                    return v("reach.blocks");
-                }
-                break;
-            case 327209118:
-                if (var1.equals("restoration")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 580472166:
-                if (var1.equals("fieldcraft")) {
-                    return v("fieldcraft.blocks");
-                }
-                break;
-            case 961218153:
-                if (var1.equals("efficiency")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1266452202:
-                if (var1.equals("swiftness")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1301490771:
-                if (var1.equals("quickload")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1362704985:
-                if (var1.equals("springstep")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1555643375:
-                if (var1.equals("guard_recovery")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1605680418:
-                if (var1.equals("vitality")) {
-                    return v("vitality.hearts") * 2.0;
-                }
-                break;
-            case 1653357265:
-                if (var1.equals("resilience")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1698162601:
-                if (var1.equals("stability")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1897914411:
-                if (var1.equals("explosive_power")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 1957247896:
-                if (var1.equals("insight")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 2019384512:
-                if (var1.equals("fortitude")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 2117382084:
-                if (var1.equals("dexterity")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-                break;
-            case 2134260957:
-                if (var1.equals("velocity")) {
-                    return v(var0 + ".percent") / 100.0;
-                }
-        }
+    public static double perCopy(String id) {
+        return switch (id) {
+            case "capacity" -> v("capacity.items");
+            case "reach" -> v("reach.blocks");
+            case "fieldcraft" -> v("fieldcraft.blocks");
+            case "vitality" -> v("vitality.hearts") * 2.0;
+            case "guard_recovery" -> v("guard_recovery.seconds");
+            case "agility", "alchemy", "attrition", "blast_guard", "consumption", "deflection", "dexterity", "efficiency",
+                "endurance", "explosive_power", "fortitude", "impact", "insight", "marksman", "power", "precision",
+                "preservation", "quickload", "recovery", "resilience", "restoration", "stability", "swiftness", "velocity" ->
+                v(id + ".percent") / 100.0;
+            default -> 0.0;
+        };
+    }
 
-        return 0.0;
+    /** The most copies of this perk that count, for perks that have a limit. */
+    public static int maxCopies(String id) {
+        return switch (id) {
+            case "scale", "guard_recovery" -> intValue(id + ".max");
+            default -> Integer.MAX_VALUE;
+        };
     }
 
     public static double v(String var0) {
@@ -278,8 +149,9 @@ public final class AbilityBalance {
         return switch (Season3.str(material)) {
             case "TNT" -> 128 + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.tnt") : 0);
             case "COBWEB" -> 64 + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.webs") : 0);
-            case "EXPERIENCE_BOTTLE" -> 64 + extra + (reserves ? 0 : 0);
+            case "EXPERIENCE_BOTTLE" -> 64 + extra;
             case "TOTEM_OF_UNDYING" -> AbilityBalance.intValue("undying.carry") + (reserves && Season3.has(player, "undying") ? AbilityBalance.intValue("expanded_reserves.totems") : 0);
+            case "TIPPED_ARROW" -> AbilityBalance.intValue("toxicologist.carry") + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.arrows") : 0);
             case "ENCHANTED_GOLDEN_APPLE" -> AbilityBalance.intValue("forbidden_fruit.carry") + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.apples") : 0);
             default -> -1;
         };

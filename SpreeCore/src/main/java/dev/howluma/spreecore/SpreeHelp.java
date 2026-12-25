@@ -52,7 +52,7 @@ final class SpreeHelp extends Command implements Listener {
 
     private static final String RULE = "§9§m" + " ".repeat(12) + "§r";
     /** The version in help.yml. Raise it with every change there, and keep the old file as help-versions/<version>.yml. */
-    static final int VERSION = 4;
+    static final int VERSION = 5;
     /** Old and new titles of pages that got another name. */
     private static final Map<String, String> RENAMED = Map.of("Spree", "Commands", "Locked Gear", "Banned Items");
     private static SpreeHelp active;

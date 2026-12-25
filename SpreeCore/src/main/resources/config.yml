@@ -83,6 +83,8 @@ item-rules:
     TNT: 128
     EXPERIENCE_BOTTLE: 64
     ENCHANTED_GOLDEN_APPLE: 4
+    # Of each potion type
+    TIPPED_ARROW: 16
   count-contained-items: true
   scan-interval-ticks: 20
   notification-cooldown-seconds: 3
@@ -213,7 +215,7 @@ combat:
     falloff-radius-blocks: 8.0
   tnt-minecart:
     enabled: true
-    base-cap-hearts: 8.0
+    base-cap-hearts: 6.0
     bonus-hearts-per-two-victim-spree: 0.0
     debuffer:
       settings:
@@ -318,6 +320,27 @@ combat-feedback:
     enabled: true
     sounds: true
     volume: 1.3
+  # Everyone online hears it when any player dies. The victim's Spree decides which sounds play.
+  global-death:
+    enabled: true
+    volume: 1.0
+    # Each line: sound, volume, pitch, delay in ticks
+    sounds:
+      normal:
+      - block.bell.use 0.8 0.6 0
+      above-5:
+      - block.bell.use 1.0 0.5 0
+      - entity.lightning_bolt.thunder 0.5 0.9 4
+      above-10:
+      - block.bell.use 1.0 0.5 0
+      - entity.lightning_bolt.thunder 0.8 0.7 4
+      - entity.wither.death 0.5 0.7 10
+      at-15:
+      - block.end_portal.spawn 0.8 0.8 0
+      - entity.lightning_bolt.thunder 1.0 0.5 4
+      - entity.wither.spawn 0.7 0.6 12
+      - entity.ender_dragon.growl 0.8 0.6 30
+      - block.bell.resonate 1.0 0.5 45
   shield-hit:
     enabled: true
     volume: 1.0

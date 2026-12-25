@@ -6,7 +6,6 @@ import dev.howluma.spreecore.expansion.CreativeInventoryFix;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +21,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -84,12 +84,12 @@ public final class InventoryController {
         this.lastNotice.remove(player.getUniqueId());
     }
 
-    public Map<Material, Long> counts(Player player) {
+    public Map<CarryPolicy.Kind, Long> counts(Player player) {
         return ((CarryPolicy)Season3.policy(this.policy, player))
             .count(this.slots(player).stream().map(slot -> slot.read().get()).toList());
     }
 
-    public Map<Material, Long> countsWithCursor(Player player, ItemStack cursor) {
+    public Map<CarryPolicy.Kind, Long> countsWithCursor(Player player, ItemStack cursor) {
         List<ItemStack> items = new ArrayList<>(Arrays.asList(player.getInventory().getContents()));
         items.add(cursor);
         Inventory top = player.getOpenInventory().getTopInventory();
@@ -138,10 +138,7 @@ public final class InventoryController {
             List<InventoryController.Slot> slots = this.slots(player);
             List<InventoryController.Change> changes = new ArrayList<>();
             List<ItemStack> extras = new ArrayList<>();
-            Map<Material, Long> remaining = new EnumMap<>(Material.class);
-            ((CarryPolicy)Season3.policy(this.policy, player))
-                .limits()
-                .forEach((material, cap) -> remaining.put(material, cap.longValue()));
+            Map<CarryPolicy.Kind, Long> remaining = new HashMap<>();
             boolean skipLimits = this.bypass(player);
 
             for (InventoryController.Slot slot : slots) {
@@ -271,7 +268,7 @@ public final class InventoryController {
 
                 ItemStack[] original = cloneContents(player.getInventory().getStorageContents());
                 ItemStack[] planned = cloneContents(original);
-                Map<Material, Long> held = new EnumMap<>(Material.class);
+                Map<CarryPolicy.Kind, Long> held = new HashMap<>();
                 held.putAll(this.counts(player));
                 List<ItemStack> pending = new ArrayList<>();
                 long claimed = 0L;
@@ -343,7 +340,7 @@ public final class InventoryController {
     }
 
     public void notifyLimit(Player player) {
-        this.notify(player, "Carry limit: " + this.limitsText() + ". Split a stack if only part will fit.");
+        this.notify(player, "Carry limit: " + limitsText((CarryPolicy)Season3.policy(this.policy, player)) + ". Split a stack if only part will fit.");
     }
 
     public void notify(Player player, String message) {
@@ -355,13 +352,23 @@ public final class InventoryController {
         }
     }
 
-    public String limitsText() {
+    public String limitsText(CommandSender reader) {
+        return limitsText(reader instanceof Player player ? (CarryPolicy)Season3.policy(this.policy, player) : this.policy);
+    }
+
+    private static String limitsText(CarryPolicy policy) {
+        Map<Material, Integer> limits = policy.limits();
+        int totems = limits.getOrDefault(Material.TOTEM_OF_UNDYING, 0);
         return TntBurst247.appendLimitText(
-            this.policy.limits().getOrDefault(Material.TOTEM_OF_UNDYING, 0)
-                + " totem, "
-                + this.policy.limits().getOrDefault(Material.COBWEB, 0)
-                + " cobwebs, no wind charge limit",
-            this.policy.limits()
+            totems
+                + (totems == 1 ? " totem, " : " totems, ")
+                + limits.getOrDefault(Material.COBWEB, 0)
+                + " cobwebs, "
+                + limits.getOrDefault(Material.EXPERIENCE_BOTTLE, 0)
+                + " XP bottles, "
+                + limits.getOrDefault(Material.TIPPED_ARROW, 0)
+                + " of each tipped arrow type, no wind charge limit",
+            limits
         );
     }
 
@@ -420,7 +427,7 @@ public final class InventoryController {
         }
     }
 
-    public static void adjust(Map<Material, Long> target, Map<Material, Long> delta, int sign) {
+    public static void adjust(Map<CarryPolicy.Kind, Long> target, Map<CarryPolicy.Kind, Long> delta, int sign) {
         delta.forEach(
             (material, quantity) -> {
                 long existing = target.getOrDefault(material, 0L);

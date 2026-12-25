@@ -3,6 +3,7 @@ package dev.howluma.spreecore.rules;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -13,6 +14,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionType;
 
 public final class CarryPolicy {
     private static final int MAX_CONTAINER_DEPTH = 16;
@@ -39,13 +42,13 @@ public final class CarryPolicy {
         return this.limits;
     }
 
-    public Map<Material, Long> count(ItemStack item) {
+    public Map<CarryPolicy.Kind, Long> count(ItemStack item) {
         return Collections.unmodifiableMap(this.countInternal(item, 0).counts());
     }
 
-    public Map<Material, Long> count(Iterable<ItemStack> items) {
+    public Map<CarryPolicy.Kind, Long> count(Iterable<ItemStack> items) {
         Objects.requireNonNull(items, "items");
-        EnumMap<Material, Long> total = new EnumMap<>(Material.class);
+        HashMap<CarryPolicy.Kind, Long> total = new HashMap<>();
 
         for (ItemStack item : items) {
             merge(total, this.countInternal(item, 0).counts(), 1L);
@@ -54,7 +57,7 @@ public final class CarryPolicy {
         return Collections.unmodifiableMap(total);
     }
 
-    public int allowedAmount(ItemStack incoming, Map<Material, Long> held) {
+    public int allowedAmount(ItemStack incoming, Map<CarryPolicy.Kind, Long> held) {
         Objects.requireNonNull(held, "held");
         if (empty(incoming)) {
             return 0;
@@ -67,30 +70,16 @@ public final class CarryPolicy {
             return 0;
         }
 
-        EnumMap<Material, Long> room = new EnumMap<>(Material.class);
-        this.limits.forEach((material, maximum) -> {
-            long used = Math.max(0L, held.getOrDefault(material, 0L));
-            room.put(material, used >= maximum.intValue() ? 0L : maximum.intValue() - used);
+        HashMap<CarryPolicy.Kind, Long> room = new HashMap<>();
+        counted.counts().keySet().forEach(kind -> {
+            int maximum = this.limits.get(kind.material());
+            long used = Math.max(0L, Math.max(held.getOrDefault(kind, 0L), held.getOrDefault(new CarryPolicy.Kind(kind.material(), ""), 0L)));
+            room.put(kind, used >= maximum ? 0L : maximum - used);
         });
         return this.fittingAmount(incoming.getAmount(), counted.counts(), room);
     }
 
-    public boolean worsensOverflow(Map<Material, Long> before, Map<Material, Long> after) {
-        Objects.requireNonNull(before, "before");
-        Objects.requireNonNull(after, "after");
-
-        for (Entry<Material, Integer> limit : this.limits.entrySet()) {
-            long oldAmount = Math.max(0L, before.getOrDefault(limit.getKey(), 0L));
-            long newAmount = Math.max(0L, after.getOrDefault(limit.getKey(), 0L));
-            if (newAmount > limit.getValue().intValue() && newAmount > oldAmount) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public CarryPolicy.TrimResult trim(ItemStack input, Map<Material, Long> remaining) {
+    public CarryPolicy.TrimResult trim(ItemStack input, Map<CarryPolicy.Kind, Long> remaining) {
         Objects.requireNonNull(remaining, "remaining");
         if (empty(input)) {
             return new CarryPolicy.TrimResult(null, List.of());
@@ -100,7 +89,7 @@ public final class CarryPolicy {
             return new CarryPolicy.TrimResult(input.clone(), List.of());
         }
 
-        EnumMap<Material, Long> working = new EnumMap<>(Material.class);
+        HashMap<CarryPolicy.Kind, Long> working = new HashMap<>();
         working.putAll(remaining);
 
         CarryPolicy.TrimResult result;
@@ -115,7 +104,7 @@ public final class CarryPolicy {
         return result;
     }
 
-    private CarryPolicy.TrimResult trimInternal(ItemStack input, Map<Material, Long> remaining, int depth) {
+    private CarryPolicy.TrimResult trimInternal(ItemStack input, Map<CarryPolicy.Kind, Long> remaining, int depth) {
         if (empty(input)) {
             return new CarryPolicy.TrimResult(null, List.of());
         }
@@ -151,8 +140,9 @@ public final class CarryPolicy {
         } else {
             int keepAmount = input.getAmount();
             if (this.limits.containsKey(input.getType())) {
-                keepAmount = (int)Math.min(keepAmount, this.budget(remaining, input.getType()));
-                remaining.put(input.getType(), this.budget(remaining, input.getType()) - keepAmount);
+                CarryPolicy.Kind kind = kind(input);
+                keepAmount = (int)Math.min(keepAmount, this.budget(remaining, kind));
+                remaining.put(kind, this.budget(remaining, kind) - keepAmount);
             }
 
             List<ItemStack> overflow = new ArrayList<>();
@@ -196,10 +186,10 @@ public final class CarryPolicy {
     }
 
     private CarryPolicy.Counted countInternal(ItemStack item, int depth) {
-        EnumMap<Material, Long> result = new EnumMap<>(Material.class);
+        HashMap<CarryPolicy.Kind, Long> result = new HashMap<>();
         if (!empty(item) && !this.limits.isEmpty()) {
             if (this.limits.containsKey(item.getType())) {
-                result.put(item.getType(), (long)item.getAmount());
+                result.put(kind(item), (long)item.getAmount());
             }
 
             CarryPolicy.ContainerContents container;
@@ -243,10 +233,10 @@ public final class CarryPolicy {
         }
     }
 
-    private int fittingAmount(int maximum, Map<Material, Long> perUnit, Map<Material, Long> remaining) {
+    private int fittingAmount(int maximum, Map<CarryPolicy.Kind, Long> perUnit, Map<CarryPolicy.Kind, Long> remaining) {
         long amount = maximum;
 
-        for (Entry<Material, Long> entry : perUnit.entrySet()) {
+        for (Entry<CarryPolicy.Kind, Long> entry : perUnit.entrySet()) {
             if (entry.getValue() > 0L) {
                 amount = Math.min(amount, this.budget(remaining, entry.getKey()) / entry.getValue());
             }
@@ -255,18 +245,18 @@ public final class CarryPolicy {
         return (int)amount;
     }
 
-    private long budget(Map<Material, Long> remaining, Material material) {
-        int maximum = this.limits.get(material);
-        return Math.max(0L, Math.min(maximum, remaining.getOrDefault(material, (long)maximum)));
+    private long budget(Map<CarryPolicy.Kind, Long> remaining, CarryPolicy.Kind kind) {
+        int maximum = this.limits.get(kind.material());
+        return Math.max(0L, Math.min(maximum, remaining.getOrDefault(kind, (long)maximum)));
     }
 
     private CarryPolicy.Counted unknown() {
-        EnumMap<Material, Long> unknown = new EnumMap<>(Material.class);
-        this.limits.keySet().forEach(material -> unknown.put(material, Long.MAX_VALUE));
+        HashMap<CarryPolicy.Kind, Long> unknown = new HashMap<>();
+        this.limits.keySet().forEach(material -> unknown.put(new CarryPolicy.Kind(material, ""), Long.MAX_VALUE));
         return new CarryPolicy.Counted(unknown, false);
     }
 
-    private static void merge(Map<Material, Long> target, Map<Material, Long> source, long multiplier) {
+    private static void merge(Map<CarryPolicy.Kind, Long> target, Map<CarryPolicy.Kind, Long> source, long multiplier) {
         source.forEach(
             (material, amount) -> target.merge(material, saturatedMultiply(amount, multiplier), CarryPolicy::saturatedAdd)
         );
@@ -282,6 +272,25 @@ public final class CarryPolicy {
 
     private static boolean empty(ItemStack item) {
         return item == null || item.getAmount() <= 0 || item.getType().isAir();
+    }
+
+    /** What one carry limit covers: a material, or one potion type of tipped arrows. */
+    public static CarryPolicy.Kind kind(ItemStack item) {
+        if (item.getType() == Material.TIPPED_ARROW && item.getItemMeta() instanceof PotionMeta potion) {
+            PotionType type = potion.getBasePotionType();
+            // Long and strong versions count as the same type.
+            String name = type != null
+                ? type.getKey().getKey().replaceFirst("^(long|strong)_", "")
+                : potion.getCustomEffects().stream().map(effect -> effect.getType().getKey().getKey()).findFirst().orElse("");
+            return new CarryPolicy.Kind(item.getType(), name);
+        }
+
+        return new CarryPolicy.Kind(item.getType(), "");
+    }
+
+    /** Whether these two items share a carry limit. */
+    public static boolean sameLimit(ItemStack first, ItemStack second) {
+        return !empty(first) && !empty(second) && kind(first).equals(kind(second));
     }
 
     private static boolean isShulker(Material material) {
@@ -304,7 +313,14 @@ public final class CarryPolicy {
         }
     }
 
-    private record Counted(EnumMap<Material, Long> counts, boolean complete) {
+    private record Counted(HashMap<CarryPolicy.Kind, Long> counts, boolean complete) {
+    }
+
+    public record Kind(Material material, String variant) {
+        @Override
+        public String toString() {
+            return this.variant.isEmpty() ? this.material.name() : this.material + " " + this.variant;
+        }
     }
 
     public record TrimResult(ItemStack kept, List<ItemStack> overflow) {

@@ -1,5 +1,52 @@
 # Changelog
 
+## SpreeCore 3.77 (2026-12-25)
+
+### Talents
+
+- Combo Breaker: every third consecutive melee hit deals 30% more (was every fourth).
+- Emergency Rations: below 5 hearts (was 4), the next consumable takes 75% less time (was half).
+- Cart Breach: disables the shield for 5s (was 2s), half of the blast's damage goes through, 40s cooldown (was 24s).
+- Damage bonuses raised: Momentum 35% to 45%, Riposte 50% to 60%, Crosswind 35% to 45%.
+
+### Privileges
+
+- Unrestrained: TNT hits on other players lose damage further from the center: 2.5% at 2 blocks, 10% at 4, 22% at 6, 40% at 8.
+- Demolitionist: cart cap 6 hearts (was 8). Overload keeps the same cap.
+- Ballistic Demolition: cart cap 8 hearts (was 9).
+- New carry limit: 16 of each tipped arrow type, 32 with Expanded Reserves. Long and strong versions count as the same type. Shot arrows stay on the ground when the limit is reached.
+
+### Infusions and perks
+
+- Vital Exchange: healing potions fully restore hunger and add half of the saturation bar (was 2 and 2).
+- Executioner: 25% more melee damage to players below 50% health (was 20% below 30%).
+- Recovery: 7% less Talent cooldown (was 3%).
+- Consumption: 5% faster (was 3%).
+- Scale: 6% smaller per copy (was 5%), up to 3 copies.
+- Guard Recovery: shield stuns are 0.5s shorter per copy (was 5%), up to 2 copies.
+- Capacity: +2 as before, and cobwebs, XP bottles and TNT picked up near the limit now join the larger stack.
+- Featherweight is replaced by Deflection: 4% less projectile damage per copy.
+- Springstep is replaced by Marksman: 3% more bow and crossbow arrow damage per copy.
+- Players who own Featherweight, Springstep, more than 3 Scale or more than 2 Guard Recovery get those perk selections back.
+
+### Global death sound
+
+- Everyone online hears a player die. It gets more dramatic above 5 Spree, above 10 and at 15. Sounds, volume and an off switch are under `combat-feedback.global-death` in config.yml.
+
+### Also changed
+
+- `/spreerules` and the carry limit message show the reader's own limits, including XP bottles and tipped arrows.
+- The Kit page in `/help` lists tipped arrows. An older help.yml is updated once; pages you edited stay.
+- New numbers in the in-game balance menu: Cart Breach damage through, Unrestrained falloff, tipped arrow limits, copy limits.
+
+Saved settings: values you saved in the balance menu for the numbers above are replaced once, so the new ones apply. The old file is kept as season3-talent-balance.pre-3.77.properties. A saved Momentum, Riposte or Crosswind bonus that is already higher stays. Other saved values are not touched.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Use the 3.77 resource pack with it. To go back, use the 3.76 JAR and restore the data folder backup, because replaced perks are removed from player data.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: Season77.java and DeathSounds.java (new), catalog.tsv, SeasonTalentBalance.java, AbilityBalance.java, SeasonProgress.java, Season3.java, SeasonAdmin.java, CombatExtensions.java, CombatManager.java, CombatBalance244.java, CartDebufferIntegration.java, PerkManager.java, PrivilegeRules.java, SpreeUpdate206.java, SpreeCorePlugin.java, rules/CarryPolicy.java, rules/InventoryController.java, rules/RulesListener.java, rules/SpreeRulesModule.java, SpreeHelp.java, help.yml, help-versions/4.yml, config.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.76 (2026-12-24)
 
 ### Added: the Spree story

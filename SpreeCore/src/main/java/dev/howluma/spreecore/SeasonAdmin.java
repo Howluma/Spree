@@ -200,10 +200,10 @@ final class SeasonAdmin {
                                 throw new IllegalArgumentException("Wrong category or disabled option.");
                             }
 
-                            if (!var10
-                                && !Objects.equals(var13, var11)
-                                && !var5.eligible(var14.kind(), 15, var26).contains(var11)) {
-                                throw new IllegalArgumentException("Duplicate or missing prerequisite.");
+                            if (!Objects.equals(var13, var11) && !var5.eligible(var14.kind(), 15, var26).contains(var11)) {
+                                throw new IllegalArgumentException(
+                                    var10 ? "This player already has the most copies." : "Duplicate or missing prerequisite."
+                                );
                             }
 
                             var12.put(var26, var11);

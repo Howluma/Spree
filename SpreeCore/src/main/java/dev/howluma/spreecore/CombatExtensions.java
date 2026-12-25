@@ -249,27 +249,8 @@ public final class CombatExtensions implements Listener {
                     disruptor(var4, var2);
                 }
 
-                Object var8;
-                String breach = SeasonMechanics.isTnt(var5) ? "airburst" : SeasonMechanics.isCart(var5) ? "cart_breach" : null;
-                if (breach != null && (var8 = SeasonMechanics.ownerOfDamage(var4)) instanceof Player) {
-                    Player var7 = (Player)var8;
-                    if (enemy(var7, var2) && SeasonMechanics.blockedDamage(var4) && ShieldPolicy.proc(var7, breach, 24)) {
-                        int var9 = Math.max(
-                            1,
-                            (int)Math.round(
-                                v(breach + ".stun")
-                                    * 20.0
-                                    * Math.pow(1.0 - frac("guard_recovery.percent"), copies(var2, "guard_recovery"))
-                            )
-                        );
-                        Bukkit.getScheduler().runTask(this.plugin, () -> {
-                            if (ShieldPolicy.enabled() && combat(var2)) {
-                                var2.clearActiveItem();
-                                var2.setCooldown(Material.SHIELD, Math.max(var2.getCooldown(Material.SHIELD), var9));
-                                TalentStatus.shieldDown(var2, TalentStatus.label(breach));
-                            }
-                        });
-                    }
+                if (SeasonMechanics.isTnt(var5) && SeasonMechanics.blockedDamage(var4)) {
+                    breach(var4, var2, "airburst", 24);
                 }
             }
 
@@ -282,9 +263,51 @@ public final class CombatExtensions implements Listener {
                 var10 *= Math.pow(1.0 - frac("blast_guard.percent"), copies(var2, "blast_guard"));
             }
 
+            if (var1.getCause() == DamageCause.PROJECTILE) {
+                var10 *= Math.pow(1.0 - frac("deflection.percent"), copies(var2, "deflection"));
+            }
+
             scaleFinal(var1, var10 * TntSelfDamage.multiplier(var1));
             SpearMastery.apply(var1);
             Season3.survive(var1);
+        }
+    }
+
+    /** Disables the shield that just blocked this explosion, if its owner has the Talent ready. */
+    private static boolean breach(EntityDamageEvent event, Player victim, String talent, int cooldown) {
+        if (instance == null
+            || !(SeasonMechanics.ownerOfDamage(event) instanceof Player owner)
+            || !enemy(owner, victim)
+            || !ShieldPolicy.proc(owner, talent, cooldown)) {
+            return false;
+        }
+
+        int ticks = Season3.shieldStun(victim, (int)Math.round(v(talent + ".stun") * 20.0));
+        Bukkit.getScheduler().runTask(instance.plugin, () -> {
+            if (ShieldPolicy.enabled() && combat(victim)) {
+                victim.clearActiveItem();
+                victim.setCooldown(Material.SHIELD, Math.max(victim.getCooldown(Material.SHIELD), ticks));
+                TalentStatus.shieldDown(victim, TalentStatus.label(talent));
+            }
+        });
+        return true;
+    }
+
+    /** The share of a blocked TNT minecart blast that still hurts: 0 unless Cart Breach triggers. */
+    static double cartBreach(EntityDamageEvent event) {
+        return event.getEntity() instanceof Player victim && breach(event, victim, "cart_breach", 40) ? frac("cart_breach.through") : 0.0;
+    }
+
+    /** Marksman: more damage from arrows shot with a bow or crossbow. */
+    static void marksman(EntityDamageByEntityEvent event) {
+        if (event.getCause() == DamageCause.PROJECTILE
+            && event.getDamager() instanceof AbstractArrow arrow
+            && !(arrow instanceof org.bukkit.entity.Trident)
+            && arrow.getShooter() instanceof Player shooter) {
+            int copies = copies(shooter, "marksman");
+            if (copies > 0) {
+                event.setDamage(event.getDamage() * (1.0 + frac("marksman.percent") * copies));
+            }
         }
     }
 

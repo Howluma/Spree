@@ -5,16 +5,12 @@ import dev.howluma.spreecore.expansion.CreativeInventoryFix;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import io.papermc.paper.event.player.PlayerTradeEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
-import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
-import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.enchantments.EnchantmentOffer;
 import org.bukkit.entity.Item;
@@ -40,7 +36,6 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
-import org.bukkit.event.inventory.InventoryType.SlotType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -50,7 +45,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 public final class RulesListener implements Listener {
@@ -94,36 +88,6 @@ public final class RulesListener implements Listener {
     }
 
     private void creative(InventoryCreativeEvent var1, Player var2) {
-    }
-
-    private void collect(InventoryClickEvent event, ItemStack cursor, Map<Material, Long> after) {
-        if (!InventoryController.empty(cursor)) {
-            int space = Math.max(0, cursor.getMaxStackSize() - cursor.getAmount());
-            InventoryView view = event.getView();
-            Map<Integer, Integer> consumed = new HashMap<>();
-
-            for (int pass = 0; pass < 2 && space > 0; pass++) {
-                for (int slot = 0; slot < view.countSlots() && space > 0; slot++) {
-                    if (view.getSlotType(slot) != SlotType.RESULT) {
-                        ItemStack item = safeGetItem(view, slot);
-                        if (!InventoryController.empty(item)
-                            && item.isSimilar(cursor)
-                            && (pass != 0 || item.getAmount() < item.getMaxStackSize())) {
-                            int available = item.getAmount() - consumed.getOrDefault(slot, 0);
-                            int moved = Math.min(space, available);
-                            if (moved > 0) {
-                                if (!InventoryController.isCarriedSlot(view, slot)) {
-                                    this.add(after, item, moved);
-                                }
-
-                                consumed.merge(slot, moved, Integer::sum);
-                                space -= moved;
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -410,28 +374,6 @@ public final class RulesListener implements Listener {
             if (this.plugin.normalizer().normalize(item)) {
                 inventory.setItem(i, item);
             }
-        }
-    }
-
-    private Map<Material, Long> mutable(Map<Material, Long> original) {
-        Map<Material, Long> result = new EnumMap<>(Material.class);
-        result.putAll(original);
-        return result;
-    }
-
-    private void add(Map<Material, Long> counts, ItemStack item, int amount) {
-        InventoryController.adjust(counts, this.plugin.policy().count(InventoryController.withAmount(item, amount)), 1);
-    }
-
-    private void subtract(Map<Material, Long> counts, ItemStack item) {
-        InventoryController.adjust(counts, this.plugin.policy().count(item), -1);
-    }
-
-    private static ItemStack safeGetItem(InventoryView var0, int var1) {
-        try {
-            return var0.getItem(var1);
-        } catch (IndexOutOfBoundsException var2) {
-            return null;
         }
     }
 

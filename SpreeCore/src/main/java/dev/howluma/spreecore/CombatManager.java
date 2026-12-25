@@ -336,7 +336,17 @@ public final class CombatManager implements Listener {
                             owner = this.directPlayer(event.getDamageSource().getCausingEntity());
                         }
 
-                        if (victim.getUniqueId().equals(owner)) {
+                        // Hits near the center keep their damage. Only the outer part of the blast gets weaker.
+                        if (owner != null
+                            && !victim.getUniqueId().equals(owner)
+                            && Bukkit.getPlayer(owner) instanceof Player user
+                            && Season3.has(user, "unrestrained")) {
+                            multiplier = TntFalloffMath.adjustMultiplier(
+                                multiplier,
+                                tnt.getLocation().distance(victim.getLocation()),
+                                AbilityBalance.v("unrestrained.falloff") / 100.0,
+                                this.config().getDouble("combat.tnt.falloff-radius-blocks", 8.0)
+                            );
                         }
 
                         event.setDamage(CombatMath.scaleDamage(event.getDamage(), multiplier));

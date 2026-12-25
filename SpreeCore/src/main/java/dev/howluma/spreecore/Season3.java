@@ -1,6 +1,7 @@
 package dev.howluma.spreecore;
 
 import dev.howluma.spreecore.expansion.PublicBukkitMethods;
+import dev.howluma.spreecore.rules.CarryPolicy;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Array;
@@ -26,6 +27,7 @@ import java.util.function.Consumer;
 import java.util.logging.Logger;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.inventory.ItemStack;
 
 public final class Season3 {
     static Object plugin;
@@ -244,12 +246,13 @@ public final class Season3 {
             cfg("combat.tnt.burst-limit.enabled", false);
             cfg("combat.tnt.bonus-damage-per-victim-streak", 0.0);
             cfg("combat.tnt.extra-edge-falloff", 0.0);
-            cfg("combat.tnt-minecart.base-cap-hearts", 8.0);
+            cfg("combat.tnt-minecart.base-cap-hearts", 6.0);
             cfg("combat.tnt-minecart.bonus-hearts-per-two-victim-spree", 0.0);
             cfg("item-rules.limits.WIND_CHARGE", null);
             cfg("item-rules.limits.TOTEM_OF_UNDYING", 1);
             cfg("item-rules.limits.COBWEB", 64);
             cfg("item-rules.limits.TNT", 128);
+            cfg("item-rules.limits.TIPPED_ARROW", 16);
             cfg("item-rules.limits.EXPERIENCE_BOTTLE", 64);
             cfg("item-rules.limits.ENCHANTED_GOLDEN_APPLE", 4);
             cfg("talents.battle-sense.duration-seconds", 8);
@@ -257,7 +260,9 @@ public final class Season3 {
             cfg("talents.escape-artist.phase-ticks", 80);
             cfg("talents.escape-artist.cooldown-seconds", 40);
             cfg("perks.capacity.per-copy", 2);
+            Season77.migrateBalance();
             SeasonTalentBalance.load();
+            Season77.trimCopies();
         }
     }
 
@@ -569,7 +574,7 @@ public final class Season3 {
             HashMap var2 = new HashMap((Map)call(var0, "limits"));
             var2.remove(constant("org.bukkit.Material", "WIND_CHARGE"));
 
-            for (String var4 : List.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE")) {
+            for (String var4 : List.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE", "TIPPED_ARROW")) {
                 Object var5 = constant("org.bukkit.Material", var4);
                 var2.put(var5, carryLimit(var1, var5));
             }
@@ -586,7 +591,7 @@ public final class Season3 {
     }
 
     public static boolean ownsCarry(Object var0) {
-        return Set.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE", "WIND_CHARGE")
+        return Set.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE", "WIND_CHARGE", "TIPPED_ARROW")
             .contains(str(var0));
     }
 
@@ -661,18 +666,19 @@ public final class Season3 {
                 var2.stacks(var5, "vitality") * SeasonTalentBalance.d("vitality.hearts", 2.0, 0.0),
                 "ADD_NUMBER"
             );
+            // Featherweight and Springstep are gone. Zero removes the modifiers they left on players.
             attr(
                 var0,
                 "GRAVITY",
                 "gravity",
-                Math.pow(SeasonTalentBalance.d("featherweight.percent", -0.01, 1.0), var2.stacks(var5, "featherweight")) - 1.0,
+                0.0,
                 "MULTIPLY_SCALAR_1"
             );
             attr(
                 var0,
                 "JUMP_STRENGTH",
                 "jump",
-                Math.sqrt(1.0 + SeasonTalentBalance.d("springstep.percent", 0.01, 0.0) * var2.stacks(var5, "springstep")) - 1.0,
+                0.0,
                 "MULTIPLY_SCALAR_1"
             );
             attr(
@@ -1365,6 +1371,15 @@ public final class Season3 {
         Season14Absorption.effectChange(var0);
     }
 
+    /** How long this player's shield stays disabled after Guard Recovery, in ticks. */
+    static int shieldStun(Object player, int ticks) {
+        return shortened(ticks, copies(player, "guard_recovery"));
+    }
+
+    static int shortened(int ticks, int copies) {
+        return Math.max(1, ticks - (int)Math.round(AbilityBalance.perCopy("guard_recovery") * 20.0 * copies));
+    }
+
     static void shieldDisable(Object var0) {
         if (ShieldPolicy.enabled()) {
             Object var1 = call(var0, "getPlayer");
@@ -1376,15 +1391,7 @@ public final class Season3 {
                         var2 += SeasonTalentBalance.i("sunder.duration", 20.0, 0.0);
                     }
 
-                    int var4 = copies(var1, "guard_recovery");
-                    call(
-                        var0,
-                        "setCooldown",
-                        Math.max(
-                            1,
-                            (int)Math.round(var2 * Math.pow(SeasonTalentBalance.d("guard_recovery.percent", -0.01, 1.0), var4))
-                        )
-                    );
+                    call(var0, "setCooldown", shieldStun(var1, var2));
                     if (proc(var1, "tenacity", 25)) {
                         tenacityUntil.put(
                             uuid(var1), System.currentTimeMillis() + SeasonTalentBalance.j("tenacity.duration", 1000.0, 0.0)
@@ -1423,16 +1430,9 @@ public final class Season3 {
                         && combo(var2, var1, "breakthrough", SeasonTalentBalance.i("breakthrough.window", 1000.0, 0.0))
                             >= SeasonTalentBalance.i("breakthrough.hits", 1.0, 0.0)
                         && ShieldPolicy.proc(var2, "breakthrough", 20)) {
-                        int var4 = (int)Math.round(
-                            (
-                                    SeasonTalentBalance.i("breakthrough.stun", 20.0, 0.0)
-                                        + (has(var2, "sunder") ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0)
-                                )
-                                * Math.pow(
-                                    SeasonTalentBalance.d("guard_recovery.percent", -0.01, 1.0), copies(var1, "guard_recovery")
-                                )
-                        );
-                        call(var1, "setCooldown", constant("org.bukkit.Material", "SHIELD"), Math.max(1, var4));
+                        int var4 = SeasonTalentBalance.i("breakthrough.stun", 20.0, 0.0)
+                            + (has(var2, "sunder") ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0);
+                        call(var1, "setCooldown", constant("org.bukkit.Material", "SHIELD"), shieldStun(var1, var4));
                         TalentStatus.shieldDown(var1, "Breakthrough");
                         resetCombo(var2, "breakthrough");
                     }
@@ -2130,7 +2130,7 @@ public final class Season3 {
                                 int var12 = 0;
 
                                 for (Object var16 : (Object[])call(var10, "getContents")) {
-                                    if (material(var16).equals(str(var9))) {
+                                    if (CarryPolicy.sameLimit((ItemStack)var16, (ItemStack)var6)) {
                                         var12 += integer(call(var16, "getAmount"));
                                     }
                                 }

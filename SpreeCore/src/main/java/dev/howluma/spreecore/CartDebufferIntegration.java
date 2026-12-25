@@ -89,7 +89,9 @@ public final class CartDebufferIntegration implements Listener {
                 Entity var9 = var5 instanceof ExplosiveMinecart
                     ? var5
                     : (var6 instanceof ExplosiveMinecart ? var6 : (var7 instanceof ExplosiveMinecart ? var7 : null));
-                if (var9 != null && !fullyBlocked(var1)) {
+                boolean blocked = var9 != null && fullyBlocked(var1);
+                double through = blocked ? CombatExtensions.cartBreach(var1) : 1.0;
+                if (var9 != null && through > 0.0) {
                     double var10 = var3 instanceof Player var12
                         ? CombatExtensions.cartCap(SpreeUi20.cartCap(var0, var12), var1)
                         : Double.POSITIVE_INFINITY;
@@ -122,7 +124,9 @@ public final class CartDebufferIntegration implements Listener {
                                     var15,
                                     var2.getDouble("combat.tnt-minecart.debuffer.settings.shield-block.max-angle-degrees", 90.0)
                                 );
-                            if (var24) {
+                            if (blocked) {
+                                var22 *= through;
+                            } else if (var24) {
                                 var22 *= 1.0
                                     - clamp(
                                         CartBalance1867.finiteOr(
@@ -176,6 +180,10 @@ public final class CartDebufferIntegration implements Listener {
                                 }
                             }
                         }
+                    }
+
+                    if (!var14 && blocked) {
+                        var1.setDamage(DamageModifier.BLOCKING, var1.getDamage(DamageModifier.BLOCKING) * (1.0 - through));
                     }
 
                     if (!var14 && var3 instanceof Player && damageBeforeAbsorption(var1) > var10) {

@@ -36,6 +36,10 @@ public final class SeasonTalentBalance {
         return BigDecimal.valueOf(var0).stripTrailingZeros().toPlainString();
     }
 
+    static double defaultValue(String id) {
+        return FIELDS.get(id).def();
+    }
+
     static double value(String var0) {
         SeasonTalentBalance.Field var1 = FIELDS.get(var0);
         if (var1 == null) {
@@ -353,17 +357,17 @@ public final class SeasonTalentBalance {
 
     static {
         field("combo_breaker.damage", "Bonus damage", 30.0, 0.0, 200.0, 1.0, "%");
-        field("combo_breaker.hits", "Hits required", 4.0, 1.0, 12.0, 1.0, " hits");
+        field("combo_breaker.hits", "Hits required", 3.0, 1.0, 12.0, 1.0, " hits");
         field("combo_breaker.window", "Combo window", 12.0, 0.25, 60.0, 1.0, "s");
         field("bloodlust.heal", "Healing", 4.0, 0.0, 10.0, 0.5, " hearts");
         field("bloodlust.hits", "Hits required", 4.0, 1.0, 12.0, 1.0, " hits");
         field("bloodlust.window", "Combo window", 12.0, 0.25, 60.0, 1.0, "s");
-        field("momentum.damage", "Bonus damage", 35.0, 0.0, 200.0, 1.0, "%");
+        field("momentum.damage", "Bonus damage", 45.0, 0.0, 200.0, 1.0, "%");
         field("momentum.window", "Hit window", 3.0, 0.25, 30.0, 0.25, "s");
         field("concussive_blow.duration", "Debuff duration", 5.0, 0.25, 30.0, 0.25, "s");
         field("concussive_blow.slowness", "Slowness level", 2.0, 1.0, 5.0, 1.0, "");
         field("concussive_blow.weakness", "Weakness level", 1.0, 1.0, 5.0, 1.0, "");
-        field("riposte.damage", "Bonus damage", 50.0, 0.0, 200.0, 1.0, "%");
+        field("riposte.damage", "Bonus damage", 60.0, 0.0, 200.0, 1.0, "%");
         field("riposte.window", "Hit window", 3.0, 0.25, 30.0, 0.25, "s");
         field("harpoon.damage", "True damage", 2.0, 0.0, 10.0, 0.5, " hearts");
         field("breakthrough.stun", "Shield stun duration", 4.0, 0.25, 30.0, 0.25, "s");
@@ -376,7 +380,7 @@ public final class SeasonTalentBalance {
         field("laceration.hits", "Hits required", 2.0, 1.0, 12.0, 1.0, " hits");
         field("laceration.window", "Combo window", 5.0, 0.25, 30.0, 0.25, "s");
         field("laceration.duration", "Bleed duration", 4.0, 1.0, 12.0, 1.0, "s");
-        field("crosswind.damage", "Bonus damage", 35.0, 0.0, 200.0, 1.0, "%");
+        field("crosswind.damage", "Bonus damage", 45.0, 0.0, 200.0, 1.0, "%");
         field("crosswind.window", "Hit window", 4.0, 0.25, 30.0, 0.25, "s");
         field("second_wind.threshold", "Trigger health", 3.0, 0.5, 10.0, 0.5, " hearts");
         field("second_wind.absorption", "Absorption", 4.0, 0.0, 20.0, 0.5, " hearts");
@@ -386,8 +390,8 @@ public final class SeasonTalentBalance {
         field("iron_will.duration", "Duration", 5.0, 0.25, 30.0, 0.25, "s");
         field("tenacity.reduction", "Damage reduction", 15.0, 0.0, 90.0, 1.0, "%");
         field("tenacity.duration", "Duration", 4.0, 0.25, 30.0, 0.25, "s");
-        field("emergency_rations.threshold", "Trigger health", 4.0, 0.5, 10.0, 0.5, " hearts");
-        field("emergency_rations.speed", "Extra consumption speed", 100.0, 0.0, 300.0, 1.0, "%");
+        field("emergency_rations.threshold", "Trigger health", 5.0, 0.5, 10.0, 0.5, " hearts");
+        field("emergency_rations.speed", "Extra consumption speed (300% = 75% less time)", 300.0, 0.0, 900.0, 1.0, "%");
         field("failsafe.threshold", "Durability threshold", 15.0, 0.0, 100.0, 1.0, "%");
         field("failsafe.duration", "Protection duration", 15.0, 0.25, 60.0, 1.0, "s");
         field("field_repair.threshold", "Armor durability threshold", 25.0, 0.0, 100.0, 1.0, "%");
@@ -403,7 +407,8 @@ public final class SeasonTalentBalance {
         field("pursuit.duration", "Duration", 5.5, 0.25, 30.0, 0.25, "s");
         field("aftershock.cap", "Mace damage cap", 5.0, 0.5, 15.0, 0.5, " hearts");
         field("aftershock.window", "Smash chain window", 4.0, 0.25, 15.0, 0.25, "s");
-        field("cart_breach.stun", "Enemy shield disable", 2.0, 0.25, 10.0, 0.25, "s");
+        field("cart_breach.stun", "Enemy shield disable", 5.0, 0.25, 10.0, 0.25, "s");
+        field("cart_breach.through", "Damage through the shield", 50.0, 0.0, 100.0, 1.0, "%");
         field("interruption.duration", "Consumption lockout", 1.0, 0.25, 5.0, 0.25, "s");
         field("armorer.repair", "Armor repair", 8.0, 0.0, 100.0, 1.0, "%");
         field("airburst.fuse", "Remaining fuse", 0.75, 0.05, 4.0, 0.05, "s");
@@ -456,7 +461,7 @@ public final class SeasonTalentBalance {
             "aftershock",
             "Wind Burst I while held; {cap} mace damage cap; successful smash chains within {window} do not reapply cooldown"
         );
-        DESCRIPTIONS.put("cart_breach", "When an enemy blocks your TNT minecart blast, disable their shield for {stun}");
+        DESCRIPTIONS.put("cart_breach", "When an enemy blocks your TNT minecart blast, disable their shield for {stun} and {through} of the damage goes through");
         DESCRIPTIONS.put("interruption", "Damage interrupts enemy item consumption for {duration}");
         DESCRIPTIONS.put("armorer", "Kill repairs {repair} of each worn armor piece");
         DESCRIPTIONS.put("airburst", "Sneak reel airborne TNT to shorten fuse to {fuse}");
@@ -491,22 +496,22 @@ public final class SeasonTalentBalance {
         DESCRIPTIONS.put("insight", "Experience gained: {percent} per selection");
         field("alchemy.percent", "Beneficial potion duration", 5.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("alchemy", "Beneficial potion duration: {percent} per selection");
-        field("featherweight.percent", "Gravity reduction", 4.0, 0.0, 20.0, 1.0, "%");
-        DESCRIPTIONS.put("featherweight", "Gravity reduction: {percent} per selection");
-        field("springstep.percent", "Jump height", 5.0, 0.0, 100.0, 1.0, "%");
-        DESCRIPTIONS.put("springstep", "Jump height: {percent} per selection");
+        field("deflection.percent", "Projectile damage reduction", 4.0, 0.0, 30.0, 1.0, "%");
+        DESCRIPTIONS.put("deflection", "{percent} less damage from arrows, tridents and other projectiles per selection");
+        field("marksman.percent", "Bow and crossbow arrow damage", 3.0, 0.0, 100.0, 1.0, "%");
+        DESCRIPTIONS.put("marksman", "{percent} more bow and crossbow arrow damage per selection");
         field("explosive_power.percent", "Explosion damage", 5.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("explosive_power", "Explosion damage: {percent} per selection");
-        field("recovery.percent", "Talent cooldown reduction", 3.0, 0.0, 20.0, 1.0, "%");
+        field("recovery.percent", "Talent cooldown reduction", 7.0, 0.0, 20.0, 1.0, "%");
         DESCRIPTIONS.put("recovery", "Talent cooldown reduction: {percent} per selection");
-        field("scale.percent", "Player scale reduction", 5.0, 0.0, 20.0, 1.0, "%");
-        DESCRIPTIONS.put("scale", "Player scale reduction: {percent} per selection");
+        field("scale.percent", "Player scale reduction", 6.0, 0.0, 20.0, 1.0, "%");
+        field("scale.max", "Most copies that count", 3.0, 1.0, 15.0, 1.0, "");
         field("swiftness.percent", "Sneaking and land-crawling speed", 8.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("swiftness", "Sneaking and land-crawling speed: {percent} per selection");
-        field("consumption.percent", "Eating/drinking speed", 3.0, 0.0, 100.0, 1.0, "%");
+        field("consumption.percent", "Eating/drinking speed", 5.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("consumption", "Eating/drinking speed: {percent} per selection");
-        field("guard_recovery.percent", "Shield stun reduction", 5.0, 0.0, 20.0, 1.0, "%");
-        DESCRIPTIONS.put("guard_recovery", "Shield stun reduction: {percent} per selection");
+        field("guard_recovery.seconds", "Shield stun reduction", 0.5, 0.0, 5.0, 0.05, "s");
+        field("guard_recovery.max", "Most copies that count", 2.0, 1.0, 15.0, 1.0, "");
         field("velocity.percent", "Projectile velocity", 4.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("velocity", "Projectile velocity: {percent} per selection");
         field("impact.percent", "Melee knockback", 3.0, 0.0, 100.0, 1.0, "%");
@@ -550,9 +555,9 @@ public final class SeasonTalentBalance {
         field("free_spirit.step", "Extra step height", 0.4, 0.0, 1.5, 0.05, " blocks");
         DESCRIPTIONS.put("free_spirit", "Extra step height {step}; airborne control {control}");
         field("free_spirit.control", "Airborne control bonus", 100.0, 0.0, 300.0, 1.0, "%");
-        field("vital_exchange.hunger", "Hunger restored", 2.0, 0.0, 20.0, 1.0, " points");
+        field("vital_exchange.hunger", "Hunger restored", 20.0, 0.0, 20.0, 1.0, " points");
         DESCRIPTIONS.put("vital_exchange", "Healing potions restore {hunger} hunger and {saturation} saturation");
-        field("vital_exchange.saturation", "Saturation restored", 2.0, 0.0, 20.0, 0.5, " points");
+        field("vital_exchange.saturation", "Saturation restored", 10.0, 0.0, 20.0, 0.5, " points");
         field("sixth_sense.duration", "Health display duration", 8.0, 1.0, 60.0, 0.25, "s");
         DESCRIPTIONS.put("sixth_sense", "Display enemy health for {duration} after damaging them");
         field("reflex.delay", "Shield raising delay", 0.0, 0.0, 2.0, 0.25, "s");
@@ -573,9 +578,9 @@ public final class SeasonTalentBalance {
         field("resurrection.percent", "Maximum health restored on pop", 100.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("resurrection", "Restore {percent} maximum health; retain beneficial effects if enabled");
         field("resurrection.retain", "Retain beneficial potion effects", 1.0, 0.0, 1.0, 1.0, " (1=yes)");
-        field("executioner.percent", "Bonus melee damage", 20.0, 0.0, 200.0, 1.0, "%");
+        field("executioner.percent", "Bonus melee damage", 25.0, 0.0, 200.0, 1.0, "%");
         DESCRIPTIONS.put("executioner", "{percent} additional melee damage below {threshold} target health");
-        field("executioner.threshold", "Target health threshold", 30.0, 0.0, 100.0, 1.0, "%");
+        field("executioner.threshold", "Target health threshold", 50.0, 0.0, 100.0, 1.0, "%");
         field("sunder.duration", "Extra shield stun", 1.0, 0.0, 10.0, 0.25, "s");
         DESCRIPTIONS.put("sunder", "Extend every shield disable by {duration}");
         field("scavenger.percent", "Conservation chance", 15.0, 0.0, 100.0, 1.0, "%");
@@ -596,12 +601,16 @@ public final class SeasonTalentBalance {
         DESCRIPTIONS.put("rapid_impact", "Reduce mace smash cooldown by {percent}");
         field("tnt_user.cap", "Damage cap", 9.0, 0.0, 30.0, 0.5, " hearts");
         DESCRIPTIONS.put("tnt_user", "Unlock TNT; damage cap {cap}");
+        field("unrestrained.falloff", "Damage lost at the blast's edge", 40.0, 0.0, 100.0, 1.0, "%");
+        DESCRIPTIONS.put(
+            "unrestrained", "Remove TNT damage cap; hits further from the center lose damage, up to {falloff} at the edge"
+        );
         field("ricochet.percent", "Bounce speed retained", 75.0, 0.0, 150.0, 1.0, "%");
         DESCRIPTIONS.put(
             "ricochet",
             "Sneak-right-click TNT with flint and steel. It hops on the ground and bounces off walls at {percent} speed until it explodes."
         );
-        field("demolitionist.cap", "Starting cart damage cap", 8.0, 0.0, 30.0, 0.5, " hearts");
+        field("demolitionist.cap", "Starting cart damage cap", 6.0, 0.0, 30.0, 0.5, " hearts");
         DESCRIPTIONS.put("demolitionist", "Unlock explosive minecarts; starting cap {cap}");
         field("overload.percent", "Outer explosion damage bonus", 25.0, 0.0, 200.0, 1.0, "%");
         DESCRIPTIONS.put("overload", "{percent} stronger outer damage; cart cap and cover apply");
@@ -623,14 +632,16 @@ public final class SeasonTalentBalance {
         field("vanguard.cooldown", "Lunge cooldown", 7.5, 1.0, 120.0, 0.25, "s");
         DESCRIPTIONS.put("vanguard", "Lunge cooldown {cooldown}");
         field("toxicologist.duration", "Tipped arrow duration", 5.0, 1.0, 60.0, 0.25, "s");
-        DESCRIPTIONS.put("toxicologist", "Unlock tipped arrows; effects last {duration}");
+        field("toxicologist.carry", "Carry limit per tipped arrow type", 16.0, 1.0, 512.0, 1.0, " items");
+        DESCRIPTIONS.put("toxicologist", "Unlock tipped arrows; effects last {duration}; carry {carry} of each type");
         field("potency.duration", "Tipped arrow duration", 10.0, 1.0, 60.0, 0.25, "s");
         DESCRIPTIONS.put("potency", "Tipped arrow effects last {duration}");
         field("expanded_reserves.tnt", "Extra TNT", 64.0, 0.0, 512.0, 1.0, " items");
         DESCRIPTIONS.put(
-            "expanded_reserves", "Extra TNT {tnt}, webs {webs}, totems {totems} with Undying, enchanted apples {apples}"
+            "expanded_reserves", "Extra TNT {tnt}, webs {webs}, tipped arrows {arrows} of each type, totems {totems} with Undying, enchanted apples {apples}"
         );
         field("expanded_reserves.webs", "Extra cobwebs", 64.0, 0.0, 512.0, 1.0, " items");
+        field("expanded_reserves.arrows", "Extra tipped arrows of each type", 16.0, 0.0, 512.0, 1.0, " items");
         field("expanded_reserves.totems", "Extra totems", 1.0, 0.0, 16.0, 1.0, " items");
         field("expanded_reserves.apples", "Extra enchanted apples", 2.0, 0.0, 32.0, 1.0, " items");
         field("tidewalker.cooldown", "Riptide cooldown", 30.0, 1.0, 300.0, 0.25, "s");
@@ -661,7 +672,7 @@ public final class SeasonTalentBalance {
         field("webbreaker.launch", "Minimum upward velocity", 0.95, 0.1, 2.0, 0.05, " blocks/tick");
         DESCRIPTIONS.put("webbreaker", "Your own wind charge clears body and overhead cobwebs and launches you upward");
         field("webbreaker.clearance", "Web clearance above player", 1.5, 0.0, 4.0, 0.25, " blocks");
-        field("ballistic_demolition.cap", "Flaming projectile minecart damage cap", 9.0, 0.0, 30.0, 0.5, " hearts");
+        field("ballistic_demolition.cap", "Flaming projectile minecart damage cap", 8.0, 0.0, 30.0, 0.5, " hearts");
         DESCRIPTIONS.put(
             "ballistic_demolition",
             "Minecarts detonated by your flaming bow or crossbow arrows have a {cap} cap; cover still applies"
@@ -698,7 +709,7 @@ public final class SeasonTalentBalance {
             "Step up full blocks (extra step height {step}); {control} more airborne steering, keeping your speed"
         );
         DESCRIPTIONS.put("sixth_sense", "Show only the enemy's current health in HP for {duration} after damaging them");
-        DESCRIPTIONS.put("scale", "Player size reduced by {percent} per selection (multiplicative)");
+        DESCRIPTIONS.put("scale", "Player size reduced by {percent} per selection (multiplicative); up to {max} copies");
         DESCRIPTIONS.put("swiftness", "{percent} faster sneaking and land-crawling speed per selection; swimming unaffected");
         DESCRIPTIONS.put("rebound", "Your own TNT explosions give {propulsion} stronger propulsion; self damage unchanged");
         DESCRIPTIONS.put(
@@ -722,7 +733,7 @@ public final class SeasonTalentBalance {
         DESCRIPTIONS.put(
             "explosive_power", "{percent} more explosion damage against other players per selection; damage caps still apply"
         );
-        DESCRIPTIONS.put("guard_recovery", "{percent} shorter shield disables per selection");
+        DESCRIPTIONS.put("guard_recovery", "{seconds} shorter shield disables per selection; up to {max} copies");
         DESCRIPTIONS.put("velocity", "{percent} faster projectile launch speed per selection, including bobbers");
         DESCRIPTIONS.put("impact", "{percent} more ordinary melee knockback per selection");
         field("ricochet.ground_restitution", "Ground impact rebound", 60.0, 0.0, 100.0, 1.0, "%");

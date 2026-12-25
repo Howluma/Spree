@@ -2,6 +2,7 @@ package dev.howluma.spreecore;
 
 import dev.howluma.spreecore.rules.InventoryController;
 import dev.howluma.spreecore.rules.SpreeRulesModule;
+import dev.howluma.spreecore.rules.CarryPolicy;
 import dev.howluma.spreecore.trades.TradeManagerSync207;
 import java.io.IOException;
 import java.util.logging.Level;
@@ -80,7 +81,7 @@ public final class SpreeUpdate206 {
                 return Integer.MAX_VALUE;
             }
 
-            long total = controller.counts(player).getOrDefault(Material.WIND_CHARGE, 0L);
+            long total = controller.counts(player).getOrDefault(new CarryPolicy.Kind(Material.WIND_CHARGE, ""), 0L);
             int limit = active.rules.policy().limits().get(Material.WIND_CHARGE);
             long directlyHeld = 0L;
 

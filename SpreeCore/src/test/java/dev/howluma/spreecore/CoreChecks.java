@@ -71,6 +71,7 @@ public final class CoreChecks {
             if (option.kind().equals("T") && !option.id().equals("aftershock")) check(SeasonUI.defaultCooldown(option) > 0);
         }
         for (String id : Season61.REPLACED) check(!SeasonProgress.OPTIONS.containsKey(id));
+        for (String id : Season77.REPLACED) check(!SeasonProgress.OPTIONS.containsKey(id));
     }
 
     private static void airSteering() {
@@ -100,6 +101,40 @@ public final class CoreChecks {
         check(state.majors.equals(Map.of(3, "siphon")) && state.kinds.equals(Map.of(3, "T")));
         check(state.cooldowns.keySet().equals(Set.of("siphon")));
         check(state.offers.equals(Map.of("m9", List.of("siphon"))));
+    }
+
+    private static void balance377() {
+        // Replaced perks and copies above the limit go back to their owner as open selections.
+        var state = new SeasonProgress.State();
+        for (int slot = 1; slot <= 5; slot++) state.perks.put(slot, "scale");
+        state.perks.putAll(Map.of(6, "featherweight", 7, "springstep", 8, "guard_recovery", 9, "guard_recovery", 10, "power"));
+        state.offers.put("p11", List.of("springstep", "power", "agility"));
+        Season77.migrate(state);
+        check(state.offers.equals(Map.of("p11", List.of("power", "agility"))));
+        check(Season77.trim(state) && !Season77.trim(state));
+        check(state.perks.keySet().equals(Set.of(1, 2, 3, 8, 9, 10)));
+        check(state.stacks(15, "scale") == 3 && state.stacks(2, "scale") == 2);
+        check(!state.eligible("P", 15, 4).contains("scale") && !state.eligible("P", 15, 4).contains("guard_recovery"));
+        check(state.eligible("P", 15, 4).contains("power") && state.eligible("P", 15, 4).size() == 28);
+        state.perks.remove(3);
+        check(state.eligible("P", 15, 4).contains("scale"));
+
+        // Old saved numbers make room for the new ones. Unrelated and higher values stay.
+        var saved = new Properties();
+        saved.putAll(Map.of("demolitionist.cap", "7.5", "momentum.damage", "40", "riposte.damage", "80", "tnt_user.cap", "8"));
+        check(Season77.removeOld(saved).equals(Map.of("demolitionist.cap", "7.5", "momentum.damage", "40")));
+        check(saved.stringPropertyNames().equals(Set.of("riposte.damage", "tnt_user.cap")));
+
+        check(Season3.shortened(100, 0) == 100 && Season3.shortened(100, 2) == 80 && Season3.shortened(15, 2) == 1);
+        check(Math.abs(Season22Consumption.duration(1.6F, 0, true) - 0.4F) < 1.0E-6);
+        check(Math.abs(Season22Consumption.duration(1.6F, 2, false) - 1.6F / 1.1F) < 1.0E-6);
+        double falloff = AbilityBalance.v("unrestrained.falloff") / 100;
+        check(TntFalloffMath.adjustMultiplier(1, 1, falloff, 8) > 0.99 && Math.abs(TntFalloffMath.adjustMultiplier(1, 4, falloff, 8) - 0.9) < 1.0E-9);
+
+        check(DeathSounds.tier(0).equals("normal") && DeathSounds.tier(5).equals("normal") && DeathSounds.tier(6).equals("above-5"));
+        check(DeathSounds.tier(10).equals("above-5") && DeathSounds.tier(11).equals("above-10") && DeathSounds.tier(15).equals("at-15"));
+        check(DeathSounds.cue("block.bell.use 0.8 0.6 4").equals(new DeathSounds.Cue("block.bell.use", 0.8F, 0.6F, 4)));
+        check(DeathSounds.cue("Bad Sound") == null && DeathSounds.cue("block.bell.use loud") == null);
     }
 
     private static void upgradeSwaps() {
@@ -325,6 +360,7 @@ public final class CoreChecks {
         catalog();
         airSteering();
         replacedUpgrades();
+        balance377();
         upgradeSwaps();
         seasonLaunch();
         enchantRolls();

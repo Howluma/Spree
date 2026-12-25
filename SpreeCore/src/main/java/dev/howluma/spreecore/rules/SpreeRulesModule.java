@@ -53,6 +53,8 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
             caps.put(Material.COBWEB, config.getInt("item-rules.limits.COBWEB", 64));
             caps.put(Material.WIND_CHARGE, config.getInt("item-rules.limits.WIND_CHARGE", 128));
             caps.put(Material.TNT, Math.max(config.getInt("item-rules.limits.TNT", 128), 0));
+            caps.put(Material.EXPERIENCE_BOTTLE, config.getInt("item-rules.limits.EXPERIENCE_BOTTLE", 64));
+            caps.put(Material.TIPPED_ARROW, config.getInt("item-rules.limits.TIPPED_ARROW", 16));
             CarryPolicy nextPolicy = new CarryPolicy(caps, config.getBoolean("item-rules.count-contained-items", true));
             ItemNormalizer nextNormalizer = new ItemNormalizer(seconds * 20, minimum, target);
             InventoryController nextController = new InventoryController(
@@ -142,7 +144,7 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
         String sub = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
         if (!sub.equals("claim") && !sub.equals("check")) {
             if (!sub.equals("reload")) {
-                sender.sendMessage("SpreeCore item rules | " + this.controller.limitsText());
+                sender.sendMessage("SpreeCore item rules | " + this.controller.limitsText(sender));
                 sender.sendMessage("Existing Sharpness becomes V. Strength II potion items become Strength I (8:00 base).");
                 sender.sendMessage("Excess carried items drop at your location. Offhand, cursor and carried containers count.");
                 if (sender.hasPermission("spree.admin")) {

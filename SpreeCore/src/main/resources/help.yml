@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 4
+version: 5
 pages:
 - title: Commands
   sections:
@@ -84,6 +84,7 @@ pages:
     - 'Wind charges: &fno limit'
     - 'Totems: &f1&7, with &aUndying'
     - 'Enchanted golden apples: &f4&7, with &aForbidden Fruit'
+    - 'Tipped arrows: &f16 of each type&7, with &aToxicologist'
     note: Some upgrades raise these limits.
 - title: How Spree Works
   sections:

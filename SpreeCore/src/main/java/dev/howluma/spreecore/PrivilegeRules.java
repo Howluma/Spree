@@ -1,5 +1,6 @@
 package dev.howluma.spreecore;
 
+import dev.howluma.spreecore.rules.CarryPolicy;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,6 +22,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityResurrectEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.player.PlayerPickupArrowEvent;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -290,20 +292,18 @@ public final class PrivilegeRules implements Listener {
             ItemStack stack = e.getItem().getItemStack();
             int cap = this.itemLimit(p, stack.getType());
             if (cap >= 0) {
-                int held = 0;
-
-                for (ItemStack existing : p.getInventory().getContents()) {
-                    if (existing != null && existing.getType() == stack.getType()) {
-                        held += existing.getAmount();
-                    }
-                }
-
-                int room = Math.max(0, cap - held);
+                int room = Math.max(0, cap - held(p, stack));
                 if (room < stack.getAmount()) {
                     e.setCancelled(true);
                     if (room > 0) {
                         ItemStack portion = stack.clone();
                         portion.setAmount(room);
+                        // The raised stack size lets these join the stack the player already carries.
+                        ItemStack larger = this.plugin.capacity().season3Adjusted(portion, CapacitySync.bonus(p));
+                        if (larger != null) {
+                            portion = larger;
+                        }
+
                         Map<Integer, ItemStack> leftovers = p.getInventory().addItem(portion);
                         int notTaken = leftovers.values().stream().mapToInt(ItemStack::getAmount).sum();
                         int taken = room - notTaken;
@@ -319,6 +319,27 @@ public final class PrivilegeRules implements Listener {
                     }
                 }
             }
+        }
+    }
+
+    private static int held(Player player, ItemStack like) {
+        int held = 0;
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (CarryPolicy.sameLimit(item, like)) {
+                held += item.getAmount();
+            }
+        }
+
+        return held;
+    }
+
+    /** Shot arrows are not item entities, so the pickup above never sees them. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void pickupArrow(PlayerPickupArrowEvent e) {
+        ItemStack stack = e.getItem().getItemStack();
+        int cap = this.itemLimit(e.getPlayer(), stack.getType());
+        if (e.getPlayer().getGameMode() != GameMode.CREATIVE && cap >= 0 && held(e.getPlayer(), stack) + stack.getAmount() > cap) {
+            e.setCancelled(true);
         }
     }
 

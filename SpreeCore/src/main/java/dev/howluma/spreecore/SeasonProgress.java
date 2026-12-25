@@ -47,6 +47,7 @@ public final class SeasonProgress {
             Season11Fix.migrateSettings();
             SpearMastery.migrateSettings();
             Season61.migrateSettings();
+            Season77.migrateSettings();
         } else {
             Properties var1 = new Properties();
 
@@ -68,6 +69,7 @@ public final class SeasonProgress {
             Season11Fix.migrateSettings();
             SpearMastery.migrateSettings();
             Season61.migrateSettings();
+            Season77.migrateSettings();
         }
     }
 
@@ -156,6 +158,7 @@ public final class SeasonProgress {
                     .entrySet()
                     .stream()
                     .filter(var2x -> var2x.getKey() <= var1 && var2.equals(var2x.getValue()))
+                    .limit(AbilityBalance.maxCopies(var2))
                     .count();
         }
 
@@ -215,6 +218,12 @@ public final class SeasonProgress {
             return var2;
         }
 
+        /** Whether this slot can hold another copy. Copies saved above the current Spree count too. */
+        private boolean roomFor(String perk, int slot) {
+            return this.perks.entrySet().stream().filter(entry -> entry.getKey() != slot && perk.equals(entry.getValue())).count()
+                < AbilityBalance.maxCopies(perk);
+        }
+
         public List<String> eligible(String var1, int var2, int var3) {
             Set var4 = this.owned();
             if (var3 > 0) {
@@ -234,7 +243,7 @@ public final class SeasonProgress {
                     var4x -> SeasonProgress.enabled(var4x)
                         && var4x.kind.equals(var1)
                         && !var4x.id.equals(var6)
-                        && (var1.equals("P") || !var4.contains(var4x.id))
+                        && (var1.equals("P") ? this.roomFor(var4x.id, var3) : !var4.contains(var4x.id))
                         && (var4x.prerequisite.isEmpty() || var5.contains(var4x.prerequisite))
                 )
                 .map(SeasonProgress.Option::id)
@@ -403,7 +412,7 @@ public final class SeasonProgress {
                 }
             }
 
-            return Season61.migrate(SpearMastery.migrate(Season25.migrate(Season11Fix.migrate(var2))));
+            return Season77.migrate(Season61.migrate(SpearMastery.migrate(Season25.migrate(Season11Fix.migrate(var2)))));
         }
     }
 

@@ -27,11 +27,11 @@ public final class CombatBalance244 {
     }
 
     public static double cartBaseHearts(FileConfiguration var0) {
-        return bounded(var0.getDouble("combat.tnt-minecart.base-cap-hearts", 7.0), 7.0, 100.0);
+        return bounded(var0.getDouble("combat.tnt-minecart.base-cap-hearts", 6.0), 6.0, 100.0);
     }
 
     public static double cartCapMath(int var0, int var1, double var2, double var4) {
-        return 2.0 * bounded(var2, 7.0, 100.0) + cartBonusPoints(var0, var1, var4);
+        return 2.0 * bounded(var2, 6.0, 100.0) + cartBonusPoints(var0, var1, var4);
     }
 
     public static double cartCapMath(double var0, double var2, int var4, int var5, double var6, double var8, double var10) {
@@ -51,7 +51,7 @@ public final class CombatBalance244 {
             var1 = true;
         }
 
-        var1 |= normalize(var0, "combat.tnt-minecart.base-cap-hearts", 7.0, 100.0);
+        var1 |= normalize(var0, "combat.tnt-minecart.base-cap-hearts", 6.0, 100.0);
         var1 |= normalize(var0, "combat.tnt-minecart.bonus-hearts-per-two-victim-spree", 0.5, 5.0);
         String var3 = "combat.tnt-minecart.debuffer.entity-damage.modes.distance-falloff.full-damage-radius";
         if (var0.get(var3, null) == null) {
