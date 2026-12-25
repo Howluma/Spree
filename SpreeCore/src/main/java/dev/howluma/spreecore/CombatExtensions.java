@@ -263,10 +263,6 @@ public final class CombatExtensions implements Listener {
                 var10 *= Math.pow(1.0 - frac("blast_guard.percent"), copies(var2, "blast_guard"));
             }
 
-            if (var1.getCause() == DamageCause.PROJECTILE) {
-                var10 *= Math.pow(1.0 - frac("deflection.percent"), copies(var2, "deflection"));
-            }
-
             scaleFinal(var1, var10 * TntSelfDamage.multiplier(var1));
             SpearMastery.apply(var1);
             Season3.survive(var1);
@@ -298,15 +294,41 @@ public final class CombatExtensions implements Listener {
         return event.getEntity() instanceof Player victim && breach(event, victim, "cart_breach", 40) ? frac("cart_breach.through") : 0.0;
     }
 
-    /** Marksman: more damage from arrows shot with a bow or crossbow. */
-    static void marksman(EntityDamageByEntityEvent event) {
-        if (event.getCause() == DamageCause.PROJECTILE
-            && event.getDamager() instanceof AbstractArrow arrow
-            && !(arrow instanceof org.bukkit.entity.Trident)
-            && arrow.getShooter() instanceof Player shooter) {
-            int copies = copies(shooter, "marksman");
-            if (copies > 0) {
-                event.setDamage(event.getDamage() * (1.0 + frac("marksman.percent") * copies));
+    /**
+     * Piercing: melee hits remove more absorption than they normally would. Only the absorption that is left after
+     * the hit is taken, so the bonus never reaches normal health and never changes armor wear.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void piercing(EntityDamageByEntityEvent event) {
+        if (event.getEntity() instanceof Player victim && ordinaryHit(event, victim) && event.isApplicable(DamageModifier.ABSORPTION)) {
+            int copies = copies((Player)event.getDamager(), "piercing");
+            double absorbed = -event.getDamage(DamageModifier.ABSORPTION);
+            double left = victim.getAbsorptionAmount() - absorbed;
+            if (copies > 0 && absorbed > 0.0 && left > 0.0) {
+                victim.setAbsorptionAmount(absorbed + Math.max(0.0, left - absorbed * frac("piercing.percent") * copies));
+            }
+        }
+    }
+
+    /** True for a direct melee hit on an enemy player with an ordinary weapon, not a bash or indirect hit. */
+    private static boolean ordinaryHit(EntityDamageByEntityEvent event, Player victim) {
+        return event.getCause() == DamageCause.ENTITY_ATTACK
+            && event.getDamager() instanceof Player attacker
+            && !bashAttack(event)
+            && !SeasonMechanics.indirect.containsKey(attacker.getUniqueId())
+            && Season3.ordinary(attacker, Season3.held(attacker))
+            && enemy(attacker, victim);
+    }
+
+    /** Leech: melee hits on players heal the attacker for part of the damage that really landed. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void leech(EntityDamageByEntityEvent event) {
+        if (event.getEntity() instanceof Player victim && ordinaryHit(event, victim)) {
+            Player attacker = (Player)event.getDamager();
+            int copies = copies(attacker, "leech");
+            double dealt = Math.min(Season3.beforeAbs(event), victim.getHealth() + victim.getAbsorptionAmount());
+            if (copies > 0 && dealt > 0.0) {
+                Season3.restoreHealth(attacker, dealt * frac("leech.percent") * copies);
             }
         }
     }

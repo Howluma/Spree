@@ -148,6 +148,6 @@ public class Build {
         var deps = new ArrayList<>(files(server.resolve("libraries"),".jar"));
         deps.addAll(files(server.resolve("versions/1.21.11"),".jar"));
         Files.createDirectories(OUT);
-        build("SpreeCore","3.77","dev.howluma.spreecore.CoreChecks",deps,tests);
+        build("SpreeCore","3.78","dev.howluma.spreecore.CoreChecks",deps,tests);
     }
 }

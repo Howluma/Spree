@@ -1,5 +1,20 @@
 # Changelog
 
+## SpreeCore 3.78 (2026-12-25)
+
+### Two new perks
+
+- Deflection is replaced by Leech: ordinary melee hits on players heal 6% of the damage dealt per copy, up to 5 copies. It counts damage after armor.
+- Marksman is replaced by Piercing: ordinary melee hits deal 10% more damage to absorption hearts per copy. The bonus stops when the absorption is gone. It does not add damage to normal hearts or wear on armor.
+- Players who own Deflection or Marksman (or the older Featherweight or Springstep) get those perk selections back.
+- The numbers are in the in-game balance menu.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Use the 3.78 resource pack with it. 3.78 includes everything in 3.77, so 3.77 does not need to be installed first. To go back, use the older JAR and restore the data folder backup, because replaced perks are removed from player data.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: CombatExtensions.java, PerkManager.java, AbilityBalance.java, SeasonTalentBalance.java, Season77.java, catalog.tsv, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.77 (2026-12-25)
 
 ### Talents

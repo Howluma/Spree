@@ -496,10 +496,11 @@ public final class SeasonTalentBalance {
         DESCRIPTIONS.put("insight", "Experience gained: {percent} per selection");
         field("alchemy.percent", "Beneficial potion duration", 5.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("alchemy", "Beneficial potion duration: {percent} per selection");
-        field("deflection.percent", "Projectile damage reduction", 4.0, 0.0, 30.0, 1.0, "%");
-        DESCRIPTIONS.put("deflection", "{percent} less damage from arrows, tridents and other projectiles per selection");
-        field("marksman.percent", "Bow and crossbow arrow damage", 3.0, 0.0, 100.0, 1.0, "%");
-        DESCRIPTIONS.put("marksman", "{percent} more bow and crossbow arrow damage per selection");
+        field("leech.percent", "Melee damage returned as health", 6.0, 0.0, 100.0, 1.0, "%");
+        field("leech.max", "Most copies that count", 5.0, 1.0, 15.0, 1.0, "");
+        field("piercing.percent", "Extra melee damage to absorption", 10.0, 0.0, 100.0, 1.0, "%");
+        DESCRIPTIONS.put("piercing", "Ordinary melee hits deal {percent} more damage to absorption hearts per selection");
+        DESCRIPTIONS.put("leech", "Ordinary melee hits on players heal {percent} of the damage dealt per selection; up to {max} copies");
         field("explosive_power.percent", "Explosion damage", 5.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("explosive_power", "Explosion damage: {percent} per selection");
         field("recovery.percent", "Talent cooldown reduction", 7.0, 0.0, 20.0, 1.0, "%");

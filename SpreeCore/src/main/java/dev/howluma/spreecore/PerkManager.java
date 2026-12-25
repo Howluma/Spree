@@ -260,7 +260,6 @@ public final class PerkManager implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void dealt(EntityDamageByEntityEvent var1) {
         Season3.ordinaryPower(var1);
-        CombatExtensions.marksman(var1);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

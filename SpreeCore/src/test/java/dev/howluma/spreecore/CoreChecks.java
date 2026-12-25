@@ -107,8 +107,8 @@ public final class CoreChecks {
         // Replaced perks and copies above the limit go back to their owner as open selections.
         var state = new SeasonProgress.State();
         for (int slot = 1; slot <= 5; slot++) state.perks.put(slot, "scale");
-        state.perks.putAll(Map.of(6, "featherweight", 7, "springstep", 8, "guard_recovery", 9, "guard_recovery", 10, "power"));
-        state.offers.put("p11", List.of("springstep", "power", "agility"));
+        state.perks.putAll(Map.of(6, "featherweight", 7, "deflection", 8, "guard_recovery", 9, "guard_recovery", 10, "power"));
+        state.offers.put("p11", List.of("marksman", "power", "agility"));
         Season77.migrate(state);
         check(state.offers.equals(Map.of("p11", List.of("power", "agility"))));
         check(Season77.trim(state) && !Season77.trim(state));

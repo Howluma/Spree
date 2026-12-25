@@ -18,9 +18,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Changes that saved data needs for the 3.77 balance. */
 final class Season77 {
-    /** Perks replaced in 3.77. Their owners get those selections back. */
-    static final Set<String> REPLACED = Set.of("featherweight", "springstep");
-    private static final List<String> LIMITED = List.of("scale", "guard_recovery");
+    /** Perks replaced in 3.77 and 3.78. Their owners get those selections back. */
+    static final Set<String> REPLACED = Set.of("featherweight", "springstep", "deflection", "marksman");
+    private static final List<String> LIMITED = List.of("scale", "guard_recovery", "leech");
     private static final String DONE = "migrations.balance-377";
     /** Settings that 3.77 gives a new value. A value saved in the menu would hide it. */
     private static final Set<String> CHANGED = Set.of(

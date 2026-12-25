@@ -10,8 +10,8 @@ P	efficiency	Efficiency	IRON_INGOT	+5% mining speed		1
 P	preservation	Preservation	IRON_INGOT	5% less durability loss, including armor		1
 P	insight	Insight	AMETHYST_SHARD	+5% experience gained per selection		1
 P	reach	Reach	STICK	+0.05 blocks melee reach		1
-P	deflection	Deflection	IRON_INGOT	4% less damage from arrows, tridents and other projectiles per selection		1
-P	marksman	Marksman	FLINT	3% more bow and crossbow arrow damage per selection		1
+P	leech	Leech	GHAST_TEAR	Ordinary melee hits on players heal 6% of the damage dealt per selection; up to 5 copies		1
+P	piercing	Piercing	FLINT	Ordinary melee hits deal 10% more damage to absorption hearts per selection		1
 P	explosive_power	Explosive Power	GUNPOWDER	+5% explosion damage to other players per selection; existing caps apply		1
 P	recovery	Recovery	CLOCK	7% less talent cooldown		1
 P	alchemy	Alchemist	PAPER	+5% beneficial potion duration		1

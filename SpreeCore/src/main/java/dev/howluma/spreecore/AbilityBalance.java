@@ -16,8 +16,8 @@ public final class AbilityBalance {
             case "fieldcraft" -> v("fieldcraft.blocks");
             case "vitality" -> v("vitality.hearts") * 2.0;
             case "guard_recovery" -> v("guard_recovery.seconds");
-            case "agility", "alchemy", "attrition", "blast_guard", "consumption", "deflection", "dexterity", "efficiency",
-                "endurance", "explosive_power", "fortitude", "impact", "insight", "marksman", "power", "precision",
+            case "agility", "alchemy", "attrition", "blast_guard", "consumption", "dexterity", "efficiency",
+                "endurance", "explosive_power", "fortitude", "impact", "insight", "leech", "piercing", "power", "precision",
                 "preservation", "quickload", "recovery", "resilience", "restoration", "stability", "swiftness", "velocity" ->
                 v(id + ".percent") / 100.0;
             default -> 0.0;
@@ -27,7 +27,7 @@ public final class AbilityBalance {
     /** The most copies of this perk that count, for perks that have a limit. */
     public static int maxCopies(String id) {
         return switch (id) {
-            case "scale", "guard_recovery" -> intValue(id + ".max");
+            case "guard_recovery", "leech", "scale" -> intValue(id + ".max");
             default -> Integer.MAX_VALUE;
         };
     }
