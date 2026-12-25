@@ -1,0 +1,120 @@
+P	vitality	Vitality	GOLD_NUGGET	+0.5 maximum hearts		1
+P	power	Power	IRON_INGOT	+2% ordinary melee damage		1
+P	fortitude	Fortitude	IRON_INGOT	2% less incoming damage per selection		1
+P	agility	Agility	IRON_INGOT	+2% movement speed		1
+P	dexterity	Dexterity	IRON_INGOT	+3% attack speed		1
+P	restoration	Restoration	GHAST_TEAR	+5% healing received		1
+P	stability	Stability	IRON_INGOT	+4% knockback resistance		1
+P	endurance	Endurance	PAPER	5% less exhaustion, including hunger and saturation		1
+P	efficiency	Efficiency	IRON_INGOT	+5% mining speed		1
+P	preservation	Preservation	IRON_INGOT	5% less durability loss, including armor		1
+P	insight	Insight	AMETHYST_SHARD	+5% experience gained per selection		1
+P	reach	Reach	STICK	+0.05 blocks melee reach		1
+P	leech	Leech	GHAST_TEAR	Ordinary melee hits on players heal 6% of the damage dealt per selection; up to 5 copies		1
+P	piercing	Piercing	FLINT	Ordinary melee hits deal 10% more damage to absorption hearts per selection		1
+P	explosive_power	Explosive Power	GUNPOWDER	+5% explosion damage to other players per selection; existing caps apply		1
+P	recovery	Recovery	CLOCK	7% less talent cooldown		1
+P	alchemy	Alchemist	PAPER	+5% beneficial potion duration		1
+P	scale	Scale	PAPER	6% smaller player scale per selection (multiplicative); up to 3 copies		1
+P	swiftness	Swiftness	FEATHER	+8% sneaking and land-crawling speed per selection; swimming unaffected		1
+P	consumption	Consumption	PRISMARINE_CRYSTALS	+5% eating and drinking speed		1
+P	guard_recovery	Guard Recovery	IRON_INGOT	0.5s shorter shield stuns per selection; up to 2 copies		1
+P	velocity	Velocity	FEATHER	+4% projectile launch speed, including bobbers		1
+P	capacity	Capacity	CHEST	+2 eligible stack size and carry allowance, including kit limits like cobwebs and XP bottles; shift-right transfer		1
+P	impact	Impact	PAPER	+3% outgoing ordinary melee knockback		1
+P	fieldcraft	Fieldcraft	BRICK	+0.10 blocks of block placement and interaction reach per selection; melee reach unchanged		1
+P	resilience	Resilience	GHAST_TEAR	5% shorter harmful potion effects per selection, excluding Weaving and instantaneous effects		1
+P	blast_guard	Blast Guard	GUNPOWDER	4% less incoming explosion damage per selection, including your own explosions; propulsion unchanged		1
+P	attrition	Attrition	IRON_INGOT	2% more durability damage to opponents’ shields and armor per selection		1
+P	quickload	Quickload	STRING	4% shorter bow drawing and crossbow loading time per selection		1
+P	precision	Precision	FLINT	4% extra ordinary melee critical-hit damage per selection; excludes mace smashes		1
+I	fleetfoot	Fleetfoot	IRON_INGOT	Permanent Speed I		1
+I	invigorated	Invigorated	IRON_INGOT	Permanent Haste I		1
+I	regeneration	Regeneration	GHAST_TEAR	Permanent Regeneration I		1
+I	phoenix	Phoenix	BLAZE_POWDER	Permanent Fire Resistance		1
+I	fortunate	Fortunate	RABBIT_FOOT	Permanent Luck V		1
+I	weaver	Weaver	STRING	Permanent Weaving I		1
+I	overflow	Overflow	GOLD_NUGGET	Excess healing becomes up to two absorption hearts; stacks with golden apples		1
+I	golden_aegis	Golden Aegis	GOLD_BLOCK	Golden apples grant one extra absorption heart		1
+I	unburdened	Unburdened	FEATHER	35% less item-use movement slowdown		1
+I	catalyst	Catalyst	PRISMARINE_CRYSTALS	Full-strength beneficial splash effects		1
+I	bastion	Bastion	IRON_INGOT	30 degrees wider shield blocking angle		1
+I	mastery	Mastery	AMETHYST_SHARD	Mending prioritizes equipment with the lowest remaining durability percentage		1
+I	deep_reserve	Deep Reserve	PAPER	Eat at full hunger and reserve ten extra saturation points		1
+I	resolve	Resolve	BLAZE_POWDER	Gain increasing damage reduction below 50% health; reaches 25% at 20% health or less		1
+I	flowstate	Flowstate	IRON_INGOT	Preserve sprint momentum after melee hits		1
+I	replenishment	Replenishment	PAPER	Refill depleted hotbar stacks, excluding totems		1
+I	free_spirit	Free Spirit	FEATHER	Step up full blocks without jumping; steer twice as hard in the air without losing speed		1
+I	vital_exchange	Vital Exchange	PRISMARINE_CRYSTALS	Healing potions fully restore hunger and half of the saturation bar		1
+I	sixth_sense	Sixth Sense	PRISMARINE_CRYSTALS	Display only an enemy's current health in HP for eight seconds after damaging them		1
+I	reflex	Reflex	IRON_INGOT	Shields block immediately when raised		1
+I	silkstride	Silkstride	STRING	50% faster horizontal movement in webs		1
+I	versatility	Versatility	IRON_INGOT	Preserve attack recharge when switching weapons		1
+I	windrunner	Windrunner	FEATHER	25% stronger self wind charge propulsion		1
+I	flame_rod	Flame Rod	STRING	Ignite TNT and enemy players with bobbers		1
+I	executioner	Executioner	IRON_INGOT	25% more ordinary melee damage to players below 50% health		1
+I	sunder	Sunder	IRON_INGOT	Extend every shield disable by one second		1
+I	scavenger	Scavenger	PAPER	15% conservation of wind charges, ordinary arrows, XP bottles and cobwebs		1
+I	rebound	Blastlift	GUNPOWDER	35% stronger propulsion from your own TNT explosions; self damage unchanged		1
+I	disruptor	Disruptor	IRON_INGOT	Crossbow arrows ignore 75% of armor toughness and 15% of armor points		1
+I	bulwark	Bulwark	GOLD_NUGGET	Absorption hearts absorb 50% more damage		1
+T	combo_breaker	Combo Breaker	IRON_INGOT	Third consecutive melee hit without retaliation deals 30% more; 16s cooldown		1
+T	bloodlust	Bloodlust	RED_DYE	Four fully charged hits in 12s heal four hearts; 16s cooldown		1
+T	momentum	Momentum	FEATHER	Melee after self propulsion deals 45% extra; 12s cooldown		1
+T	concussive_blow	Concussive Blow	IRON_INGOT	Fully charged critical axe hit inflicts Slowness II and Weakness I for 5s; 20s cooldown		1
+T	riposte	Riposte	IRON_INGOT	Melee within 3s of blocking deals 60% more; 12s cooldown		1
+T	harpoon	Harpoon	STRING	Hooking an enemy deals two true hearts; 15s cooldown		1
+T	breakthrough	Breakthrough	IRON_INGOT	Third consecutive blocked sword hit stuns shield for 4s; 20s cooldown		1
+T	fracture	Fracture	IRON_INGOT	Third fully charged hit triples armor wear; 15s cooldown		1
+T	laceration	Laceration	IRON_INGOT	Two critical hits in 5s cause 2.5 hearts bleed over 4s; 20s cooldown		1
+T	crosswind	Crosswind	FEATHER	Melee after displacing target with wind charge deals 45% more; 16s cooldown		1
+T	second_wind	Second Wind	GOLD_NUGGET	Below three hearts gain four absorption hearts for 10s; 60s cooldown		1
+T	iron_will	Iron Will	IRON_INGOT	A hit of four hearts or more deals 20% less, as does all damage for the next 5s; 35s cooldown		1
+T	cleanse	Cleanse	PRISMARINE_CRYSTALS	Golden apple removes harmful effects, including bleeding and other enemy ability effects; 30s cooldown		1
+T	tenacity	Tenacity	IRON_INGOT	Shield stun grants 15% damage reduction for 4s; 25s cooldown		1
+T	rearm	Rearm	IRON_INGOT	Charged melee clears your shield stun; 22s cooldown		1
+T	emergency_rations	Emergency Rations	PAPER	Below five hearts your next consumable takes 75% less time; 35s cooldown		1
+T	failsafe	Failsafe	IRON_INGOT	Armor below 15% durability is protected for 15s; 50s cooldown		1
+T	field_repair	Field Repair	AMETHYST_SHARD	XP bottle at low armor durability doubles Mending for 6s; 35s cooldown		1
+T	escape_artist	Escape Artist	PAPER	Phase lowest cobweb layer for four seconds; 40s cooldown		1
+T	repulse	Repulse	FEATHER	Dropping below four hearts throws enemies within 5 blocks away from you and grants 40% speed for 4s; 35s cooldown		1
+T	pursuit	Pursuit	IRON_INGOT	Disable shield to gain 60% base movement speed for 5.5s; 16s cooldown		1
+T	aftershock	Aftershock	IRON_INGOT	Wind Burst I while held; five-heart mace cap; successful smash chains do not reapply cooldown	mace_wielder	1
+T	cart_breach	Cart Breach	GUNPOWDER	When an enemy blocks your TNT minecart blast, disable their shield for 5s and half of the damage goes through; 40s cooldown	demolitionist	1
+T	interruption	Interruption	GOLD_NUGGET	Damage interrupts enemy item consumption for 1s; 25s cooldown		1
+T	armorer	Armorer	IRON_INGOT	Kill repairs eight percent of each worn armor piece; 35s cooldown		1
+T	airburst	Breach Charge	GUNPOWDER	When an enemy blocks your TNT blast, disable their shield for 2s; initial explosion can still be blocked; 24s cooldown	tnt_user	1
+T	grapple	Grapple	STRING	Sneak-reel a free bobber in any direction, including air or water, within 24 blocks; entity and TNT reeling unchanged; 10s cooldown		1
+T	webbreaker	Webbreaker	STRING	Your own wind charge clears intersecting and overhead cobwebs and launches you upward; 25s cooldown		1
+T	siphon	Siphon	PAPER	Three charged melee hits in 10s steal up to six saturation; 20s cooldown		1
+T	seismic_landing	Seismic Landing	PAPER	Land after falling five blocks to knock back visible enemies within 4 blocks; up to 5 damage, falling with distance; 16s cooldown		1
+V	mace_wielder	Mace Wielder	IRON_INGOT	Unlock mace combat; seven-heart cap and 60s smash cooldown		1
+V	heavy_impact	Heavy Impact	PAPER	Remove mace cap; 65% ordinary mace damage	mace_wielder	1
+V	rapid_impact	Rapid Impact	CLOCK	Halve mace smash cooldown	mace_wielder	1
+V	tnt_user	TNT User	GUNPOWDER	Unlock TNT; nine-heart cap and normal radius		1
+V	unrestrained	Unrestrained	GUNPOWDER	Remove TNT damage cap; hits further from the center lose damage, up to 40% at the edge	tnt_user	1
+V	ricochet	Ricochet	GUNPOWDER	Sneak-right-click TNT with flint and steel. It hops on the ground and bounces off walls at 75% speed until it explodes.	tnt_user	1
+V	demolitionist	Demolitionist	GUNPOWDER	Unlock explosive minecarts; six-heart base cap; cover and distance reductions still apply		1
+V	overload	Overload	GUNPOWDER	25% stronger outer damage, retain six-heart cap and cover	demolitionist	1
+V	spear_mastery	Spear Mastery	IRON_INGOT	Remove the default 3-heart spear damage cap after armor and other reductions		1
+V	netherite_specialist	Netherite Specialist	NETHERITE_INGOT	Unlock netherite weapons and tools at normal strength		1
+V	ancient_edge	Ancient Edge	NETHERITE_INGOT	Netherite weapons deal 0.5 more attack damage than normal	netherite_specialist	1
+V	eternal_arsenal	Eternal Arsenal	IRON_INGOT	All tools and weapons unbreakable; armor excluded	netherite_specialist	1
+V	undying	Undying	GOLD_INGOT	Unlock use of held totems; carry limit of one		1
+V	deaths_defiance	Death's Defiance	GOLD_INGOT	Automatically use totem from regular inventory	undying	1
+V	resurrection	Resurrection	GOLD_INGOT	Full heal and retain beneficial effects on totem pop	undying	1
+V	turtle_master	Turtle Master	PRISMARINE_CRYSTALS	Unlock Turtle Master potions		1
+V	living_fortress	Living Fortress	PRISMARINE_CRYSTALS	Turtle Master potions no longer slow you	turtle_master	1
+V	forbidden_fruit	Forbidden Fruit	GOLD_NUGGET	Unlock enchanted golden apples; carry 4; effects last 60s		1
+V	ambrosia	Ambrosia	GOLD_NUGGET	Two-minute enchanted apple effects	forbidden_fruit	1
+V	lancer	Lancer	IRON_INGOT	Unlock Lunge without sneaking, 15s cooldown		1
+V	vanguard	Vanguard	IRON_INGOT	Halve Lunge cooldown to 7.5s	lancer	1
+V	toxicologist	Toxicologist	PAPER	Unlock tipped arrows, five-second effects; carry 16 of each type		1
+V	potency	Potency	PAPER	Ten-second tipped arrow effects	toxicologist	1
+V	shulker_crafter	Shulker Crafter	PAPER	Unlock custom shulker crafting		1
+V	heavy_draw	Heavy Draw	STRING	Unlock Punch on bows, up to level 1		1
+V	expanded_reserves	Expanded Reserves	CHEST	+64 TNT and cobwebs; +16 of each tipped arrow type; +1 totem with Undying; +2 enchanted golden apples		1
+V	tidewalker	Tidewalker	PRISMARINE_SHARD	Unlock Riptide on a shared 30s cooldown; vanilla water requirements		1
+V	ballistic_demolition	Ballistic Demolition	GUNPOWDER	TNT minecarts detonated by your flaming bow or crossbow arrows have an 8-heart cap; cover still applies	demolitionist	1
+V	shield_bash	Shield Bash	IRON_INGOT	While sneaking and blocking, left-click or use swap-hand: dash 3.5 blocks, hit enemies crossed for 3 damage, slow by 50% and prevent jumping for 3s; 12s cooldown		1
+V	gust_chain	Gust Chain	FEATHER	Sneak-throw a wind charge; throw another within 3s for an immediate burst opposite your aim; both charges consumed; 12s cooldown after second throw		1

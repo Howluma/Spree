@@ -1,0 +1,43 @@
+# The /help menu. Edit the text here, then run /spreeadmin reload.
+# A line is hidden while its command does not exist on the server or the player may not use it.
+# "permission" is only needed when the plugin checks one inside its command.
+# <text in angle brackets> is something the player fills in.
+pages:
+- title: Spree
+  sections:
+  - title: SPREE
+    commands:
+    - {command: /spree, text: Open the Spree menu}
+    - {command: /spree build, text: See your current build}
+    - {command: /spree claim, text: Choose your unlocked upgrades}
+    - {command: /spree withdraw <amount>, text: Turn Spree into items, permission: spree.withdraw}
+    - {command: /spree top, text: See who has the most Spree}
+    - {command: /spree hud, text: Show or hide your Spree HUD}
+    - {command: /spree achievements, text: Press L to open achievements}
+  - title: ITEMS
+    commands:
+    - {command: /legendary, text: Browse legendary weapons}
+    - {command: /recipes, text: See the custom recipes}
+  - title: PLAYTIME
+    commands:
+    - {command: /playtime, text: See how long you have played}
+    - {command: /playtime top, text: See who has played the most}
+- title: Chat, Voice & Images
+  sections:
+  - title: CHAT
+    commands:
+    - {command: /msg <player> <message>, text: Send a private message}
+    - {command: /reply <message>, text: Answer your last message}
+  - title: VOICE CHAT
+    note: Needs the Simple Voice Chat mod. Press V in game to set it up.
+    commands:
+    - {command: /voicechat invite <player>, text: Invite to your group}
+    - {command: /voicechat join <group>, text: Join a voice group}
+    - {command: /voicechat leave, text: Leave your voice group}
+  - title: IMAGES
+    note: Size is in blocks. Uses 1 empty map per block.
+    commands:
+    - {command: /imageframe create <name> <link> <width> <height>, text: Make one, permission: imageframe.create}
+    - {command: /imageframe get <name>, text: Get an image you made, permission: imageframe.get}
+    - {command: /imageframe list, text: See all your images, permission: imageframe.list}
+    - {command: /imageframe delete <name>, text: Delete an image, permission: imageframe.delete}

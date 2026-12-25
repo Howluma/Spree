@@ -1,0 +1,559 @@
+# Changelog
+
+## SpreeCore 3.78 (2026-12-25)
+
+### Two new perks
+
+- Deflection is replaced by Leech: ordinary melee hits on players heal 6% of the damage dealt per copy, up to 5 copies. It counts damage after armor.
+- Marksman is replaced by Piercing: ordinary melee hits deal 10% more damage to absorption hearts per copy. The bonus stops when the absorption is gone. It does not add damage to normal hearts or wear on armor.
+- Players who own Deflection or Marksman (or the older Featherweight or Springstep) get those perk selections back.
+- The numbers are in the in-game balance menu.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Use the 3.78 resource pack with it. 3.78 includes everything in 3.77, so 3.77 does not need to be installed first. To go back, use the older JAR and restore the data folder backup, because replaced perks are removed from player data.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: CombatExtensions.java, PerkManager.java, AbilityBalance.java, SeasonTalentBalance.java, Season77.java, catalog.tsv, CoreChecks.java, plus version numbers.
+
+## SpreeCore 3.77 (2026-12-25)
+
+### Talents
+
+- Combo Breaker: every third consecutive melee hit deals 30% more (was every fourth).
+- Emergency Rations: below 5 hearts (was 4), the next consumable takes 75% less time (was half).
+- Cart Breach: disables the shield for 5s (was 2s), half of the blast's damage goes through, 40s cooldown (was 24s).
+- Damage bonuses raised: Momentum 35% to 45%, Riposte 50% to 60%, Crosswind 35% to 45%.
+
+### Privileges
+
+- Unrestrained: TNT hits on other players lose damage further from the center: 2.5% at 2 blocks, 10% at 4, 22% at 6, 40% at 8.
+- Demolitionist: cart cap 6 hearts (was 8). Overload keeps the same cap.
+- Ballistic Demolition: cart cap 8 hearts (was 9).
+- New carry limit: 16 of each tipped arrow type, 32 with Expanded Reserves. Long and strong versions count as the same type. Shot arrows stay on the ground when the limit is reached.
+
+### Infusions and perks
+
+- Vital Exchange: healing potions fully restore hunger and add half of the saturation bar (was 2 and 2).
+- Executioner: 25% more melee damage to players below 50% health (was 20% below 30%).
+- Recovery: 7% less Talent cooldown (was 3%).
+- Consumption: 5% faster (was 3%).
+- Scale: 6% smaller per copy (was 5%), up to 3 copies.
+- Guard Recovery: shield stuns are 0.5s shorter per copy (was 5%), up to 2 copies.
+- Capacity: +2 as before, and cobwebs, XP bottles and TNT picked up near the limit now join the larger stack.
+- Featherweight is replaced by Deflection: 4% less projectile damage per copy.
+- Springstep is replaced by Marksman: 3% more bow and crossbow arrow damage per copy.
+- Players who own Featherweight, Springstep, more than 3 Scale or more than 2 Guard Recovery get those perk selections back.
+
+### Global death sound
+
+- Everyone online hears a player die. It gets more dramatic above 5 Spree, above 10 and at 15. Sounds, volume and an off switch are under `combat-feedback.global-death` in config.yml.
+
+### Also changed
+
+- `/spreerules` and the carry limit message show the reader's own limits, including XP bottles and tipped arrows.
+- The Kit page in `/help` lists tipped arrows. An older help.yml is updated once; pages you edited stay.
+- New numbers in the in-game balance menu: Cart Breach damage through, Unrestrained falloff, tipped arrow limits, copy limits.
+
+Saved settings: values you saved in the balance menu for the numbers above are replaced once, so the new ones apply. The old file is kept as season3-talent-balance.pre-3.77.properties. A saved Momentum, Riposte or Crosswind bonus that is already higher stays. Other saved values are not touched.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Use the 3.77 resource pack with it. To go back, use the 3.76 JAR and restore the data folder backup, because replaced perks are removed from player data.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: Season77.java and DeathSounds.java (new), catalog.tsv, SeasonTalentBalance.java, AbilityBalance.java, SeasonProgress.java, Season3.java, SeasonAdmin.java, CombatExtensions.java, CombatManager.java, CombatBalance244.java, CartDebufferIntegration.java, PerkManager.java, PrivilegeRules.java, SpreeUpdate206.java, SpreeCorePlugin.java, rules/CarryPolicy.java, rules/InventoryController.java, rules/RulesListener.java, rules/SpreeRulesModule.java, SpreeHelp.java, help.yml, help-versions/4.yml, config.yml, CoreChecks.java, plus version numbers.
+
+## SpreeCore 3.76 (2026-12-24)
+
+### Added: the Spree story
+
+- `/help` has a new last page, The Story of Spree. In help.yml, a section can now hold `text`, a story without dots in front of its lines.
+- All 12 legendaries, Spree, Crafted Spree, Fate Sigils and the Dragon Egg have a story line in gray italics under their name. Ability and rules text is unchanged. Items that already exist are updated when a player joins, picks them up or uses an inventory. A Dragon Egg that already has a description keeps it.
+- Story messages in chat, next to the existing messages: `/start`, end of grace, Spree Freeze start and end, the dragon waking and dying, a player's first time at 15 Spree, and a legendary's first owner.
+- The first player kill on the server that gives Spree is announced to everyone.
+- Private story messages: first Spree gained, dropping to 0 Spree, and a rewarded kill while already at 15.
+- The dragon message appears when the event dragon is first there, not when `/dragon start` arms the event. Making a running freeze longer does not repeat the freeze message.
+- The first-time messages are remembered in the new file lore.yml. Players and legendaries from before this version count as already seen. `/start` and `/spreelaunch reset` clear the list, so a test run does not use them up. Legendaries taken in creative mode do not count.
+- An older help.yml is updated once at startup. Pages you did not edit are replaced, edited pages stay, and the new page is added. The old file is saved as help-old.yml.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Do not do this between `/spreelaunch setup` and the end of grace. To go back, use the 3.75 JAR and rename help-old.yml to help.yml. Dragon Eggs keep their story line.
+
+Tested on a Purpur 1.21.11 server with simulated players. The dragon's death message was tested by ending the event by hand, not with a real fight. Not tried with a real game client.
+
+Files: SpreeLore.java (new), UnifiedLegendaryLore.java, SpreeItemText.java, StreakManager.java, SeasonLaunch.java, EventManager.java, DragonEvent254.java, PublicLegendaryCatalog.java, SpreeCorePlugin.java, SpreeHelp.java, help.yml, help-versions/3.yml, CoreChecks.java, plus version numbers.
+
+## SpreeCore 3.75 (2026-12-24)
+
+- Spears of every material now have no minimum range. Before, stone, copper, iron and gold spears still had one. The setting is still named `rod-combat-tuning.diamond-netherite-spear-close-range`; wooden spears keep their own.
+- `/info` opens the same guide as `/help`.
+- New guide page, The Kit: gear, base attack damage and carry limits.
+- Locked Gear is now Banned Items and lists everything that is banned without its Privilege, one per line.
+- Killing the same player gives Spree again after 30 minutes instead of 5 (`spree.anti-farm.same-victim-cooldown-seconds: 1800`). A saved 300 is changed once at startup; any other value stays.
+- `/spreerules` no longer shows a wind charge limit. There was none.
+- An older help.yml is updated once at startup. Pages you did not edit are replaced, edited pages stay, and the new page is added. The old file is saved as help-old.yml.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Do not do this between `/spreelaunch setup` and the end of grace. To go back, use the 3.74 JAR, rename help-old.yml to help.yml, and set the cooldown back to 300 if you want 5 minutes.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: KillCooldown.java (new), StreakManager.java, SpreeCorePlugin.java, SpearRangePolicy.java, SpreeHelp.java, InventoryController.java, help.yml, help-versions (new), config.yml, CoreChecks.java, plus version numbers.
+
+## SpreeCore 3.74 (2026-12-24)
+
+### Added: server guide in /help
+
+- `/help` now has 7 pages: Commands, Chat Voice & Images, Server Info, How Spree Works, Your Build, Locked Gear and Special Items. Click a page number, or the name of the next page. Every page fits an open chat.
+- `help.yml` can now hold plain information (`lines`) and clickable buttons (`button`).
+- An existing help.yml is updated once at startup. An untouched file is replaced. An edited file keeps its pages and gets the five new ones behind them. The old file is saved as help-old.yml.
+
+### Added: upgrade browser
+
+- `/spree upgrades`, also a button on page 5 of `/help`, opens a menu of all Perks, Infusions, Talents and Privileges with what each one does. Upgrades active in the player's build are marked. Disabled upgrades are left out. It cannot change a build.
+
+### Install and rollback
+
+Stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Do not do this between `/spreelaunch setup` and the end of grace. To go back, use the 3.73 JAR and rename help-old.yml to help.yml.
+
+### Tested
+
+Built and checked, then run on a Purpur 1.21.11 server with simulated players, including both help.yml updates and every menu category. Not tried with a real game client.
+
+### Files
+
+SpreeHelp.java, UpgradeGuide.java (new), CleanCommands.java, help.yml, CoreChecks.java, plus version numbers.
+
+## SpreeCore 3.73 (2026-12-24)
+
+### Fixed: maxed enchantments from weak enchanting tables
+
+- Without bookshelves, a table could sell Sharpness V for 1 level, because the item rule that raises Sharpness to V also applied to weak rolls. Weak rolls now stay weak: without bookshelves gear gets level I, rarely II.
+- Levels grow with the level an option requires. Only a level 30 option (15 bookshelves, third option) gives maximum levels. Its odds are unchanged, including the 10% for a full set.
+- Mending, Silk Touch, Infinity and other enchantments with a single level need an option of level 20 or more on gear.
+- Cheaper options give a second enchantment less often.
+- Low Sharpness from the table keeps its level, also through an anvil. All other Sharpness gear still becomes Sharpness V.
+
+### Changed: books need a level 30 option
+
+- Books still hold one maximum-level enchantment, so only level 30 options offer them. Set `enchanting.book-minimum-level` to 1 for the old behavior, or to any level between.
+
+### Fixed: enchantments that were not listed
+
+- With a stack of books, a double-click bought the listed book and then a second one from the new options, before they could be read. Clicks on options now wait half a second after an enchant or a reroll.
+- Another plugin could add enchantments, or raise levels, while an item was being enchanted. The table now gives only what it listed, and the console names the plugins that watch enchanting.
+- If another plugin forces the vanilla enchanting menu open, Spree's menu replaces it.
+
+### Install and rollback
+
+Stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Do not do this between `/spreelaunch setup` and the end of grace. To go back, use the 3.72 JAR; low Sharpness gear made by 3.73 then becomes Sharpness V.
+
+### Tested
+
+Built and checked, then run on a Purpur 1.21.11 server with simulated players. Both reported problems were reproduced there on 3.72 and are gone on 3.73. Not tried with a real game client.
+
+### Files
+
+EnchantTable.java, EnchantRolls.java, ItemNormalizer.java, RulesListener.java, ConfigEditor.java, CoreChecks.java, config.yml, plus version numbers.
+
+## SpreeCore 3.72 (2026-12-24)
+
+- `/spree achievements`, and the achievements button in the Spree menu, now only say "Press L to open achievements." instead of listing progress. Players who changed that key see their own key. The achievements themselves are unchanged.
+- The `/spree achievements` line in `/help` says the same. A help.yml made by 3.71 gets the new line if it was not edited.
+- From this version, releases contain only SpreeCore. SpreePractice 1.7.11 accepts only SpreeCore 3.71, so a Practice server stays on that pair. Its last source is in the 3.71 source ZIP.
+- To install, stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. To go back, use the 3.71 JAR.
+- Files: SpreeAchievements.java, SpreeHelp.java, help.yml, Build.java, plus version numbers. The SpreePractice folder was removed.
+
+## SpreeCore 3.71 (2026-12-24)
+
+### Added: /help for players
+
+- `/help` now shows a Spree-styled command guide in two pages: Spree, items and playtime, then chat, voice chat and images. Click a command to type it, or a page name to open it.
+- A command is only listed if it exists on the server and that player may use it.
+- The text is in `plugins/SpreeCore/help.yml`. Edit it and run `/spreeadmin reload`. If the file has a mistake, the last working text stays and the console says so.
+- The console, and admins who add a topic such as `/help SpreeCore`, still get the server's own help. `/bukkit:help` also still works. On a server with SpreePractice, `/help` is unchanged.
+
+### ImageFrame
+
+Its create, get and delete commands are for operators only by default, so players do not see them in `/help` until they are allowed. `permissions.yml` beside the JARs does that without a permissions plugin: put it in the main server folder (not plugins), or add its lines to the one already there, and restart.
+
+### Install and rollback
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.71 with SpreePractice 1.7.11). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits. To go back, put the 3.70 and 1.7.10 JARs in place; help.yml is then ignored.
+
+### Tested
+
+Built and checked, then run on a Purpur 1.21.11 server with ImageFrame 2026.1.7.0 and simulated players. `/playtime`, `/recipes`, `/reply` and `/voicechat` were stand-ins there. Not tried with a real game client.
+
+### Files
+
+SpreeCore: SpreeHelp.java (new), help.yml (new), SpreeCorePlugin.java, CoreChecks.java, plus version numbers. SpreePractice 1.7.11: only the accepted SpreeCore version.
+
+## SpreeCore 3.70 (2026-12-24)
+
+### Added: Crafted Spree storage command
+
+- `/spree craftedstorage` (or `/spreeadmin craftedstorage`) switches where Crafted Spree can be stored: any container, or only ender chests and inventories. Add `any` or `ender` to pick one, or `status` to check. It needs the `spree.admin` permission.
+- It starts on ender chests and inventories only, as before. The setting is `spree.crafted-spree-any-container`, also in the admin menu under Progression & Rules.
+- With any container allowed, Crafted Spree works in chests, barrels, hoppers, bundles, shulker boxes, shelves and decorated pots. Item frames, armor stands, allays and mobs still cannot take it.
+- Crafted Spree in an ender chest still drops when its owner dies, with either rule. In other containers it does not.
+- Switching back does not empty containers at once. Crafted Spree left in one drops out the next time someone opens it.
+- Regular Spree is not affected and stays limited to ender chests and inventories.
+- The Crafted Spree description follows the setting.
+
+### Changed: legendary unlock levels
+
+- Tundra Tanto, Blood Butcher, Stormbreaker, Aquifer and Blood's Bane now unlock abilities at 5, 10 and 15 Spree, like the other seven. Their descriptions and messages match.
+- Levels saved in config.yml move from 3, 5 and 7 once, on the first start. A level you changed yourself stays.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.70 with SpreePractice 1.7.10). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+Do not update between `/spreelaunch setup` and the end of grace.
+
+### Roll back
+
+Stop the server and put 3.69 and 1.7.9 back together, with the backed up SpreeCore config.yml. Without that file, the unlock levels stay at 5, 10 and 15.
+
+### Changed files
+
+SpreeCore: LegendaryUnlocks.java (new), SpreeStorage243.java, EnderSpreeBank.java, SpreeItemText.java, CraftedSpree.java, CleanCommands.java, SeasonSettings.java, SpreeCorePlugin.java, UnifiedLegendaryLore.java, the legendary classes that read unlock levels, config.yml, plugin.yml, CoreChecks.java, plus version numbers. SpreePractice 1.7.10: only the accepted SpreeCore version.
+
+## SpreeCore 3.69 (2026-12-24)
+
+### Changed: item descriptions and background
+
+- Spree, Crafted Spree and Fate Sigils now share the same tooltip background, the blue Spree one. Before, Fate Sigils had their own and Crafted Spree had none.
+- Spree and Crafted Spree now say that they stop at 15 Spree, can only be stored in your ender chest, drop from it when you die, and do not work during a Spree Freeze.
+- Fate Sigils now say what one Sigil rerolls: up to 3 Perks, or 1 Privilege, Talent or Infusion, which can switch category.
+- Items players already have are updated when they join, pick them up, or open the inventory they are in. Old and new items then stack. Custom names stay.
+
+### Fixed: wrong unlock levels in legendary text
+
+- Tundra Tanto, Blood Butcher, Stormbreaker, Aquifer and Blood's Bane unlock abilities at 3, 5 and 7 Spree, but their descriptions said 5, 10 and 15. The descriptions now show the levels from config.yml.
+- The other seven do unlock at 5, 10 and 15, but their action bar message said 3 or 7. That message is now correct.
+- When abilities unlock has not changed.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.69 with SpreePractice 1.7.9). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+Do not update between `/spreelaunch setup` and the end of grace.
+
+### Roll back
+
+Stop the server and put 3.68 and 1.7.8 back together. Items keep the new text until they are made again.
+
+### Changed files
+
+SpreeCore: SpreeItemText.java (new), FateSigil.java, CraftedSpree.java, StreakManager.java, TooltipFrameBridge.java, LegendaryCopperBridge.java, UnifiedLegendaryLore.java, LegendaryExpansion.java, LegendaryRework242.java, FinalLegendaries1868.java, SpreeCorePlugin.java, CoreChecks.java, plus version numbers. SpreePractice 1.7.9: only the accepted SpreeCore version.
+
+## SpreeCore 3.68 (2026-12-24)
+
+### Changed: fewer enchantments per roll
+
+- At level 30, gear gets every enchantment it can hold 10% of the time (before, about 41% for a sword). This is the same for every item.
+- Otherwise the second enchantment has a 70% chance, a third is half as likely, and so on. A typical roll has one to three.
+- Items that only take Unbreaking and Mending, such as shields, now usually get one of the two.
+- Levels are unchanged: the level 30 option still gives maximum levels. Books and SMPCore's enchantment limits are unchanged.
+- New settings, also in the admin menu under Progression & Rules: `enchanting.full-set-chance-percent` (10) and `enchanting.second-enchant-chance-percent` (70). They replace `enchanting.extra-enchant-chance-percent`, and an old value in config.yml is ignored.
+- Options that players have not used yet change once after the update.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.68 with SpreePractice 1.7.8). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+Do not update between `/spreelaunch setup` and the end of grace.
+
+### Roll back
+
+Stop the server and put 3.67 and 1.7.7 back together.
+
+### Changed files
+
+SpreeCore: EnchantRolls.java, EnchantTable.java, ConfigEditor.java, config.yml, CoreChecks.java, plus version numbers. SpreePractice 1.7.8: only the accepted SpreeCore version.
+
+## SpreeCore 3.67 (2026-12-24)
+
+### Changed: opening day
+
+- `/spreelaunch setup` stops time and weather, clears rain or thunder that is already falling, and stops mobs from spawning in the overworld. Wild hostile mobs inside the spawn square are removed. Commands, spawn eggs and plugins can still place mobs, and new terrain outside the square still gets its animals.
+- `/start` puts time, weather and mob spawning back to how they were before setup. Before, time stayed stopped until grace ended.
+- Setup also turns off pillager patrols and phantoms. They stay off for the season.
+- `/spreelaunch reset` undoes the launch in any phase, also after grace: the border, time, weather, patrol and phantom rules go back to how they were before setup, and everyone can get the /start eggs again. `/spreelaunch cancel` still works and does the same. Items, chosen majors and Spree are not reset.
+- `/spreelaunch skip` jumps to the last 15 seconds of grace. `/spreelaunch end` still ends it at once.
+- After a launch, setup asks for a reset first, so it cannot close a running SMP by accident.
+- If time or weather was already stopped by a game rule before setup, it stays stopped after /start, and setup says so.
+- The border, grace period and spawn protection work as before.
+- Removed setting: `launch.time-resumes-at-start`. An old value in config.yml is ignored.
+
+### Added: wandering traders
+
+- Traders with a name, or sitting in a boat, never despawn. A trader without a name that leaves its boat gets its remaining time back.
+- Traders spawn 35% more often.
+- Settings: `wandering-traders.keep-named-or-in-boats` (true) and `wandering-traders.spawn-rate-multiplier` (1.35), also under Server Utilities in the admin menu.
+
+### Install
+
+Do not update between setup and the end of grace. Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.67 with SpreePractice 1.7.7). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+### Roll back
+
+Stop the server and put 3.66 and 1.7.6 back together.
+
+### Changed files
+
+SpreeCore: WanderingTraders.java (new), SeasonLaunch.java, SeasonSettings.java, ConfigEditor.java, SpreeCorePlugin.java, config.yml, plugin.yml, CoreChecks.java, plus version numbers. SpreePractice 1.7.7: only the accepted SpreeCore version.
+
+## SpreeCore 3.66 (2026-12-24)
+
+### Changed: follows SMPCore's settings
+
+- The enchanting table respects `enchant-limits` in SMPCore's config.yml. Enchantments set to 0 are never offered, on gear or books, and a higher number caps the level. -1 or a missing entry means no limit. Before, players could pay for enchantments that SMPCore then takes away. SpreeCore reads the limits from SMPCore, so there is nothing to copy over.
+- SMPCore's `/stopgrace` also ends Spree's grace period, and `/spreelaunch end` also ends SMPCore's.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.66 with SpreePractice 1.7.6). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+In SMPCore's config.yml, set `enchant-limits.punch` to 1 if Heavy Draw and Punch books should work, and `config.start_border_size` to 4000 to match SpreeCore.
+
+### Roll back
+
+Stop the server and put 3.65 and 1.7.5 back together.
+
+### Changed files
+
+SpreeCore: EnchantTable.java, SeasonLaunch.java, ShieldPolicy.java, plus version numbers. SpreePractice 1.7.6: only the accepted SpreeCore version.
+
+## SpreeCore 3.65 (2026-12-24)
+
+### Added
+
+- /start gives every online player 2 villager spawn eggs. Players who were offline then get theirs if they join while grace is running. Each player gets them once per launch, also after relogging or a restart. Players who only join after grace get none.
+- With a full inventory, the eggs drop at the player's feet and only that player can pick them up.
+- Setting: `launch.villager-eggs` (2, and 0 turns it off), also under Server Utilities in the admin menu. An existing config.yml works without adding it.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.65 with SpreePractice 1.7.5). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+### Roll back
+
+Stop the server and put 3.64 and 1.7.4 back together.
+
+### Changed files
+
+SpreeCore: SeasonLaunch.java, ConfigEditor.java, config.yml, plus version numbers. SpreePractice 1.7.5: only the accepted SpreeCore version.
+
+## SpreeCore 3.64 (2026-12-23)
+
+### Changed: works alongside SMPCore's /start
+
+- From `/spreelaunch setup` until grace ends, SpreeCore keeps the border and the stopped clock at its own settings. If SMPCore's /start changes them, even after a delay, they are put back within a second. To change the border during that time, use `launch.border-size`, not `/worldborder`.
+- If SMPCore adds its /start late (for example after `/recheck`), SpreeCore hands the command over to it. SMPCore's part runs first and SpreeCore's follows. Before, only SpreeCore's part would have run.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.64 with SpreePractice 1.7.4). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+### Roll back
+
+Stop the server and put 3.63 and 1.7.3 back together.
+
+### Changed files
+
+SpreeCore: SeasonLaunch.java, plus version numbers. SpreePractice 1.7.4: only the accepted SpreeCore version.
+
+## SpreeCore 3.63 (2026-12-23)
+
+### Changed: enchanting tables
+
+Right-clicking an enchanting table opens Spree's own menu.
+
+- Each of the three options lists every enchantment it gives, and gives exactly those.
+- Reroll replaces all three options for 1 level. Offers stay the same until you enchant or reroll, also after closing the menu.
+- Click an item in your inventory to choose it. The item in your main hand or offhand is chosen for you. It never leaves your inventory, so closing the menu cannot lose it.
+- Everything that takes enchantments works, including shields, flint and steel, shears, elytra, brushes and fishing rods. Legendaries and items that are already enchanted are refused.
+- Level requirements, bookshelves and the 1 to 3 levels and lapis per option work as in vanilla.
+
+Gear:
+
+- The level 30 option always gives maximum levels, with Protection capped at III.
+- Sharpness, Protection, Efficiency and Power are by far the most likely, and options hold more enchantments than in vanilla. Mending can roll.
+- Thorns, Blast Protection, Projectile Protection, Lunge, Knockback, Bane of Arthropods, Smite and Punch only roll on books. Fire Aspect never rolls.
+
+Books:
+
+- Always one enchantment at its maximum level (Protection III, Punch I). Every enchantment is equally likely. Knockback I and II share the chance of one book.
+
+Privileges:
+
+- Lunge rolls only with Lancer, Punch only with Heavy Draw, Riptide only with Tidewalker, and Density and Breach only with Mace Wielder. This covers books too.
+- Fixed: Lunge worked without Lancer when `spear-tnt-assist.enabled` was off. The other rules were already enforced in combat.
+
+Settings are under `enchanting` in config.yml, and the numbers and switches are also in the admin menu under Progression & Rules. An existing config.yml works without adding them. `enchanting.enabled: false` brings back the vanilla table.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.63 with SpreePractice 1.7.3). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+### Roll back
+
+Stop the server and put 3.62 and 1.7.2 back together. Items enchanted on 3.63 keep their enchantments.
+
+### Changed files
+
+SpreeCore: EnchantTable.java (new), EnchantRolls.java (new), SpearTntAssist.java, SeasonSettings.java, ConfigEditor.java, SpreeCorePlugin.java, config.yml, plugin.yml, spreecore-hotfix.json, CoreChecks.java. SpreePractice 1.7.3: only the accepted SpreeCore version.
+
+## SpreeCore 3.62 (2026-12-23)
+
+### Added: opening day
+
+Nothing changes on a server until an admin runs `/spreelaunch setup`.
+
+1. `/spreelaunch setup` closes the overworld border to 20x20 around 0, 0, moves survival players there, and stops time and weather. In that square nobody can fight, take damage, lose hunger, or break, place or change blocks. Admins in creative can still build. The first major (0 Spree) cannot be claimed yet.
+2. `/start` opens the border to 4000x4000 (2000 blocks each way) and starts 30 minutes of grace: no damage, no harmful effects, constant Saturation, and a countdown bar. The first major unlocks. The spawn square stays protected and time stays stopped.
+3. When grace ends, damage, hunger, PvP, time and weather are back on and spawn is no longer protected. The border stays at 4000.
+
+- If SMPCore or another plugin owns `/start`, its command runs first and SpreeCore's part follows. Otherwise SpreeCore provides `/start`. It needs `spree.admin`.
+- `/spreelaunch cancel` undoes the setup before /start. `/spreelaunch end` ends grace early. `/spreelaunch status` shows the phase and which plugin handles /start.
+- The grace timer survives restarts and does not count while the server is off.
+- Falling into the void and `/kill` still kill during grace.
+- Only the main overworld's border changes. The Nether and End are not touched.
+- Settings, also under Server Utilities in the admin menu: `launch.spawn-size` (20), `launch.border-size` (4000), `launch.grace-minutes` (30), `launch.time-resumes-at-start` (false), `launch.major-waits-for-grace-end` (false). An existing config.yml works without adding them.
+
+### Install
+
+Stop the server, back up both JARs and the data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.62 with SpreePractice 1.7.2). Without SpreePractice, replace only SpreeCore. The 3.61 resource pack still fits.
+
+### Roll back
+
+Run `/spreelaunch cancel` or `/spreelaunch end` first so time runs again, then stop the server and put 3.61 and 1.7.1 back together.
+
+### Changed files
+
+SpreeCore: SeasonLaunch.java (new), Season3.java, LegendaryManager.java, SeasonSettings.java, ConfigEditor.java, SpreeCorePlugin.java, config.yml, plugin.yml, spreecore-hotfix.json, CoreChecks.java. SpreePractice 1.7.2: only the accepted SpreeCore version.
+
+## SpreeCore 3.61 (2026-12-23)
+
+### New upgrades (still 30 per category)
+
+- Repulse (Talent) replaces Adrenaline: dropping below four hearts throws enemies within 5 blocks away from you and gives 40% speed for 4s. 35s cooldown.
+- Cart Breach (Talent, needs Demolitionist) replaces Chainbreaker: when an enemy blocks your TNT minecart blast, their shield is disabled for 2s. 24s cooldown.
+- Heavy Draw (Privilege) replaces Portable Cache: unlocks Punch I on bows. **Punch does nothing without it.** Bows with a higher Punch level act as Punch I. The enchantment on the bow itself is not changed, and legendary bows are not affected.
+- Players who owned a replaced upgrade get that slot back as an unclaimed choice.
+
+### Added
+
+- Upgrade swaps: in Your Build, a player can click an upgrade that is saved above their current Spree and trade it for an active one. The two trade places, so the one swapped out is saved at the higher Spree. Majors trade with majors and perks with perks. A swap that would break a prerequisite is greyed out with the reason. Swaps wait 10s after a hit between players and are not possible during a Fate Sigil reroll.
+- Settings: `season3.upgrade-swaps.enabled` (true), `season3.upgrade-swaps.combat-seconds` (10), `spear-tnt-assist.same-tnt-hit-interval-ticks` (10). An existing config.yml works without adding them.
+
+### Fixed and changed
+
+- TNT: one player can no longer hit the same TNT twice within 0.5s by swapping to a spear. Each swap opened a new assisted jab that skipped the normal jab interval. Other players and other TNT are not limited.
+- Free Spirit: air control now works. The server used to overwrite the player's velocity with an outdated value; it now adds steering on top. Default control is 100% extra (was 30%), up to normal sprint speed, and launch speed is kept.
+- Cleanse: also ends bleeding, shield disables, eating interruption and the Shield Bash slow.
+- Overflow: stacks with golden apple absorption, and healing that arrives at full health now counts. Natural hunger regeneration does not.
+- Iron Will: the 20% reduction now includes the four-heart hit that triggers it.
+- Siphon: no longer spends its cooldown when there is no saturation to steal, and tells the attacker how much was taken.
+- Lancer: no crouching needed to Lunge. While Lunge recharges, spears still jab normally.
+- Netherite Specialist: netherite weapons deal normal damage. Ancient Edge: +0.5 damage on top. Existing weapons update when held.
+- Living Fortress: Turtle Master potions no longer give Slowness.
+
+### Settings that reset
+
+The old admin values for Adrenaline, Chainbreaker, the netherite penalty and the Living Fortress Slowness level are dropped because those effects are gone. If you changed Free Spirit's control value, your value is kept.
+
+### Install
+
+Stop the server, back up both JARs, the SpreeCore and SpreePractice data folders, and replace SpreeCore and SpreePractice together (SpreeCore 3.61 with SpreePractice 1.7.1). Without SpreePractice, replace only SpreeCore. Keep one JAR per plugin. Install the 3.61 resource pack at the same time: the older pack has no icons for the three new upgrades.
+
+### Roll back
+
+Stop the server, restore the data folders from the backup, and put SpreeCore 3.60, SpreePractice 1.7.0 and the 3.47 resource pack back together. The backup matters because 3.61 removes the replaced upgrades from player builds.
+
+### Changed files
+
+SpreeCore: AirSteering.java, Season61.java, UpgradeSwap.java (new), AbilityBalance.java, CombatExtensions.java, PrivilegeRules.java, Season3.java, Season11Fix.java, Season14Absorption.java, Season15Fix.java, Season27Netherite.java, SeasonMechanics.java, SeasonProgress.java, SeasonTalentBalance.java, SeasonVisuals.java, SpearTntAssist.java, SpreeCorePlugin.java, TalentStatus.java, catalog.tsv, achievements.json, config.yml, plugin.yml, spreecore-hotfix.json, CoreChecks.java.
+
+## SpreePractice 1.7.1 (2026-12-23)
+
+- Requires SpreeCore 3.61.
+- The default bow enchantments use Punch I instead of Punch II.
+
+## SpreeCore 3.60 (2026-12-23)
+
+- Added: the action bar shows every active Talent, with the seconds left while it recharges and a green check when it is ready. With more than three Talents, the three soonest cooldowns are named and the rest are counted.
+- Added: when any of the 30 Talents comes off cooldown, its player gets a READY message on the action bar, a chat line and a sound. Before this, only Escape Artist and a normal mace slam did. The ready particles are now visible only to that player.
+- Added: the "activated" chat line includes the cooldown length, and Your Build shows Ready or the time left on each Talent.
+- Added: a boss bar that drains while a negative ability effect is on you, with a warning, a sound, and a message when it ends. Covers Laceration (bleeding), Concussive Blow, Breakthrough, Breach Charge, Interruption, and the Shield Bash Privilege. The bar goes away early if the effect is removed early.
+- Added: each bleed tick has its own sound and particles.
+- Added: a one-time warning when Harpoon, Fracture, Siphon or Seismic Landing hits you.
+- New settings in Display & Feedback: `talents.feedback.cooldown-display` and `talents.feedback.negative-effects`, both on by default. An existing config.yml works without adding them.
+- Unchanged: damage, cooldown lengths, effect durations, player data and legendary weapons. `/spree actionbar off` still hides the action bar; the chat line, sounds and effect bars stay.
+
+### Install
+
+Stop the server, back up both JARs and SpreePractice's data folder, and replace SpreeCore and SpreePractice together (SpreeCore 3.60 with SpreePractice 1.7.0). On a server without SpreePractice, replace only SpreeCore. Keep one JAR per plugin.
+
+### Roll back
+
+Stop the server and put SpreeCore 3.59 and SpreePractice 1.6.6 back together.
+
+### Changed files
+
+SpreeCore: TalentStatus.java (new), TalentFeedback.java, TalentEffects.java, SpreeUi20.java, Season3.java, SeasonMechanics.java, Season11Fix.java, SeismicLanding.java, CombatExtensions.java, SpreeCorePlugin.java, config.yml, plugin.yml, spreecore-hotfix.json, CoreChecks.java. SpreePractice: the accepted SpreeCore version in PracticeProgression.java.
+
+## SpreePractice 1.7.0 (2026-12-23)
+
+- Added: players can give themselves real Fate Sigils in the arena with `/sigil [1-64]` (`/practicesigil`), or from the build menu (left-click for 1, right-click for 16). They work exactly as on the SMP. Sigils that do not fit are not created, so nothing drops on the ground.
+- Added: named build presets. `/presets` opens a menu to save, load, update and delete them. `/preset save|load|delete <name>` does the same by name. A preset stores the Spree level, perks and majors, and is private to its player.
+- Loading a preset keeps running cooldowns, so switching builds cannot refresh a Talent. Upgrades that were disabled or removed since saving are left empty, and the player is told how many.
+- New setting: `progression.max-build-presets` (default 9, up to 27). It is added to an existing config.yml automatically.
+- Unchanged: the existing free rerolls, kits and arena resets. Like kit changes, both features wait until the combat tag ends and are unavailable in the kit editor.
+
+### Data
+
+Presets are saved in SpreePractice's `kits.yml` under each player's `builds`. Existing kits are not changed. Older versions ignore the extra data.
+
+### Changed files
+
+SpreePractice: BuildPresets.java (new), PracticeProgression.java, SpreePractice.java, plugin.yml, config.yml, PracticeChecks.java. Also Build.java and README.md.
+
+## SpreeCore 3.59 and SpreePractice 1.6.6 (2026-12-23)
+
+- Fixed: Versatility did nothing when switching to a mace while Aftershock was active. Aftershock adds Wind Burst to the mace during the switch, and Versatility then treated it as a different item and dropped the saved recharge.
+- Fixed: Versatility now also works when switching weapons with the swap-hands key (F).
+- Unchanged: Versatility still ignores legendary weapons, and switching to a non-weapon item still clears the recharge. No balance values, player data or config changed.
+- SpreePractice 1.6.6 only changes the SpreeCore version it accepts, from 3.58 to 3.59.
+
+### Install
+
+Stop the server, back up both JARs, and replace them together. On a server without SpreePractice, replace only SpreeCore. Keep one JAR per plugin. No config or data changes are needed.
+
+### Roll back
+
+Stop the server and put SpreeCore 3.58 and SpreePractice 1.6.5 back together.
+
+### Changed files
+
+SpreeCore: Season15Fix.java, SpreeCorePlugin.java, plugin.yml, spreecore-hotfix.json. SpreePractice: PracticeProgression.java, plugin.yml.
+
+## SpreeCore 3.58 and SpreePractice 1.6.5 (2026-12-22)
+
+- Fixed: the mace cooldown did not stop smash damage or the Wind Burst launch. Paper reports a smash after its damage has landed, and Wind Burst checks only fall distance, so blocking the smash event stopped neither. While the cooldown runs, an airborne mace hit is now an ordinary hit.
+- Fixed: Aftershock's smash chain was ended by the same hit that started it. Successful smashes inside the chain window now continue it, as the Talent describes. The cooldown starts when the chain ends.
+- Unchanged: cooldown length, damage caps, Faultline, saved player data and config.
+- SpreePractice 1.6.5 only changes the SpreeCore version it accepts, from 3.57 to 3.58.
+
+### Install
+
+Stop the server, back up both JARs, and replace them together. On a server without SpreePractice, replace only SpreeCore. Keep one JAR per plugin. No config or data changes are needed.
+
+### Roll back
+
+Stop the server and put SpreeCore 3.57 and SpreePractice 1.6.4 back together. Both are in `originals/`.
+
+### Changed files
+
+SpreeCore: MaceCooldownGate.java (new), TalentEffects.java, SeasonMechanics.java, SpreeCorePlugin.java, plugin.yml, spreecore-hotfix.json, CoreChecks.java.
+SpreePractice: PracticeProgression.java, plugin.yml. Also Build.java and README.md.

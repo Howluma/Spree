@@ -1,0 +1,77 @@
+name: SpreeCore
+version: '3.78'
+main: dev.howluma.spreecore.SpreeCorePlugin
+api-version: 1.21.11
+authors:
+- Howluma
+softdepend:
+- SMPCore
+- ZonePracticePro
+- ZonePractice
+- ZonePractice-Pro
+- TradeManager
+description: Spree SMP next-season progression, combat and legendary weapons.
+commands:
+  spreelaunch:
+    description: Prepare opening day. /start then opens the border and begins grace.
+    usage: /spreelaunch <setup|start|skip|end|reset|status>
+    permission: spree.admin
+  dragon:
+    description: Spree inaugural End fight contribution and reward.
+    usage: /dragon [stats|settings|claim]
+  spreeteleport:
+    description: Configure independent spawn, home and repeatable vault controls.
+    usage: /spreeteleport <spawn|home|all|vaults> <on|off> | status | reload
+    permission: spreeteleport.admin
+  spreelog:
+    description: View a saved player spree audit history
+    usage: /spreelog <player|uuid> [count]
+    permission: spree.admin
+  spreezone:
+    description: Manage combat protection and decay regions
+    usage: /spreezone [pos1|pos2|create|remove|list|check]
+    permission: spree.admin
+  spreetrades:
+    description: Inspect or refresh configured villager trades.
+    usage: /spreetrades [status|refresh|inspect [villager-uuid]]
+    permission: spree.trades.admin
+  spreerules:
+    description: View SpreeCore item rules or recover saved excess items as an admin
+    usage: /spreerules [check|claim|reload] [player]
+  spree:
+    description: Open your build, claim upgrades or withdraw Spree items
+    usage: /spree [build|claim|upgrades|achievements|top|withdraw [amount|all]|hud|actionbar [on|off|toggle|status]|setall|hardreset|give]
+  spreeadmin:
+    description: Manage season progression, items, upgrades and freeze.
+    permission: spree.admin
+    usage: /spreeadmin [set|setall|hardreset|editor|catalog|give|freeze|craftedstorage|mannequin|reload]
+  legendary:
+    description: Browse released legendary weapons and their wielders; manage visibility
+      as admin
+    usage: /legendary [list|status|admin|hide|show|give|refresh]
+  devweapon:
+    description: Give the command-only D.E.V. gravity cannon
+    usage: /devweapon give [player]
+    permission: spree.dev.give
+permissions:
+  spreeteleport.admin:
+    description: Manage Spree teleport and vault restrictions.
+    default: op
+  spree.trades.admin:
+    description: Inspect or refresh the existing-villager trade migration
+    default: op
+  spree.rules.bypass:
+    description: Explicit admin exemption from carried-item limits
+    default: false
+  spree.withdraw:
+    description: Withdraw owned Spree levels to Spree items.
+    default: true
+  spree.admin:
+    description: Manage all Spree systems
+    default: op
+  spree.legendary.give:
+    description: Spawn legendary test items
+    default: op
+  spree.dev.give:
+    description: Spawn the command-only DEV gravity cannon
+    default: op
