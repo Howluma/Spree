@@ -122,10 +122,19 @@ public final class CoreChecks {
         state.cooldowns.put("siphon", 5L);
         state.offers.put("m9", List.of("chainbreaker", "siphon"));
         state.offers.put("m12", List.of("adrenaline"));
+        state.majors.put(9, "silkstride");
+        state.kinds.put(9, "I");
         Season61.migrate(state);
         check(state.majors.equals(Map.of(3, "siphon")) && state.kinds.equals(Map.of(3, "T")));
         check(state.cooldowns.keySet().equals(Set.of("siphon")));
         check(state.offers.equals(Map.of("m9", List.of("siphon"))));
+    }
+
+    private static void onslaught() {
+        // A full-charge critical adds half of the weapon's damage; 0.9 charge scales it like the game does.
+        check(Math.abs(Onslaught.extra(7, 1, 0.5) - 3.5) < 1.0E-9);
+        check(Math.abs(Onslaught.extra(10, 0.9, 0.5) - 4.24) < 1.0E-9);
+        check(SeasonTalentBalance.defaultValue("onslaught.percent") == 50);
     }
 
     private static void balance377() {
@@ -388,6 +397,7 @@ public final class CoreChecks {
         airSteering();
         replacedUpgrades();
         balance377();
+        onslaught();
         upgradeSwaps();
         seasonLaunch();
         enchantRolls();

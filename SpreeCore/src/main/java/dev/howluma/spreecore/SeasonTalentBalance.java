@@ -570,8 +570,10 @@ public final class SeasonTalentBalance {
         DESCRIPTIONS.put("sixth_sense", "Display enemy health for {duration} after damaging them");
         field("reflex.delay", "Shield raising delay", 0.0, 0.0, 2.0, 0.25, "s");
         DESCRIPTIONS.put("reflex", "Shield blocks after {delay}");
-        field("silkstride.percent", "Web movement bonus", 50.0, 0.0, 200.0, 1.0, "%");
-        DESCRIPTIONS.put("silkstride", "{percent} faster horizontal movement in webs");
+        field("onslaught.percent", "Critical damage while sprinting", 50.0, 0.0, 100.0, 1.0, "%");
+        DESCRIPTIONS.put(
+            "onslaught", "Charged falling hits are critical while sprinting: {percent} more weapon damage, like a normal critical. Excludes maces"
+        );
         field("windrunner.percent", "Self wind charge propulsion", 25.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("windrunner", "{percent} stronger self wind charge propulsion");
         field("flame_rod.duration", "Player fire duration", 4.0, 0.0, 15.0, 0.25, "s");

@@ -48,7 +48,7 @@ I	free_spirit	Free Spirit	FEATHER	Step up full blocks without jumping; steer twi
 I	vital_exchange	Vital Exchange	PRISMARINE_CRYSTALS	Healing potions fully restore hunger and half of the saturation bar		1
 I	sixth_sense	Sixth Sense	PRISMARINE_CRYSTALS	Display only an enemy's current health in HP for eight seconds after damaging them		1
 I	reflex	Reflex	IRON_INGOT	Shields block immediately when raised		1
-I	silkstride	Silkstride	STRING	50% faster horizontal movement in webs		1
+I	onslaught	Onslaught	FLINT	Charged falling hits are critical even while sprinting; excludes maces		1
 I	versatility	Versatility	IRON_INGOT	Preserve attack recharge when switching weapons		1
 I	windrunner	Windrunner	FEATHER	25% stronger self wind charge propulsion		1
 I	flame_rod	Flame Rod	STRING	Ignite TNT and enemy players with bobbers		1

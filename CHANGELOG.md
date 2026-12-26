@@ -1,5 +1,25 @@
 # Changelog
 
+## SpreeCore 3.81 (2026-12-26)
+
+### New Infusion: Onslaught replaces Silkstride
+
+- Onslaught: charged falling hits are critical even while the player is sprinting. The game normally refuses those. The hit deals the same damage as a normal critical hit and keeps the sprint knockback.
+- Precision and Laceration count these hits as critical hits.
+- Mace hits do not change. The game's other conditions still apply: no critical hits in water, on ladders, in vehicles or with Blindness.
+- The extra damage is a setting in the in-game balance menu, under Onslaught: "Critical damage while sprinting" (50%, the same as a normal critical hit).
+- Players who own Silkstride get that choice back. Its web speed is gone.
+
+### Fixed
+
+- When a replaced upgrade was taken out of a player's build, the category saved for another of their upgrades could be removed instead of its own.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. Use the 3.81 resource pack with it, which has the new icon and label. To go back, use the older JAR and pack and restore the data folder backup, because Silkstride is removed from player data.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: Onslaught.java (new), SeasonMechanics.java, Season3.java, Season61.java, SeasonTalentBalance.java, SeasonVisuals.java, SpreeCorePlugin.java, catalog.tsv, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.80 (2026-12-26)
 
 ### Spears

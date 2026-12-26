@@ -202,7 +202,7 @@ final class SeasonMechanics {
     }
 
     static boolean critical(Object var0) {
-        return !Season3.yes(Season3.maybe(var0, "isSprinting"))
+        return (!Season3.yes(Season3.maybe(var0, "isSprinting")) || Onslaught.active(var0))
             && Season3.num(Season3.call(var0, "getFallDistance")) > 0.0
             && !Season3.yes(Season3.call(var0, "isOnGround"))
             && !Season3.yes(Season3.maybe(var0, "isInWater"))
@@ -341,7 +341,6 @@ final class SeasonMechanics {
             }
 
             Season3.attr(var0, "MOVEMENT_SPEED", "item_slowdown", 0.0, "MULTIPLY_SCALAR_1");
-            Season3.attr(var0, "MOVEMENT_SPEED", "silkstride", 0.0, "MULTIPLY_SCALAR_1");
             normalizeInventory(var0);
         }
     }
@@ -423,14 +422,6 @@ final class SeasonMechanics {
             "MOVEMENT_SPEED",
             "item_slowdown",
             var18 ? SeasonTalentBalance.d("unburdened.percent", 0.04, 0.0) : 0.0,
-            "MULTIPLY_SCALAR_1"
-        );
-        boolean var19 = Season3.has(var0, "silkstride") && touchesWeb(var0);
-        Season3.attr(
-            var0,
-            "MOVEMENT_SPEED",
-            "silkstride",
-            var19 ? SeasonTalentBalance.d("silkstride.percent", 0.01, 0.0) : 0.0,
             "MULTIPLY_SCALAR_1"
         );
         if (Season3.has(var0, "free_spirit")

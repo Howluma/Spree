@@ -666,7 +666,8 @@ public final class Season3 {
                 var2.stacks(var5, "vitality") * SeasonTalentBalance.d("vitality.hearts", 2.0, 0.0),
                 "ADD_NUMBER"
             );
-            // Featherweight and Springstep are gone. Zero removes the modifiers they left on players.
+            // Featherweight, Springstep and Silkstride are gone. Zero removes the modifiers they left on players.
+            attr(var0, "MOVEMENT_SPEED", "silkstride", 0.0, "MULTIPLY_SCALAR_1");
             attr(
                 var0,
                 "GRAVITY",

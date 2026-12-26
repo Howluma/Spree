@@ -216,7 +216,7 @@ final class SeasonVisuals {
         add("vital_exchange", "HEART", "block.brewing_stand.brew", 1.6F);
         add("sixth_sense", "END_ROD", "block.amethyst_block.chime", 1.5F);
         add("reflex", "ELECTRIC_SPARK", "item.shield.block", 1.6F);
-        add("silkstride", "POOF", "block.wool.break", 1.5F);
+        add("onslaught", "CRIT", "entity.player.attack.crit", 1.1F);
         add("versatility", "SWEEP_ATTACK", "item.armor.equip_chain", 1.45F);
         add("windrunner", "CLOUD", "entity.wind_charge.wind_burst", 1.45F);
         add("flame_rod", "FLAME", "item.firecharge.use", 1.1F);
