@@ -21,7 +21,6 @@ final class SeasonMechanics {
     static final String PE = "io.papermc.paper.event.";
     static final Map<UUID, SeasonMechanics.Use> uses = new HashMap<>();
     static final Map<UUID, Long> propulsion = new HashMap<>();
-    static final Map<UUID, Long> interrupt = new HashMap<>();
     static final Map<UUID, Long> repairUntil = new HashMap<>();
     static final Map<UUID, Long> smashChain = new HashMap<>();
     static final Map<UUID, Integer> smashChainTick = new HashMap<>();
@@ -237,7 +236,6 @@ final class SeasonMechanics {
         Season3.reg("entity.PotionSplashEvent", "MONITOR", true, SeasonMechanics::turtleSplash);
         Season3.reg("entity.AreaEffectCloudApplyEvent", "MONITOR", true, SeasonMechanics::turtleCloud);
         Season3.reg("entity.EntityPotionEffectEvent", "LOWEST", true, SeasonMechanics::fortress);
-        Season3.reg("player.PlayerInteractEvent", "HIGHEST", false, SeasonMechanics::interact);
         Season3.reg("player.PlayerItemHeldEvent", "MONITOR", true, SeasonMechanics::swap);
         Season3.reg(
             "player.PlayerRiptideEvent",
@@ -329,7 +327,7 @@ final class SeasonMechanics {
             turtleTick.remove(var1);
             uses.remove(var1);
             propulsion.remove(var1);
-            interrupt.remove(var1);
+            GoldenAppleWeakness.clear(var1);
             repairUntil.remove(var1);
             fall.remove(var1);
             grounded.remove(var1);
@@ -365,6 +363,7 @@ final class SeasonMechanics {
             crosswind.values().forEach(var2 -> var2.values().removeIf(var2x -> var2x < var0));
             crosswind.values().removeIf(Map::isEmpty);
             attackedAt.values().removeIf(var2 -> var2 + 10000L < var0);
+            GoldenAppleWeakness.prune(var0);
         }
 
         Iterator var4 = bounces.entrySet().iterator();
@@ -399,11 +398,6 @@ final class SeasonMechanics {
         Object var5 = var4 ? Season3.call(var0, "getActiveItem") : null;
         String var6 = Season3.material(var5);
         SeasonMechanics.Use var7 = uses.get(var3);
-        if (var4 && interrupt.getOrDefault(var3, 0L) > var1 && isConsumable(var5)) {
-            Season3.call(var0, "clearActiveItem");
-            var4 = false;
-        }
-
         if (var4) {
             boolean var8 = isConsumable(var5);
             boolean var9 = var6.equals("BOW");
@@ -674,11 +668,10 @@ final class SeasonMechanics {
             UpgradeSwap.fought(Season3.uuid(var1), Season3.uuid(var2));
             if (Season3.has(var2, "interruption")
                 && Season3.yes(Season3.maybe(var1, "hasActiveItem"))
-                && isConsumable(Season3.call(var1, "getActiveItem"))
+                && Season3.material(Season3.call(var1, "getActiveItem")).endsWith("GOLDEN_APPLE")
                 && Season3.proc(var2, "interruption", 25)) {
-                Season3.call(var1, "clearActiveItem");
-                interrupt.put(Season3.uuid(var1), now() + SeasonTalentBalance.j("interruption.duration", 1000.0, 0.0));
-                TalentStatus.interrupted(var1, SeasonTalentBalance.i("interruption.duration", 20.0, 0.0));
+                GoldenAppleWeakness.weaken(var1, now());
+                TalentStatus.applesWeakened(var1, SeasonTalentBalance.i("interruption.window", 20.0, 0.0));
             }
         }
     }
@@ -753,7 +746,7 @@ final class SeasonMechanics {
     static void cleanse(Object player) {
         UUID id = Season3.uuid(player);
         cleansedAt.put(id, tick);
-        interrupt.remove(id);
+        GoldenAppleWeakness.cleanse(id);
         CombatExtensions.cleanse(player);
         TalentStatus.restoreShield(player);
     }
@@ -1201,9 +1194,14 @@ final class SeasonMechanics {
             Object var3 = component(var2, "FOOD");
             if (var3 != null) {
                 double var4 = Season3.num(Season3.call(var1, "getSaturation"));
-                double var6 = Season3.num(Season3.call(var3, "saturation"));
+                double var6 = Season3.num(Season3.call(var3, "saturation"))
+                    * GoldenAppleWeakness.share(var1, var2, "saturation");
                 int var8 = Math.min(
-                    20, Season3.integer(Season3.call(var1, "getFoodLevel")) + Season3.integer(Season3.call(var3, "nutrition"))
+                    20,
+                    Season3.integer(Season3.call(var1, "getFoodLevel"))
+                        + GoldenAppleWeakness.scaled(
+                            Season3.integer(Season3.call(var3, "nutrition")), GoldenAppleWeakness.share(var1, var2, "hunger")
+                        )
                 );
                 double var9 = Math.max(0.0, var4 + var6 - var8);
                 if (var9 > 0.0) {
@@ -1319,16 +1317,6 @@ final class SeasonMechanics {
                 .contains(Season3.str(Season3.call(var0, "getCause")))
             && Season3.has(var1, "living_fortress")) {
             Season3.call(var0, "setCancelled", true);
-        }
-    }
-
-    static void interact(Object var0) {
-        Object var1 = Season3.call(var0, "getPlayer");
-        Object var2 = Season3.call(var0, "getItem");
-        if (Season3.str(Season3.call(var0, "getAction")).startsWith("RIGHT_CLICK")) {
-            if (interrupt.getOrDefault(Season3.uuid(var1), 0L) > now() && isConsumable(var2)) {
-                Season3.call(var0, "setCancelled", true);
-            }
         }
     }
 

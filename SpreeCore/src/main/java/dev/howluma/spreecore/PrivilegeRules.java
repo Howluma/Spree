@@ -175,6 +175,7 @@ public final class PrivilegeRules implements Listener {
                 long consumedAt = System.currentTimeMillis();
                 long deadline = consumedAt + Math.max(1, this.setting("enchanted-apple-max-effect-seconds", 60)) * 1000L;
                 UUID playerId = p.getUniqueId();
+                double absorption = GoldenAppleWeakness.share(p, item, "absorption");
 
                 for (long delay : new long[]{1L, 2L, 5L, 10L, 20L}) {
                     Bukkit.getScheduler()
@@ -193,6 +194,13 @@ public final class PrivilegeRules implements Listener {
                                     )) {
                                         PotionEffect current = player.getPotionEffect(type);
                                         if (current != null && !current.isInfinite() && current.getDuration() > remainingTicks) {
+                                            if (type == PotionEffectType.ABSORPTION && absorption < 1.0 && remainingTicks > 0) {
+                                                GoldenAppleWeakness.shorten(
+                                                    player, current.withDuration(remainingTicks), absorption
+                                                );
+                                                continue;
+                                            }
+
                                             player.removePotionEffect(type);
                                             if (remainingTicks > 0) {
                                                 player.addPotionEffect(current.withDuration(remainingTicks), true);

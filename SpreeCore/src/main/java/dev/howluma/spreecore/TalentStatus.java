@@ -275,11 +275,11 @@ public final class TalentStatus implements Listener {
         }
     }
 
-    static void interrupted(Object target, int ticks) {
+    static void applesWeakened(Object target, int ticks) {
         if (target instanceof Player victim) {
             begin(
-                victim, "interrupted", "INTERRUPTED", "Can't eat or drink", "You can eat and drink again", BossBar.Color.WHITE, ticks,
-                () -> SeasonMechanics.interrupt.getOrDefault(victim.getUniqueId(), 0L) > System.currentTimeMillis()
+                victim, "apples", "GOLDEN APPLES WEAKENED", "Interruption", "Golden apples are back to full strength", BossBar.Color.WHITE, ticks,
+                () -> GoldenAppleWeakness.active(victim.getUniqueId())
             );
         }
     }

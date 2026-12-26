@@ -62,6 +62,18 @@ public final class CoreChecks {
         check(TalentStatus.label("mace_wielder").equals("Mace Slam"));
     }
 
+    private static void goldenAppleWeakness() {
+        check(GoldenAppleWeakness.remaining(75) == 0.25 && GoldenAppleWeakness.remaining(0) == 1);
+        check(GoldenAppleWeakness.remaining(100) == 0 && GoldenAppleWeakness.remaining(150) == 0);
+        check(GoldenAppleWeakness.scaled(4, 0.25) == 1 && GoldenAppleWeakness.scaled(100, 0.25) == 25);
+        for (String what : List.of("hunger", "saturation", "regeneration", "absorption")) {
+            check(SeasonTalentBalance.defaultValue("interruption." + what) == 75);
+        }
+        check(SeasonTalentBalance.defaultValue("interruption.window") == 4);
+        var id = new java.util.UUID(0, 1);
+        check(!GoldenAppleWeakness.active(id));
+    }
+
     private static void catalog() {
         for (String kind : List.of("I", "P", "T", "V")) {
             check(SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals(kind)).count() == 30);
@@ -357,6 +369,7 @@ public final class CoreChecks {
         }
         maceCooldown();
         talentStatus();
+        goldenAppleWeakness();
         catalog();
         airSteering();
         replacedUpgrades();

@@ -409,7 +409,11 @@ public final class SeasonTalentBalance {
         field("aftershock.window", "Smash chain window", 4.0, 0.25, 15.0, 0.25, "s");
         field("cart_breach.stun", "Enemy shield disable", 5.0, 0.25, 10.0, 0.25, "s");
         field("cart_breach.through", "Damage through the shield", 50.0, 0.0, 100.0, 1.0, "%");
-        field("interruption.duration", "Consumption lockout", 1.0, 0.25, 5.0, 0.25, "s");
+        field("interruption.window", "Weakened golden apples last", 4.0, 0.25, 30.0, 0.25, "s");
+        field("interruption.hunger", "Golden apple hunger reduction", 75.0, 0.0, 100.0, 1.0, "%");
+        field("interruption.saturation", "Golden apple saturation reduction", 75.0, 0.0, 100.0, 1.0, "%");
+        field("interruption.regeneration", "Golden apple regeneration time reduction", 75.0, 0.0, 100.0, 1.0, "%");
+        field("interruption.absorption", "Golden apple absorption reduction", 75.0, 0.0, 100.0, 1.0, "%");
         field("armorer.repair", "Armor repair", 8.0, 0.0, 100.0, 1.0, "%");
         field("airburst.fuse", "Remaining fuse", 0.75, 0.05, 4.0, 0.05, "s");
         field("grapple.range", "Maximum range", 24.0, 1.0, 32.0, 1.0, " blocks");
@@ -462,7 +466,10 @@ public final class SeasonTalentBalance {
             "Wind Burst I while held; {cap} mace damage cap; successful smash chains within {window} do not reapply cooldown"
         );
         DESCRIPTIONS.put("cart_breach", "When an enemy blocks your TNT minecart blast, disable their shield for {stun} and {through} of the damage goes through");
-        DESCRIPTIONS.put("interruption", "Damage interrupts enemy item consumption for {duration}");
+        DESCRIPTIONS.put(
+            "interruption",
+            "Hitting a player who is eating a golden apple makes their golden apples give {hunger} less hunger, {saturation} less saturation, {regeneration} less regeneration time and {absorption} less absorption for {window}"
+        );
         DESCRIPTIONS.put("armorer", "Kill repairs {repair} of each worn armor piece");
         DESCRIPTIONS.put("airburst", "Sneak reel airborne TNT to shorten fuse to {fuse}");
         DESCRIPTIONS.put(

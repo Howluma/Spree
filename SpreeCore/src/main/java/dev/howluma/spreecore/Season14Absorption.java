@@ -179,17 +179,18 @@ final class Season14Absorption {
         if (Season3.player(player)
             && added != null
             && Season3.str(Season3.call(Season3.call(added, "getType"), "getKey")).equals("minecraft:absorption")) {
-            Season3.next(() -> stack(player));
+            double share = GoldenAppleWeakness.granting();
+            Season3.next(() -> stack(player, share));
         }
     }
 
-    private static void stack(Object player) {
+    private static void stack(Object player, double share) {
         if (alive(player)) {
             tick(player);
             Season14Absorption.Pool pool = pools.get(Season3.uuid(player));
             Object effect = Season3.maybe(player, "getPotionEffect", Season3.potionType("ABSORPTION"));
             if (pool != null && effect != null) {
-                double full = pool.sum() + 4.0 * (Season3.integer(Season3.call(effect, "getAmplifier")) + 1);
+                double full = pool.sum() + 4.0 * (Season3.integer(Season3.call(effect, "getAmplifier")) + 1) * share;
                 if (amount(player) < full - 1.0E-7) {
                     apply(player, pool, full);
                 }
@@ -197,16 +198,17 @@ final class Season14Absorption {
         }
     }
 
-    static void apple(String var0, Object var1) {
+    static void apple(String var0, Object var1, double share) {
         if (alive(var1) && Season3.has(var1, "golden_aegis") && effect(var1)) {
             tick(var1);
-            double var2 = var0.equals("GOLDEN_APPLE") ? 4.0 : 16.0;
+            double var2 = (var0.equals("GOLDEN_APPLE") ? 4.0 : 16.0) * share;
+            double bonus = SeasonTalentBalance.d("golden_aegis.bonus", 2.0, 0.0) * share;
             double var4 = amount(var1);
             Season14Absorption.Pool var6 = pool(var1);
             double var7 = Math.min(
-                SeasonTalentBalance.d("golden_aegis.bonus", 2.0, 0.0) - var6.golden,
+                bonus - var6.golden,
                 Math.max(
-                    0.0, var2 + SeasonTalentBalance.d("golden_aegis.bonus", 2.0, 0.0) - (var4 - var6.second - var6.overflow)
+                    0.0, var2 + bonus - (var4 - var6.second - var6.overflow)
                 )
             );
             if (var7 > 1.0E-7) {

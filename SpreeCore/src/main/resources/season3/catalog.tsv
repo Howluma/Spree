@@ -81,7 +81,7 @@ T	repulse	Repulse	FEATHER	Dropping below four hearts throws enemies within 5 blo
 T	pursuit	Pursuit	IRON_INGOT	Disable shield to gain 60% base movement speed for 5.5s; 16s cooldown		1
 T	aftershock	Aftershock	IRON_INGOT	Wind Burst I while held; five-heart mace cap; successful smash chains do not reapply cooldown	mace_wielder	1
 T	cart_breach	Cart Breach	GUNPOWDER	When an enemy blocks your TNT minecart blast, disable their shield for 5s and half of the damage goes through; 40s cooldown	demolitionist	1
-T	interruption	Interruption	GOLD_NUGGET	Damage interrupts enemy item consumption for 1s; 25s cooldown		1
+T	interruption	Interruption	GOLD_NUGGET	Hitting a player who is eating a golden apple makes their golden apples give 75% less hunger, saturation, regeneration time and absorption for 4s; 25s cooldown		1
 T	armorer	Armorer	IRON_INGOT	Kill repairs eight percent of each worn armor piece; 35s cooldown		1
 T	airburst	Breach Charge	GUNPOWDER	When an enemy blocks your TNT blast, disable their shield for 2s; initial explosion can still be blocked; 24s cooldown	tnt_user	1
 T	grapple	Grapple	STRING	Sneak-reel a free bobber in any direction, including air or water, within 24 blocks; entity and TNT reeling unchanged; 10s cooldown		1

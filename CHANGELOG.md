@@ -1,5 +1,22 @@
 # Changelog
 
+## SpreeCore 3.79 (2026-12-26)
+
+### Interruption
+
+- It no longer stops players from eating or drinking. Hitting a player who is eating a golden apple now weakens their golden apples for 4s: 75% less hunger, saturation, regeneration time and absorption. The apple they are eating counts. The cooldown is still 25s.
+- A normal golden apple then gives 1 hunger, 2.4 saturation, 1.25s of Regeneration II and half an absorption heart. Hearts from Golden Aegis are weakened too. Absorption the player already has is not taken away.
+- Enchanted golden apples are weakened the same way. Their Resistance and Fire Resistance stay as they are.
+- Only golden apples trigger it, so hitting someone who eats bread or drinks a potion no longer uses the cooldown.
+- The four reductions and the 4s are separate settings in the in-game balance menu, under Interruption. The old 1s lockout setting is gone.
+- The hit player sees a "Golden apples weakened" boss bar. Cleanse ends the weakness, but the apple that triggers Cleanse is still weak.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. The 3.79 resource pack has the new description. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: GoldenAppleWeakness.java (new), SeasonMechanics.java, Season14Absorption.java, Season3.java, PrivilegeRules.java, TalentStatus.java, SeasonTalentBalance.java, SpreeCorePlugin.java, catalog.tsv, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.78 (2026-12-25)
 
 ### Two new perks

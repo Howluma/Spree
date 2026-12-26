@@ -1163,7 +1163,8 @@ public final class Season3 {
         String var2 = material(call(var0, "getItem"));
         if (var2.equals("GOLDEN_APPLE") || var2.equals("ENCHANTED_GOLDEN_APPLE")) {
             if (has(var1, "golden_aegis")) {
-                next(() -> Season14Absorption.apple(var2, var1));
+                double share = GoldenAppleWeakness.share(var1, call(var0, "getItem"), "absorption");
+                next(() -> Season14Absorption.apple(var2, var1, share));
             }
 
             if (proc(var1, "cleanse", 30)) {
