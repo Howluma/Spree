@@ -74,6 +74,19 @@ public final class CoreChecks {
         check(!GoldenAppleWeakness.active(id));
     }
 
+    private static void spearArmorWear() {
+        var random = new java.util.Random(1);
+        check(SeasonTalentBalance.defaultValue("spear_mastery.wear") == 1);
+        check(SpearArmorWear.limited(5, 5, 1, random) == 1 && SpearArmorWear.limited(1, 1, 1, random) == 1);
+        check(SpearArmorWear.limited(5, 5, 2, random) == 2 && SpearArmorWear.limited(2, 2, 3, random) == 2);
+        // A piece where Unbreaking let 2 of 5 points through loses its single point 2 times in 5.
+        int worn = 0;
+        for (int i = 0; i < 20000; i++) {
+            worn += SpearArmorWear.limited(5, 2, 1, random);
+        }
+        check(Math.abs(worn / 20000.0 - 0.4) < 0.02);
+    }
+
     private static void catalog() {
         for (String kind : List.of("I", "P", "T", "V")) {
             check(SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals(kind)).count() == 30);
@@ -370,6 +383,7 @@ public final class CoreChecks {
         maceCooldown();
         talentStatus();
         goldenAppleWeakness();
+        spearArmorWear();
         catalog();
         airSteering();
         replacedUpgrades();

@@ -1,5 +1,20 @@
 # Changelog
 
+## SpreeCore 3.80 (2026-12-26)
+
+### Spears
+
+- A spear hit now takes 1 durability from each armor piece the target wears, for jabs and charges with every spear. Before, it took a quarter of the hit's damage, which was up to 5 per piece in tests.
+- Unbreaking still has its normal chance to save that 1 durability. Attrition, Preservation and Failsafe apply to the 1.
+- Spear damage, the spear's own durability, shield wear and Thorns wear are unchanged. Other weapons wear armor as before.
+- The number is a setting in the in-game balance menu, under Spear Mastery: "Armor wear per spear hit". It applies to all spears, with or without Spear Mastery.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. The resource pack did not change since 3.79. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: SpearArmorWear.java (new), SeasonTalentBalance.java, SpreeCorePlugin.java, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.79 (2026-12-26)
 
 ### Interruption

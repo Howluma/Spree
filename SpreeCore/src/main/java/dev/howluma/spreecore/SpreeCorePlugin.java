@@ -45,7 +45,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        Startup252.trace("Starting SpreeCore initialization (3.79).");
+        Startup252.trace("Starting SpreeCore initialization (3.80).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -113,6 +113,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         PluginManager var5 = Bukkit.getPluginManager();
         Startup252.trace("Construct ShieldHitFeedback");
         var5.registerEvents(new ShieldHitFeedback(this), this);
+        Bukkit.getPluginManager().registerEvents(new SpearArmorWear(), this);
         Bukkit.getPluginManager().registerEvents(this.perks, this);
         Bukkit.getPluginManager().registerEvents(this.capacity, this);
         Bukkit.getPluginManager().registerEvents(this.fate, this);

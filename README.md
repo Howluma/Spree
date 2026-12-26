@@ -1,6 +1,6 @@
-# SpreeCore 3.79
+# SpreeCore 3.80
 
-The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.79.
+The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.80.
 
 The Java files were recovered from the 3.57 plugin JAR by decompiling it, then repaired and developed further. [RECOVERY.md](RECOVERY.md) has the details.
 
@@ -16,7 +16,7 @@ GitHub Actions builds the JAR for every push. Open the latest run in the Actions
 
 | Location | Contents |
 | --- | --- |
-| `SpreeCore/src/main/java/` | 225 Java files including the Season 3 implementation |
+| `SpreeCore/src/main/java/` | 227 Java files including the Season 3 implementation |
 | `SpreeCore/src/main/resources/` | Plugin metadata, default configuration and packaged data |
 | `SpreeCore/src/test/java/` | Offline regression checks |
 | `Build.java` | The Java 21 build script |
@@ -43,7 +43,7 @@ For an offline build, you can point the script to an existing local Purpur 1.21.
 java Build.java --test --server "C:\Minecraft\Purpur"
 ```
 
-Output goes to `build/SpreeCore-3.79-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
+Output goes to `build/SpreeCore-3.80-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
 
 Player data, server settings, datapacks, SpreePractice and the texture pack are not in this repository.
 
@@ -61,6 +61,7 @@ Core classes are under `SpreeCore/src/main/java/dev/howluma/spreecore/`.
 | Talent cooldown display and negative effect bars | `TalentStatus.java`, `TalentFeedback.java`, `SpreeUi20.java` |
 | Leech and Piercing | `CombatExtensions.leech`, `CombatExtensions.piercing` |
 | Saved data changes for the 3.77 balance, limits on perk copies | `Season77.java`, `AbilityBalance.maxCopies` |
+| Armor wear per spear hit | `SpearArmorWear.java`, setting `spear_mastery.wear` |
 | Global death sounds | `DeathSounds.java`, `combat-feedback.global-death` in `config.yml` |
 | Carry limits, tipped arrows by type | `rules/CarryPolicy.java`, `AbilityBalance.carryLimit` |
 | Opening day: spawn protection, /start, grace | `SeasonLaunch.java` |

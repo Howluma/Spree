@@ -623,6 +623,7 @@ public final class SeasonTalentBalance {
         field("overload.percent", "Outer explosion damage bonus", 25.0, 0.0, 200.0, 1.0, "%");
         DESCRIPTIONS.put("overload", "{percent} stronger outer damage; cart cap and cover apply");
         field("spear_mastery.cap", "Default spear cap", 3.0, 0.5, 20.0, 0.25, " hearts");
+        field("spear_mastery.wear", "Armor wear per spear hit", 1.0, 1.0, 20.0, 1.0, " durability");
         DESCRIPTIONS.put("spear_mastery", "Remove the default {cap} spear damage cap after armor and other reductions");
         field("ancient_edge.damage", "Extra weapon damage", 0.5, 0.0, 5.0, 0.1, " HP");
         DESCRIPTIONS.put("ancient_edge", "Netherite weapons deal {damage} more attack damage than normal");
