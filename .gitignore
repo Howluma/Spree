@@ -1,0 +1,6 @@
+.spree-deps/
+build/
+*.class
+.idea/
+*.iml
+logs/

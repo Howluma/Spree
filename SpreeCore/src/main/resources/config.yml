@@ -1,0 +1,541 @@
+# SpreeCore 3.0 clean season defaults.
+# Fixed progression rules and compatibility settings are maintained internally.
+# Minecart balance uses one distance-falloff formula.
+general:
+  prefix: '&9&lSPREE &8| &f'
+  actionbar-interval-ticks: 40
+  save-interval-seconds: 120
+  announce-joining-streak: 100
+  max-spree: 15
+spree:
+  # Admin-spawned mannequin rewards: off, drop, direct
+  mannequin-reward-mode: off
+  base-attack-damage: 2.0
+  death-processing:
+    warn-duplicate-events: true
+    log-transitions: false
+  base-health-hearts: 10
+  health-per-level-hearts: 0
+  kill-rewards:
+    base-reward: 1
+    levels-per-tier: 3
+    extra-per-tier: 0
+  withdrawal:
+    enabled: true
+  # false: Crafted Spree stays in ender chests and inventories. true: any container. Also /spree craftedstorage.
+  crafted-spree-any-container: false
+  anti-farm:
+    enabled: true
+    # Killing the same player gives no Spree again until this many seconds after the last rewarded kill (1800 = 30 minutes).
+    same-victim-cooldown-seconds: 1800
+  revenge:
+    enabled: false
+display:
+  streak-indicators:
+    tab-enabled: true
+    freeze-tab-while-invisible: true
+    nametag-enabled: true
+    symbol: ⚔
+    tier-colors:
+      '0': '&7'
+      '3': '&a'
+      '6': '&e'
+      '9': '&6'
+      '12': '&c'
+      '15': '&d'
+season3:
+  custom-menu-backgrounds: true
+  force-menu-backgrounds: false
+  # Lets players trade an upgrade saved at a Spree they lost for one that is active now (Your Build menu).
+  upgrade-swaps:
+    enabled: true
+    # Seconds both players wait after a hit before they can swap. 0 allows swaps during fights.
+    combat-seconds: 10
+fate-sigil:
+  display-name: '&9&lFate Sigil'
+  recipe:
+    enabled: true
+    result-amount: 1
+    slot-1: OMINOUS_TRIAL_KEY
+    slot-2: NETHERITE_SCRAP
+    slot-3: OMINOUS_TRIAL_KEY
+    slot-4: NETHERITE_SCRAP
+    slot-5: DIAMOND_BLOCK
+    slot-6: NETHERITE_SCRAP
+    slot-7: OMINOUS_TRIAL_KEY
+    slot-8: NETHERITE_SCRAP
+    slot-9: OMINOUS_TRIAL_KEY
+privileges:
+  max-totems: 1
+  max-enchanted-apples: 4
+  enchanted-apple-cooldown-seconds: 30
+  enchanted-apple-max-effect-seconds: 60
+  max-experience-bottles: 64
+item-rules:
+  strength:
+    duration-seconds: 480
+  sharpness:
+    minimum-level-to-convert: 1
+    target-level: 5
+  limits:
+    TOTEM_OF_UNDYING: 1
+    COBWEB: 64
+    TNT: 128
+    EXPERIENCE_BOTTLE: 64
+    ENCHANTED_GOLDEN_APPLE: 4
+    # Of each potion type
+    TIPPED_ARROW: 16
+  count-contained-items: true
+  scan-interval-ticks: 20
+  notification-cooldown-seconds: 3
+# Enchanting tables open Spree's menu, which lists every enchantment you will get.
+enchanting:
+  # Set false to use the vanilla table.
+  enabled: true
+  # Levels to replace all three options.
+  reroll-levels: 1
+  # At level 30, the chance that gear gets every enchantment it can hold. Cheaper options get less.
+  full-set-chance-percent: 10
+  # Otherwise, the chance of a second enchantment. A third is half as likely, a fourth a quarter, and so on.
+  second-enchant-chance-percent: 70
+  # Books always hold one maximum-level enchantment. Only options that require at least this level offer books. 1 allows every table.
+  book-minimum-level: 30
+  # Enchantments the vanilla table never offers.
+  also-roll: [mending]
+  never-roll: [fire_aspect]
+  # These roll on books but not on gear.
+  books-only:
+  - thorns
+  - blast_protection
+  - projectile_protection
+  - lunge
+  - knockback
+  - bane_of_arthropods
+  - smite
+  - punch
+  # Highest level the table gives. Enchantments that are not listed use their vanilla maximum.
+  max-levels:
+    protection: 3
+    punch: 1
+    knockback: 2
+  # Odds on gear, compared with the other enchantments that fit the item. 0 turns one off. Books are always equally likely.
+  weights:
+    sharpness: 100
+    protection: 100
+    efficiency: 100
+    power: 100
+    density: 30
+    breach: 30
+    impaling: 30
+    quick_charge: 30
+    unbreaking: 25
+    mending: 15
+    feather_falling: 20
+    looting: 12
+    fortune: 12
+    piercing: 12
+    infinity: 10
+    flame: 10
+    loyalty: 12
+    lure: 12
+    luck_of_the_sea: 12
+    depth_strider: 10
+    sweeping_edge: 8
+    multishot: 6
+    silk_touch: 6
+    respiration: 6
+    aqua_affinity: 6
+    riptide: 6
+    channeling: 4
+    fire_protection: 1
+perks:
+  enabled: true
+  capacity:
+    per-copy: 2
+talents:
+  feedback:
+    enabled: true
+    sounds: true
+    particles: true
+    actionbar: true
+    ready-notifications: true
+    ready-chat: true
+    cooldown-display: true
+    negative-effects: true
+    passive-interval-ms: 2500
+  defense:
+    shared-cooldown-seconds: 10
+  battle-sense:
+    duration-seconds: 8
+  windrunner:
+    velocity-multiplier: 1.25
+  escape-artist:
+    cooldown-seconds: 40
+    phase-ticks: 80
+  flame-rod:
+    enabled: true
+    bobber-particles: true
+    cast-sound: true
+    contact-tolerance: 0.5
+    max-ignitions-per-cast: 1
+    tnt-fuse-ticks: 80
+    ignite-players: true
+    player-fire-seconds: 4.0
+    player-fire-particles: true
+    player-fire-sound: true
+combat:
+  shield-disables:
+    # Normal shield disables; a zero SMPCore shield_cooldown also disables them.
+    enabled: true
+  shield-stuns:
+    # Permit the immediate same-attacker melee follow-up after a shield disable.
+    enabled: false
+    followup-delay-ticks: 5
+  mace:
+    enabled: true
+    player-damage-multiplier: 1.0
+    bonus-damage-per-victim-streak: 0.0
+    short-smash-bonus-fraction: 0.0
+    short-smash-boost-cap-hearts: 8.0
+    debug-short-smash: false
+    slam-cooldown-seconds: 60
+    mastery-slam-cooldown-seconds: 30
+    cooldown-overlay: true
+    impact-particles: true
+    impact-sound: true
+  tnt:
+    enabled: true
+    burst-limit:
+      enabled: false
+    # Share of normal TNT damage taken by the igniter after the normal damage cap (0.0-1.0).
+    # 0.0 = no self-damage; 0.5 = half; 1.0 = full. TNT propulsion is unchanged.
+    igniter-self-damage-multiplier: 0.5
+    bonus-damage-per-victim-streak: 0.0
+    extra-edge-falloff: 0.0
+    falloff-radius-blocks: 8.0
+  tnt-minecart:
+    enabled: true
+    base-cap-hearts: 6.0
+    bonus-hearts-per-two-victim-spree: 0.0
+    debuffer:
+      settings:
+        debug: false
+        notify-admins-in-chat: false
+        only-players: true
+        disabled-worlds: []
+        shield-block:
+          enabled: true
+          damage-reduction: 1.0
+          max-angle-degrees: 90.0
+      entity-damage:
+        enabled: true
+        modes:
+          distance-falloff:
+            base-damage: 10.0
+            full-damage-radius: 1.1
+            falloff-radius: 8.0
+            falloff-curve: quadratic
+            damage-reduction-per-block: 0.15
+            max-blocks-checked: 12
+            min-damage: 0.0
+  pvp-environment-credit:
+    enabled: true
+    window-seconds: 12
+  explosive-kill-credit:
+    enabled: true
+    window-seconds: 12
+tnt-chain-ignition:
+  ignore-cobweb-resistance: true
+wind-charge-tnt-assist:
+  enabled: true
+  extra-hitbox-margin: 0.65
+  extra-airborne-impulse: 0.9
+  airborne-blast-radius: 2.5
+spear-tnt-assist:
+  client-spear-input-assist: true
+  assisted-hit-sound: true
+  enabled: true
+  extra-hitbox-margin: 0.65
+  ground-hitbox-margin: 0.9
+  ground-lift: 0.16
+  ground-flick-grace-ticks: 3
+  ground-flick-lookback-ticks: 3
+  ground-ready-stab-fallback: true
+  arm-swing-fallback: true
+  sword-to-spear-swap-assist: true
+  wind-charge-to-spear-swap-assist: true
+  debug: false
+  allow-close-range: true
+  flick-grace-ticks: 2
+  knockback-displacement: true
+  base-knockback: 0.5
+  knockback-per-level: 0.35
+  wooden-spear-swap-assist: true
+  swap-window-ticks: 8
+  min-assisted-jab-interval-ticks: 10
+  # Ticks before the same player can hit the same TNT again (20 = 1 second). Other players are not affected.
+  same-tnt-hit-interval-ticks: 10
+practice-compatibility:
+  enabled: true
+  ffa: true
+  matches: true
+  log-transitions: false
+rod-assist:
+  enabled: true
+  player-extra-margin: 0.3
+  item-extra-margin: 0.35
+  primed-tnt-extra-margin: 0.4
+  max-sweep-blocks-per-tick: 4.0
+  respect-pvp-settings: true
+  respect-friendly-fire: true
+rod-combat-tuning:
+  enabled: true
+  cast-speed-multiplier: 1.05
+  max-upward-pull-boost: 0.18
+  grounded-pull-friction: true
+  grounded-pull-friction-ticks: 5
+  grounded-pull-horizontal-retention: 0.78
+  wooden-spear-hit-assist: true
+  wooden-spear-hitbox-margin: 0.3
+  wooden-spear-extra-hitbox-margin: 0.15
+  wooden-spear-close-range: true
+  # No minimum range for every other spear, of any material. The name is from older versions.
+  diamond-netherite-spear-close-range: true
+  wooden-spear-pvp-ray-assist: true
+  wooden-spear-pvp-ray-tolerance: 0.65
+  wooden-spear-pvp-flick-assist: true
+  wooden-spear-debug: false
+  wooden-spear-knockback-displacement: true
+  wooden-spear-max-knockback: 0.95
+combat-feedback:
+  enabled: true
+  kill:
+    enabled: true
+    sounds: true
+    particles: true
+    volume: 0.8
+    ring-points: 16
+    only-rewarded: false
+  death:
+    enabled: true
+    sounds: true
+    volume: 1.3
+  # Everyone online hears it when any player dies. The victim's Spree decides which sounds play.
+  global-death:
+    enabled: true
+    volume: 1.0
+    # Each line: sound, volume, pitch, delay in ticks
+    sounds:
+      normal:
+      - block.bell.use 0.8 0.6 0
+      above-5:
+      - block.bell.use 1.0 0.5 0
+      - entity.lightning_bolt.thunder 0.5 0.9 4
+      above-10:
+      - block.bell.use 1.0 0.5 0
+      - entity.lightning_bolt.thunder 0.8 0.7 4
+      - entity.wither.death 0.5 0.7 10
+      at-15:
+      - block.end_portal.spawn 0.8 0.8 0
+      - entity.lightning_bolt.thunder 1.0 0.5 4
+      - entity.wither.spawn 0.7 0.6 12
+      - entity.ender_dragon.growl 0.8 0.6 30
+      - block.bell.resonate 1.0 0.5 45
+  shield-hit:
+    enabled: true
+    volume: 1.0
+    pitch: 0.92
+legendary:
+  hidden-weapons:
+  - aquafier
+  - darkheart
+  - hailstorm
+  - bloodsbane
+  - deadpoint
+  - faultline
+  - parallax
+  - crescendo
+  - flicker
+  enabled: true
+  active-unlock-killstreak: 5
+  accept-legacy-lore-items: true
+  prevent-storage: true
+  announce-death-of-holder: true
+  weapons:
+    tundra:
+      cooldown-seconds: 40
+      arm-seconds: 8
+      freeze-seconds: 2
+      passive-chance: 0.07
+      slow-seconds: 3
+      frostbite-slow-percent: 25
+      frostbite-cooldown-seconds: 10
+      freeze-unlock: 5
+      shatterpoint-unlock: 10
+      shatterpoint-bonus: 0.15
+      glacial-rift-unlock: 15
+      glacial-rift-cooldown-seconds: 55
+      glacial-rift-duration-seconds: 10
+      glacial-rift-width-blocks: 4.5
+      glacial-rift-trail-linger-seconds: 3.0
+      glacial-rift-slow-percent: 40
+      glacial-rift-deep-freeze-after-seconds: 1.25
+      glacial-rift-deep-freeze-seconds: 1.25
+      glacial-rift-self-speed-percent: 30
+    butcherer:
+      blood-rush-cooldown-seconds: 50
+      cooldown-seconds: 50
+      sacrifice-hearts: 5
+      strength-level: 3
+      strength-seconds: 10
+      bleed-chance: 0.05
+      bleed-damage-hearts: 1.0
+      bleed-interval-seconds: 2
+      bleed-duration-seconds: 4
+      bleed-proc-cooldown-seconds: 10
+      feedback-alert-radius-blocks: 14.0
+      bloodthirst-feedback-interval-ms: 850
+      blood-rush-unlock: 5
+      bloodthirst-unlock: 10
+      bloodthirst-fraction: 0.05
+      bloodthirst-max-hearts-per-hit: 1.0
+      crimson-cleave-unlock: 15
+      crimson-cleave-damage-hearts: 4.0
+      crimson-cleave-cooldown-seconds: 60
+      crimson-cleave-reach-blocks: 6.0
+      crimson-cleave-half-width-blocks: 3.0
+      crimson-cleave-height-blocks: 2.5
+    stormbreaker:
+      static-momentum-distance-blocks: 10.0
+      static-momentum-bonus-damage: 3.0
+      static-momentum-charge-expiry-seconds: 8
+      static-momentum-cooldown-seconds: 4
+      thunderclap-unlock: 5
+      thunderclap-radius-blocks: 4.0
+      thunderclap-damage-hearts: 3.0
+      thunderclap-cooldown-seconds: 35
+      stormbrand-unlock: 10
+      stormbrand-duration-seconds: 5
+      stormbrand-damage-hearts: 1.0
+      stormbrand-per-target-cooldown-seconds: 7
+      tempest-unlock: 15
+      tempest-duration-seconds: 8
+      tempest-radius-blocks: 7.0
+      tempest-strike-interval-ticks: 10
+      tempest-warning-ticks: 5
+      tempest-strike-damage-hearts: 1.0
+      tempest-cooldown-seconds: 75
+      cooldown-seconds: 55
+      active-radius: 6
+      active-damage-hearts: 3
+      launch-velocity: 0.8
+      passive-chance: 0.1
+      passive-extra-damage-hearts: 1.5
+    aquafier:
+      hydrokinetic-max-bonus-hearts: 5.0
+      hydrokinetic-full-speed: 0.85
+      riptide-unlock: 5
+      riptide-velocity: 1.9
+      riptide-damage-hearts: 1.0
+      riptide-cooldown-seconds: 15
+      slipstream-unlock: 10
+      slipstream-window-seconds: 3
+      maelstrom-unlock: 15
+      maelstrom-range-blocks: 15.0
+      maelstrom-radius-blocks: 5.0
+      maelstrom-duration-seconds: 3
+      maelstrom-damage-hearts: 2.0
+      maelstrom-cooldown-seconds: 45
+      maelstrom-absorb-water: true
+      cooldown-seconds: 60
+      absorb-search-radius: 8
+      absorb-blocks-max: 65
+      active-seconds: 15
+      speed-level: 3
+      active-damage-multiplier: 1.2
+      combo-window-seconds: 2
+      combo-hit-count: 4
+      drowning-damage-hearts: 3.5
+    darkheart:
+      cooldown-seconds: 15
+      dash-ticks: 6
+      dash-speed: 0.9
+      dash-radius: 1.8
+      dash-damage-hearts: 3.5
+      lifedrain-hits: 4
+      lifedrain-hearts: 2
+    hailstorm:
+      cooldown-seconds: 30
+      arm-seconds: 30
+      frost-every-shots: 3
+      frost-level: 3
+      frost-seconds: 3
+      volley-arrows: 10
+      volley-interval-ticks: 10
+      volley-damage-hearts: 0.5
+      replenished-arrows: true
+    bloodsbane:
+      minimum-leader-streak: 15
+      cooldown-seconds: 55
+      arm-seconds: 8
+      combo-reset-seconds: 9
+      combo-per-hit: 0.06
+      combo-max-stacks: 10
+      crimson-thread-unlock: 5
+      crimson-thread-target-range-blocks: 32.0
+      crimson-thread-duration-seconds: 7
+      crimson-thread-cooldown-seconds: 45
+      relentless-unlock: 10
+      relentless-speed-percent: 25.0
+      relentless-combo-window-seconds: 10
+      bloodstorm-unlock: 15
+      bloodstorm-duration-seconds: 8
+      bloodstorm-cooldown-seconds: 60
+      bloodstorm-echo-fraction: 0.4
+      bloodstorm-max-echoes: 7
+      bloodstorm-echo-delay-ticks: 6
+resource-pack:
+  enabled: true
+  models:
+    tundra: 721001
+    butcherer: 721002
+    stormbreaker: 721003
+    aquafier: 721004
+    darkheart: 721005
+    hailstorm: 721006
+    bloodsbane: 721007
+    token: 721050
+    fate-sigil: 721051
+# Opening day. Nothing here is active until an admin runs /spreelaunch setup, then /start.
+launch:
+  # Width in blocks of the protected square around 0, 0. The border is closed to this size until /start.
+  spawn-size: 20
+  # Border width after /start. 4000 is 2000 blocks in each direction.
+  border-size: 4000
+  grace-minutes: 30
+  # Villager spawn eggs for each player at /start, or when they join later during grace. 0 gives none.
+  villager-eggs: 2
+  # The first major, at 0 Spree, unlocks at /start. Set true to keep it locked until grace ends.
+  major-waits-for-grace-end: false
+wandering-traders:
+  # Traders with a name tag or sitting in a boat never leave.
+  keep-named-or-in-boats: true
+  # How often traders appear, compared with normal. 1.35 is 35% more.
+  spawn-rate-multiplier: 1.35
+teleport-control:
+  spawn-enabled: false
+  home-enabled: false
+  spawn-aliases: []
+  home-aliases: []
+trial-vaults:
+  enabled: true
+  debug: false
+startup:
+  enable-new-features: true
+dragon-event:
+  world: world_the_end
+
+# Spree SMP native advancement tab. Changes take effect on restart.
+achievements:
+  enabled: true
+  allow-practice: false
