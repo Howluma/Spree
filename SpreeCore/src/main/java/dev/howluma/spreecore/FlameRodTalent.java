@@ -1,9 +1,7 @@
 package dev.howluma.spreecore;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -20,38 +18,45 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Egg;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.FishHook;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Snowball;
 import org.bukkit.entity.TNTPrimed;
+import org.bukkit.entity.Trident;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.TNTPrimeEvent;
 import org.bukkit.event.block.TNTPrimeEvent.PrimeCause;
 import org.bukkit.event.entity.EntityCombustByEntityEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryMoveItemEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerFishEvent.State;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scoreboard.Team;
 
+/** Flame Rod: every projectile its owner shoots or throws is on fire. */
 public final class FlameRodTalent implements Listener {
+    private static final NamespacedKey LIT = new NamespacedKey("spreecore", "flame_rod_lit");
+    /** As long as an arrow from a Flame bow burns. */
+    private static final int BURNING_TICKS = 2000;
     private final SpreeCorePlugin plugin;
     private final NamespacedKey temporaryFlame;
     private final Map<UUID, FlameRodTalent.ActiveHook> hooks = new HashMap<>();
-    private final Map<UUID, Set<Inventory>> pending = new HashMap<>();
-    private int ticks;
 
     FlameRodTalent(SpreeCorePlugin plugin) {
         this.plugin = plugin;
@@ -72,121 +77,88 @@ public final class FlameRodTalent implements Listener {
             && stack.getItemMeta().getPersistentDataContainer().has(this.temporaryFlame, PersistentDataType.BYTE);
     }
 
-    private ItemStack convert(ItemStack original, boolean active) {
-        if (original != null && original.getType() == Material.FISHING_ROD) {
-            boolean ours = this.marked(original);
-            if (!active || !ours && !original.containsEnchantment(Enchantment.FLAME)) {
-                if (!active && !ours) {
-                    return null;
-                }
+    /** Before 3.83 this upgrade put a temporary Flame I on carried rods. Takes it off a rod that still has it. */
+    private boolean restore(ItemStack stack) {
+        if (!this.marked(stack)) {
+            return false;
+        }
 
-                ItemStack changed = original.clone();
-                if (active) {
-                    changed.addUnsafeEnchantment(Enchantment.FLAME, 1);
-                } else {
-                    changed.removeEnchantment(Enchantment.FLAME);
-                }
+        ItemMeta meta = stack.getItemMeta();
+        meta.removeEnchant(Enchantment.FLAME);
+        meta.getPersistentDataContainer().remove(this.temporaryFlame);
+        stack.setItemMeta(meta);
+        return true;
+    }
 
-                ItemMeta meta = changed.getItemMeta();
-                if (active) {
-                    meta.getPersistentDataContainer().set(this.temporaryFlame, PersistentDataType.BYTE, (byte)1);
-                } else {
-                    meta.getPersistentDataContainer().remove(this.temporaryFlame);
-                }
+    private void restoreAll(Inventory inventory) {
+        ItemStack[] contents = inventory.getContents();
 
-                changed.setItemMeta(meta);
-                return changed;
+        for (int i = 0; i < contents.length; i++) {
+            if (this.restore(contents[i])) {
+                inventory.setItem(i, contents[i]);
+            }
+        }
+    }
+
+    /** True for a projectile that this upgrade set on fire. */
+    static boolean lit(Entity entity) {
+        return entity instanceof Projectile && entity.getPersistentDataContainer().has(LIT, PersistentDataType.BYTE);
+    }
+
+    /**
+     * Arrows, tridents, snowballs and eggs really burn, so the game lets them light TNT and TNT minecarts. Everything else
+     * (potions, pearls, wind charges, bottles, fireworks) only looks like it burns. Bobbers are handled by cast().
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void launch(ProjectileLaunchEvent event) {
+        Projectile projectile = event.getEntity();
+        if (!(projectile instanceof FishHook)
+            && !(projectile instanceof Firework rocket && rocket.getAttachedTo() != null)
+            && projectile.getShooter() instanceof Player owner
+            && this.empowered(owner)) {
+            if (projectile instanceof AbstractArrow || projectile instanceof Snowball || projectile instanceof Egg) {
+                projectile.getPersistentDataContainer().set(LIT, PersistentDataType.BYTE, (byte)1);
+                projectile.setFireTicks(Math.max(projectile.getFireTicks(), BURNING_TICKS));
             } else {
-                return null;
-            }
-        } else {
-            return null;
-        }
-    }
-
-    private void refreshPlayer(Player player, boolean active) {
-        if (player.getGameMode() != GameMode.CREATIVE) {
-            PlayerInventory inventory = player.getInventory();
-            ItemStack[] contents = inventory.getStorageContents();
-            boolean changed = false;
-
-            for (int i = 0; i < contents.length; i++) {
-                ItemStack updated = this.convert(contents[i], active);
-                if (updated != null) {
-                    contents[i] = updated;
-                    changed = true;
-                }
-            }
-
-            if (changed) {
-                inventory.setStorageContents(contents);
-            }
-
-            ItemStack off = this.convert(inventory.getItemInOffHand(), active);
-            if (off != null) {
-                inventory.setItemInOffHand(off);
+                projectile.setVisualFire(TriState.TRUE);
             }
         }
     }
 
-    public void refresh(Player player) {
-        if (player.isOnline() && !player.isDead()) {
-            this.refreshPlayer(player, this.empowered(player));
+    /** The game lets only arrows burn what they hit, so this does it for tridents, snowballs and eggs. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void hit(ProjectileHitEvent event) {
+        Projectile projectile = event.getEntity();
+        if (event.getHitEntity() instanceof LivingEntity target
+            && !(target instanceof ArmorStand)
+            && lit(projectile)
+            && projectile.getFireTicks() > 0
+            && (projectile instanceof Trident || !(projectile instanceof AbstractArrow))
+            && projectile.getShooter() instanceof Player owner
+            && !(target instanceof Player player && blocks(player, projectile))) {
+            this.ignite(projectile, owner, target);
         }
     }
 
-    private void restoreCarried(Player player) {
-        this.refreshPlayer(player, false);
-    }
-
-    private void restoreOutside(Inventory inventory) {
-        if (inventory != null && !(inventory instanceof PlayerInventory)) {
-            ItemStack[] contents = inventory.getStorageContents();
-            boolean changed = false;
-
-            for (int i = 0; i < contents.length; i++) {
-                ItemStack updated = this.convert(contents[i], false);
-                if (updated != null) {
-                    contents[i] = updated;
-                    changed = true;
-                }
-            }
-
-            if (changed) {
-                inventory.setStorageContents(contents);
-            }
-        }
-    }
-
-    private void schedule(Player player, Inventory external) {
-        if (player.getGameMode() != GameMode.CREATIVE) {
-            UUID id = player.getUniqueId();
-            Set<Inventory> already = this.pending.get(id);
-            if (already != null) {
-                if (external != null) {
-                    already.add(external);
-                }
+    /** Applies the upgrade's own fire duration to its burning arrows. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void arrowFire(EntityCombustByEntityEvent event) {
+        if (event.getCombuster() instanceof AbstractArrow arrow && !(arrow instanceof Trident) && lit(arrow)) {
+            float seconds = (float)seconds();
+            if (seconds <= 0.0F || event.getEntity() instanceof Player && AbilityBalance.intValue("flame_rod.players") == 0) {
+                event.setCancelled(true);
             } else {
-                Set<Inventory> targets = Collections.newSetFromMap(new IdentityHashMap<>());
-                if (external != null) {
-                    targets.add(external);
-                }
-
-                this.pending.put(id, targets);
-                Bukkit.getScheduler().runTask(this.plugin, () -> {
-                    Set<Inventory> removed = this.pending.remove(id);
-                    if (removed != null) {
-                        for (Inventory target : removed) {
-                            this.restoreOutside(target);
-                        }
-                    }
-
-                    if (player.isOnline() && !player.isDead()) {
-                        this.refresh(player);
-                    }
-                });
+                event.setDuration(seconds);
             }
         }
+    }
+
+    private static double seconds() {
+        return Math.max(0.0, Math.min(15.0, AbilityBalance.v("flame_rod.duration")));
+    }
+
+    private static boolean blocks(Player target, Projectile projectile) {
+        return target.isBlocking() && FlameRodMath.facing(target.getLocation().getDirection(), projectile.getVelocity());
     }
 
     private void stop(FlameRodTalent.ActiveHook active) {
@@ -243,61 +215,61 @@ public final class FlameRodTalent implements Listener {
 
     private void ignitePlayer(FlameRodTalent.ActiveHook active, Player target) {
         Player owner = Bukkit.getPlayer(active.owner);
-        if (owner != null && this.empowered(owner) && target.isOnline() && !target.isDead()) {
+        if (owner != null && !active.ignitedPlayers.contains(target.getUniqueId()) && this.ignite(active.hook, owner, target)) {
+            active.ignitedPlayers.add(target.getUniqueId());
+        }
+    }
+
+    private boolean ignite(Projectile source, Player owner, LivingEntity target) {
+        if (!this.empowered(owner) || target.isDead()) {
+            return false;
+        }
+
+        if (target instanceof Player player) {
             Team team = owner.getScoreboard().getEntryTeam(owner.getName());
-            boolean teammate = team != null && team.hasEntry(target.getName()) && !team.allowFriendlyFire();
-            boolean permitted = FlameRodRules.canIgnitePlayer(
-                true,
-                owner.getWorld().getPVP() && owner.getWorld().equals(target.getWorld()),
-                owner.getUniqueId().equals(target.getUniqueId()),
-                teammate,
-                target.getGameMode() == GameMode.SPECTATOR,
-                active.attemptedPlayers.contains(target.getUniqueId())
-            );
-            if (permitted) {
-                this.plugin.getConfig().getBoolean("talents.flame-rod.ignite-players", true);
-                if (AbilityBalance.intValue("flame_rod.players") != 0) {
-                    this.plugin.getConfig().getDouble("talents.flame-rod.player-fire-seconds", 4.0);
-                    double duration = Math.max(0.0, Math.min(15.0, AbilityBalance.v("flame_rod.duration")));
-                    if (FlameRodRules.fireTicks(duration) <= 0) {
-                        return;
-                    }
-
-                    if (!active.attemptedPlayers.add(target.getUniqueId())) {
-                        return;
-                    }
-
-                    EntityCombustByEntityEvent combust = new EntityCombustByEntityEvent(active.hook, target, (float)duration);
-                    Bukkit.getPluginManager().callEvent(combust);
-                    if (combust.isCancelled()) {
-                        return;
-                    }
-
-                    int ticks = FlameRodRules.fireTicks(combust.getDuration());
-                    if (ticks <= 0) {
-                        return;
-                    }
-
-                    if (!active.ignitedPlayers.add(target.getUniqueId())) {
-                        return;
-                    }
-
-                    target.setFireTicks(Math.max(target.getFireTicks(), ticks));
-                    this.plugin.combat().recordFlameRodIgnition(owner, target);
-                    if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-particles", true)) {
-                        Location location = target.getLocation().add(0.0, 1.0, 0.0);
-                        location.getWorld().spawnParticle(Particle.FLAME, location, 20, 0.24, 0.4, 0.24, 0.045);
-                    }
-
-                    if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-sound", true)) {
-                        target.getWorld().playSound(target.getLocation(), Sound.ITEM_FIRECHARGE_USE, 0.65F, 1.35F);
-                    }
-
-                    this.plugin.talentFeedback().passive(owner, "flame_rod");
-                    return;
-                }
+            boolean teammate = team != null && team.hasEntry(player.getName()) && !team.allowFriendlyFire();
+            if (!player.isOnline()
+                || AbilityBalance.intValue("flame_rod.players") == 0
+                || !FlameRodRules.canIgnitePlayer(
+                    true,
+                    owner.getWorld().getPVP() && owner.getWorld().equals(player.getWorld()),
+                    owner.getUniqueId().equals(player.getUniqueId()),
+                    teammate,
+                    player.getGameMode() == GameMode.SPECTATOR,
+                    false
+                )) {
+                return false;
             }
         }
+
+        double duration = seconds();
+        if (FlameRodRules.fireTicks(duration) <= 0) {
+            return false;
+        }
+
+        EntityCombustByEntityEvent combust = new EntityCombustByEntityEvent(source, target, (float)duration);
+        Bukkit.getPluginManager().callEvent(combust);
+        int ticks = FlameRodRules.fireTicks(combust.getDuration());
+        if (combust.isCancelled() || ticks <= 0) {
+            return false;
+        }
+
+        target.setFireTicks(Math.max(target.getFireTicks(), ticks));
+        if (target instanceof Player player) {
+            this.plugin.combat().recordFlameRodIgnition(owner, player);
+        }
+
+        if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-particles", true)) {
+            Location location = target.getLocation().add(0.0, 1.0, 0.0);
+            location.getWorld().spawnParticle(Particle.FLAME, location, 20, 0.24, 0.4, 0.24, 0.045);
+        }
+
+        if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-sound", true)) {
+            target.getWorld().playSound(target.getLocation(), Sound.ITEM_FIRECHARGE_USE, 0.65F, 1.35F);
+        }
+
+        this.plugin.talentFeedback().passive(owner, "flame_rod");
+        return true;
     }
 
     private String positionKey(Block block) {
@@ -430,13 +402,6 @@ public final class FlameRodTalent implements Listener {
     }
 
     public void tick() {
-        this.ticks++;
-        if (this.ticks % 10 == 0) {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                this.refresh(player);
-            }
-        }
-
         Iterator<FlameRodTalent.ActiveHook> iter = this.hooks.values().iterator();
 
         while (iter.hasNext()) {
@@ -451,72 +416,19 @@ public final class FlameRodTalent implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void click(InventoryClickEvent event) {
-        if (event.getWhoClicked() instanceof Player player) {
-            this.schedule(player, event.getView().getTopInventory());
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void drag(InventoryDragEvent event) {
-        if (event.getWhoClicked() instanceof Player player) {
-            this.schedule(player, event.getView().getTopInventory());
-        }
-    }
-
     @EventHandler(priority = EventPriority.MONITOR)
-    public void close(InventoryCloseEvent event) {
-        if (event.getPlayer() instanceof Player player) {
-            this.schedule(player, event.getInventory());
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void drop(PlayerDropItemEvent event) {
-        ItemStack original = event.getItemDrop().getItemStack();
-        ItemStack ordinary = this.convert(original, false);
-        if (ordinary != null) {
-            event.getItemDrop().setItemStack(ordinary);
-        }
-
-        this.schedule(event.getPlayer(), null);
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void death(PlayerDeathEvent event) {
-        if (!event.getKeepInventory()) {
-            for (int i = 0; i < event.getDrops().size(); i++) {
-                ItemStack ordinary = this.convert(event.getDrops().get(i), false);
-                if (ordinary != null) {
-                    event.getDrops().set(i, ordinary);
-                }
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void hopper(InventoryMoveItemEvent event) {
-        if (this.marked(event.getItem())) {
-            event.setCancelled(true);
-            Bukkit.getScheduler().runTask(this.plugin, () -> this.restoreOutside(event.getSource()));
-        }
+    public void open(InventoryOpenEvent event) {
+        this.restoreAll(event.getInventory());
     }
 
     @EventHandler
     public void join(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-            if (event.getPlayer().isOnline()) {
-                this.refresh(event.getPlayer());
-            }
-        }, 1L);
+        this.restoreAll(event.getPlayer().getInventory());
     }
 
     @EventHandler
     public void quit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        this.pending.remove(player.getUniqueId());
-        this.restoreCarried(player);
         Iterator<FlameRodTalent.ActiveHook> iter = this.hooks.values().iterator();
 
         while (iter.hasNext()) {
@@ -529,12 +441,6 @@ public final class FlameRodTalent implements Listener {
     }
 
     public void shutdown() {
-        this.pending.clear();
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            this.restoreCarried(player);
-        }
-
         for (FlameRodTalent.ActiveHook active : this.hooks.values()) {
             this.stop(active);
         }
@@ -549,7 +455,6 @@ public final class FlameRodTalent implements Listener {
         Location previous;
         final Set<String> attempted = new HashSet<>();
         final Set<UUID> ignitedPlayers = new HashSet<>();
-        final Set<UUID> attemptedPlayers = new HashSet<>();
         int ignited;
 
         ActiveHook(FishHook hook, UUID owner) {

@@ -106,7 +106,7 @@ public final class ProgressionCatalog {
             "quick_hands", "Quick Hands", Material.RABBIT_FOOT, "Consume food and drink potions in 10% less time"
         ),
         new ProgressionCatalog.Option(
-            "flame_rod", "Flame Rod", Material.FISHING_ROD, "Fishing rods gain Flame I; fiery bobbers ignite TNT on contact"
+            "flame_rod", "Flame Rod", Material.FISHING_ROD, "All your projectiles are on fire; arrows, tridents, snowballs and eggs burn what they hit"
         ),
         new ProgressionCatalog.Option(
             "streak_insurance",

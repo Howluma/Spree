@@ -51,7 +51,7 @@ I	reflex	Reflex	IRON_INGOT	Shields block immediately when raised		1
 I	onslaught	Onslaught	FLINT	Charged falling hits are critical even while sprinting; excludes maces		1
 I	versatility	Versatility	IRON_INGOT	Preserve attack recharge when switching weapons		1
 I	windrunner	Windrunner	FEATHER	25% stronger self wind charge propulsion		1
-I	flame_rod	Flame Rod	STRING	Ignite TNT and enemy players with bobbers		1
+I	flame_rod	Flame Rod	STRING	All your projectiles are on fire; arrows, tridents, snowballs and eggs burn what they hit		1
 I	executioner	Executioner	IRON_INGOT	25% more ordinary melee damage to players below 50% health		1
 I	sunder	Sunder	IRON_INGOT	Extend every shield disable by one second		1
 I	scavenger	Scavenger	PAPER	15% conservation of wind charges, ordinary arrows, XP bottles and cobwebs		1

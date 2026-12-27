@@ -576,13 +576,14 @@ public final class SeasonTalentBalance {
         );
         field("windrunner.percent", "Self wind charge propulsion", 25.0, 0.0, 100.0, 1.0, "%");
         DESCRIPTIONS.put("windrunner", "{percent} stronger self wind charge propulsion");
-        field("flame_rod.duration", "Player fire duration", 4.0, 0.0, 15.0, 0.25, "s");
+        field("flame_rod.duration", "Fire duration", 4.0, 0.0, 15.0, 0.25, "s");
         DESCRIPTIONS.put(
             "flame_rod",
-            "Ignite TNT and enemy players with bobbers; fire lasts {duration}; fuse {fuse}; max ignitions {ignitions}"
+            "All your projectiles are on fire. Arrows, tridents, snowballs and eggs burn what they hit for {duration} and light TNT."
+                + " Bobbers burn players and light TNT. Others only look on fire"
         );
         field("flame_rod.fuse", "TNT fuse duration", 4.0, 0.25, 3600.0, 0.25, "s");
-        field("flame_rod.ignitions", "Maximum TNT ignitions per cast", 1.0, 1.0, 16.0, 1.0, "");
+        field("flame_rod.ignitions", "Maximum TNT ignitions per bobber cast", 1.0, 1.0, 16.0, 1.0, "");
         field("flame_rod.tolerance", "Bobber collision tolerance", 0.5, 0.05, 0.7, 0.05, " blocks");
         field("flame_rod.players", "Ignite enemy players", 1.0, 0.0, 1.0, 1.0, " (1=yes)");
         field("resurrection.percent", "Maximum health restored on pop", 100.0, 0.0, 100.0, 1.0, "%");

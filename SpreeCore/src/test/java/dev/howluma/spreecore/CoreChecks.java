@@ -137,6 +137,14 @@ public final class CoreChecks {
         check(SeasonTalentBalance.defaultValue("onslaught.percent") == 50);
     }
 
+    private static void flameRod() {
+        // A shield only stops the fire of something that comes at its front.
+        var north = new org.bukkit.util.Vector(0, 0, -1);
+        check(FlameRodMath.facing(north, new org.bukkit.util.Vector(0.4, -0.2, 2)));
+        check(!FlameRodMath.facing(north, new org.bukkit.util.Vector(0.4, -0.2, -2)));
+        check(SeasonTalentBalance.defaultValue("flame_rod.duration") == 4);
+    }
+
     private static void balance377() {
         // Replaced perks and copies above the limit go back to their owner as open selections.
         var state = new SeasonProgress.State();
@@ -398,6 +406,7 @@ public final class CoreChecks {
         replacedUpgrades();
         balance377();
         onslaught();
+        flameRod();
         upgradeSwaps();
         seasonLaunch();
         enchantRolls();

@@ -21,7 +21,8 @@ public final class SpreeFix1866 implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void preventArrowPlayerFire(EntityCombustByEntityEvent var1) {
         if (var1.getEntity() instanceof Player
-            && (var1.getCombuster() instanceof Arrow || var1.getCombuster() instanceof SpectralArrow)) {
+            && (var1.getCombuster() instanceof Arrow || var1.getCombuster() instanceof SpectralArrow)
+            && !FlameRodTalent.lit(var1.getCombuster())) {
             var1.setCancelled(true);
         }
     }

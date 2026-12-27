@@ -1,5 +1,7 @@
 package dev.howluma.spreecore;
 
+import org.bukkit.util.Vector;
+
 final class FlameRodMath {
     private FlameRodMath() {
     }
@@ -17,6 +19,11 @@ final class FlameRodMath {
         } else {
             return false;
         }
+    }
+
+    /** True when something flying along the given path comes at the front of a player looking that way. */
+    static boolean facing(Vector look, Vector path) {
+        return look.getX() * path.getX() + look.getZ() * path.getZ() < 0.0;
     }
 
     static int samples(double dx, double dy, double dz) {

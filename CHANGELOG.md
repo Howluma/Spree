@@ -1,5 +1,24 @@
 # Changelog
 
+## SpreeCore 3.83 (2026-12-27)
+
+### Flame Rod: all projectiles are on fire
+
+- Everything the player shoots or throws is now on fire. This replaces the Flame I enchantment that Flame Rod gave to fishing rods.
+- Arrows, tridents, snowballs and eggs burn the players and mobs they hit for 4 seconds. A shield facing the shot stops the fire.
+- These four also set off TNT and TNT minecarts, like arrows from a Flame bow. Lighting TNT still needs the TNT User Privilege.
+- Bobbers work as before: they burn players and light TNT.
+- Potions, ender pearls, wind charges, experience bottles and firework rockets only look like they are burning. Wind charges do not set anyone on fire.
+- Arrows from a Flame bow still do not burn players without Flame Rod. Rain and water put burning arrows out, as in the normal game.
+- The fire duration is the existing setting in the in-game balance menu, under Flame Rod.
+- Rods that still carry the old Flame I lose it when their owner joins, or when a container holding them is opened.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR. 3.82 is a separate cart proposal and is not part of this version.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: FlameRodTalent.java, FlameRodMath.java, SpreeFix1866.java, SeasonTalentBalance.java, ProgressionCatalog.java, catalog.tsv, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.81 (2026-12-26)
 
 ### New Infusion: Onslaught replaces Silkstride
