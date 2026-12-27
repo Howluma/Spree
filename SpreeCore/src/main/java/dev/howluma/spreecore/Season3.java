@@ -1387,6 +1387,26 @@ public final class Season3 {
         return Math.max(1, ticks - (int)Math.round(AbilityBalance.perCopy("guard_recovery") * 20.0 * copies));
     }
 
+    /** How long a shield stays disabled, with the attacker's Sunder and the victim's Guard Recovery. */
+    static int disableTicks(Object victim, Object attacker, int ticks) {
+        boolean sunder = player(attacker) && has(attacker, "sunder");
+        return shieldStun(victim, ticks + (sunder ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0));
+    }
+
+    /** Starts Tenacity and Pursuit. Called for every shield disable: axes, Breakthrough, Breach Charge and Cart Breach. */
+    static void shieldDisabled(Object victim, Object attacker) {
+        if (proc(victim, "tenacity", 25)) {
+            tenacityUntil.put(uuid(victim), System.currentTimeMillis() + SeasonTalentBalance.j("tenacity.duration", 1000.0, 0.0));
+        }
+
+        if (player(attacker) && proc(attacker, "pursuit", 16)) {
+            SeasonTalentBalance.speedPut(
+                speedUntil, uuid(attacker), System.currentTimeMillis() + SeasonTalentBalance.j("pursuit.duration", 1000.0, 0.0), "pursuit"
+            );
+            next(() -> refresh(attacker));
+        }
+    }
+
     static void shieldDisable(Object var0) {
         if (ShieldPolicy.enabled()) {
             Object var1 = call(var0, "getPlayer");
@@ -1394,26 +1414,8 @@ public final class Season3 {
                 int var2 = integer(maybe(var0, "getCooldown"));
                 if (var2 > 0) {
                     Object var3 = maybe(var0, "getDamager");
-                    if (player(var3) && has(var3, "sunder")) {
-                        var2 += SeasonTalentBalance.i("sunder.duration", 20.0, 0.0);
-                    }
-
-                    call(var0, "setCooldown", shieldStun(var1, var2));
-                    if (proc(var1, "tenacity", 25)) {
-                        tenacityUntil.put(
-                            uuid(var1), System.currentTimeMillis() + SeasonTalentBalance.j("tenacity.duration", 1000.0, 0.0)
-                        );
-                    }
-
-                    if (player(var3) && proc(var3, "pursuit", 16)) {
-                        SeasonTalentBalance.speedPut(
-                            speedUntil,
-                            uuid(var3),
-                            System.currentTimeMillis() + SeasonTalentBalance.j("pursuit.duration", 1000.0, 0.0),
-                            "pursuit"
-                        );
-                        next(() -> refresh(var3));
-                    }
+                    call(var0, "setCooldown", disableTicks(var1, var3, var2));
+                    shieldDisabled(var1, var3);
                 }
             }
         }
@@ -1437,9 +1439,11 @@ public final class Season3 {
                         && combo(var2, var1, "breakthrough", SeasonTalentBalance.i("breakthrough.window", 1000.0, 0.0))
                             >= SeasonTalentBalance.i("breakthrough.hits", 1.0, 0.0)
                         && ShieldPolicy.proc(var2, "breakthrough", 20)) {
-                        int var4 = SeasonTalentBalance.i("breakthrough.stun", 20.0, 0.0)
-                            + (has(var2, "sunder") ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0);
-                        call(var1, "setCooldown", constant("org.bukkit.Material", "SHIELD"), shieldStun(var1, var4));
+                        int var4 = disableTicks(var1, var2, SeasonTalentBalance.i("breakthrough.stun", 20.0, 0.0));
+                        call(var1, "setCooldown", constant("org.bukkit.Material", "SHIELD"), var4);
+                        // A cooldown alone does not lower a shield that is already up.
+                        next(() -> call(var1, "clearActiveItem"));
+                        shieldDisabled(var1, var2);
                         TalentStatus.shieldDown(var1, "Breakthrough");
                         resetCombo(var2, "breakthrough");
                     }

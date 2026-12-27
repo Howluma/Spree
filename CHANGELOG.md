@@ -1,5 +1,24 @@
 # Changelog
 
+## SpreeCore 3.85 (2026-12-27)
+
+### Sunder, Tenacity and Pursuit count every shield disable
+
+- Shields disabled by Breach Charge and Cart Breach now count for all three. Breakthrough, which already counted for Sunder, now also counts for Tenacity and Pursuit. Axes work as before.
+- Sunder makes a Breach Charge disable last 3s instead of 2s, and a Cart Breach disable 6s instead of 5s. Guard Recovery still shortens them.
+- With Cart Breach, Tenacity starts after the blast, so the damage that goes through is not reduced.
+- The three descriptions say this.
+
+### Fixed
+
+- Breakthrough started the shield's cooldown but did not lower a shield that was already raised, so a player who kept holding it still blocked. It now lowers the shield, as axes, Breach Charge and Cart Breach do.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR. 3.82 is a separate cart proposal and is not part of this version.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: Season3.java, CombatExtensions.java, catalog.tsv, plus version numbers.
+
 ## SpreeCore 3.84 (2026-12-27)
 
 ### Descriptions of every perk, Infusion, Talent and Privilege

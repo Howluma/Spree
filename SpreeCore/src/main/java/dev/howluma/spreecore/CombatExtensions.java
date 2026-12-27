@@ -278,12 +278,13 @@ public final class CombatExtensions implements Listener {
             return false;
         }
 
-        int ticks = Season3.shieldStun(victim, (int)Math.round(v(talent + ".stun") * 20.0));
+        int ticks = Season3.disableTicks(victim, owner, (int)Math.round(v(talent + ".stun") * 20.0));
         Bukkit.getScheduler().runTask(instance.plugin, () -> {
             if (ShieldPolicy.enabled() && combat(victim)) {
                 victim.clearActiveItem();
                 victim.setCooldown(Material.SHIELD, Math.max(victim.getCooldown(Material.SHIELD), ticks));
                 TalentStatus.shieldDown(victim, TalentStatus.label(talent));
+                Season3.shieldDisabled(victim, owner);
             }
         });
         return true;

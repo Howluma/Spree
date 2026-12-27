@@ -53,7 +53,7 @@ I	versatility	Versatility	IRON_INGOT	Keep your attack recharge when switching we
 I	windrunner	Windrunner	FEATHER	Your own wind charges launch you {percent} harder		1
 I	flame_rod	Flame Rod	STRING	All your projectiles are on fire. Arrows, tridents, snowballs and eggs burn mobs[players? and players|] they hit for {duration} and set off TNT and TNT minecarts. Bobbers[players? burn players and|] light TNT with a {fuse} fuse, up to {#ignitions} per cast. Lighting TNT needs TNT User. Other projectiles only look like they burn		1
 I	executioner	Executioner	IRON_INGOT	{percent} more ordinary melee damage to players below {threshold} health		1
-I	sunder	Sunder	IRON_INGOT	Your axe and Breakthrough shield disables last {duration} longer		1
+I	sunder	Sunder	IRON_INGOT	Every shield you disable stays disabled {duration} longer, whether by axe, Breakthrough, Breach Charge or Cart Breach		1
 I	scavenger	Scavenger	PAPER	{percent} chance not to use up a wind charge, ordinary arrow, XP bottle or cobweb		1
 I	rebound	Blastlift	GUNPOWDER	Your own TNT launches you {propulsion} harder; self damage unchanged		1
 I	disruptor	Disruptor	IRON_INGOT	Your crossbow arrows ignore {percent} of armor toughness and {defense} of armor points		1
@@ -71,14 +71,14 @@ T	crosswind	Crosswind	FEATHER	Your next ordinary melee hit within {window} of pu
 T	second_wind	Second Wind	GOLD_NUGGET	Dropping below {threshold} grants {absorption} of absorption for {duration}; 60s cooldown		1
 T	iron_will	Iron Will	IRON_INGOT	A hit of {threshold} or more deals {reduction} less, as does all damage for the next {duration}; 35s cooldown		1
 T	cleanse	Cleanse	PRISMARINE_CRYSTALS	Eating a golden apple removes harmful effects, including bleeding and other enemy ability effects, and restores a shield disabled by a Talent; 30s cooldown		1
-T	tenacity	Tenacity	IRON_INGOT	When an axe disables your shield, take {reduction} less damage for {duration}; 25s cooldown		1
+T	tenacity	Tenacity	IRON_INGOT	When your shield is disabled, take {reduction} less damage for {duration}; 25s cooldown		1
 T	rearm	Rearm	IRON_INGOT	A fully charged ordinary melee hit ends your shield disable; 22s cooldown		1
 T	emergency_rations	Emergency Rations	PAPER	Below {threshold}, you eat or drink your next item {speed} faster; 35s cooldown		1
 T	failsafe	Failsafe	IRON_INGOT	An armor piece that would drop below {threshold} durability loses none for {duration}. All pieces share the cooldown; 50s cooldown		1
 T	field_repair	Field Repair	AMETHYST_SHARD	Throwing an XP bottle while an armor piece is below {threshold} durability makes Mending from your bottles repair {multiplier} as much for {duration}; 35s cooldown		1
 T	escape_artist	Escape Artist	PAPER	Touching a cobweb lets you pass through its lowest layer for {phase}. This, or being hit while slowed, also grants Speed III and lifts Slowness for 3s; 40s cooldown		1
 T	repulse	Repulse	FEATHER	Dropping below {threshold} throws enemies within {radius} away from you and grants {speed} more speed for {duration}; 35s cooldown		1
-T	pursuit	Pursuit	IRON_INGOT	Disabling a shield with an axe grants {speed} more base movement speed for {duration}; 16s cooldown		1
+T	pursuit	Pursuit	IRON_INGOT	Disabling a shield by axe, Breakthrough, Breach Charge or Cart Breach grants {speed} more base movement speed for {duration}; 16s cooldown		1
 T	aftershock	Aftershock	IRON_INGOT	Your mace has Wind Burst I while held and a damage cap of {cap}. A smash hit starts no cooldown if you smash again within {window}; the normal smash cooldown starts when the chain ends	mace_wielder	1
 T	cart_breach	Cart Breach	GUNPOWDER	When an enemy blocks your TNT minecart blast, their shield is disabled for {stun} and {through} of the damage goes through; 40s cooldown	demolitionist	1
 T	interruption	Interruption	GOLD_NUGGET	Hitting a player who is eating a golden apple weakens their golden apples for {window}: {hunger} less hunger, {saturation} less saturation, {regeneration} less regeneration time and {absorption} less absorption; 25s cooldown		1
