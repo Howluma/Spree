@@ -168,12 +168,12 @@ public final class PrivilegeRules implements Listener {
                 this.warn(p, "Forbidden Fruit Privilege required.");
             } else if (!p.hasCooldown(Material.ENCHANTED_GOLDEN_APPLE)
                 && System.currentTimeMillis() >= this.plugin.data().get(p).talentCooldowns.getOrDefault("enchanted_apple", 0L)) {
-                int seconds = Math.max(1, this.setting("enchanted-apple-cooldown-seconds", 30));
+                int seconds = Math.max(1, AbilityBalance.intValue("forbidden_fruit.cooldown"));
                 p.setCooldown(Material.ENCHANTED_GOLDEN_APPLE, seconds * 20);
                 this.plugin.data().get(p).talentCooldowns.put("enchanted_apple", System.currentTimeMillis() + seconds * 1000L);
                 this.plugin.data().dirty();
                 long consumedAt = System.currentTimeMillis();
-                long deadline = consumedAt + Math.max(1, this.setting("enchanted-apple-max-effect-seconds", 60)) * 1000L;
+                long deadline = consumedAt + Math.max(1, Season3.appleSeconds(p)) * 1000L;
                 UUID playerId = p.getUniqueId();
                 double absorption = GoldenAppleWeakness.share(p, item, "absorption");
 

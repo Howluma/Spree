@@ -143,21 +143,23 @@ final class SeasonUI {
         };
     }
 
-    static List<String> effectLines(SeasonProgress.Option var0) {
-        String var1 = var0.text();
-        ArrayList var2 = new ArrayList();
-        if (var0.kind().equals("T")) {
-            int var3 = var1.lastIndexOf("; ");
-            if (var3 >= 0 && var1.substring(var3 + 2).matches("[0-9]+s cooldown")) {
-                int var4 = Integer.parseInt(var1.substring(var3 + 2, var1.length() - 10));
-                var2.addAll(Season3.wrap(var1.substring(0, var3), 34));
-                var2.add("§7Cooldown: §f" + SeasonProgress.COOLDOWNS.getOrDefault(var0.id(), var4) + "s");
-                return var2;
-            }
+    private static final Pattern COOLDOWN = Pattern.compile("; (\\d+)s cooldown$");
+
+    static List<String> effectLines(SeasonProgress.Option option) {
+        String text = option.text();
+        List<String> lines = new ArrayList<>();
+        int cooldown = option.kind().equals("T") ? defaultCooldown(option) : 0;
+        lines.addAll(Season3.wrap(cooldown > 0 ? COOLDOWN.matcher(text).replaceFirst("") : text, 34));
+        if (text.toLowerCase(java.util.Locale.ROOT).contains("ordinary melee")) {
+            lines.add("§8Ordinary melee: swords, axes, tools");
+            lines.add("§8and fists, without legendaries");
         }
 
-        var2.addAll(Season3.wrap(var1, 34));
-        return var2;
+        if (cooldown > 0) {
+            lines.add("§7Cooldown: §f" + SeasonProgress.COOLDOWNS.getOrDefault(option.id(), cooldown) + "s");
+        }
+
+        return lines;
     }
 
     static int defaultCooldown(SeasonProgress.Option var0) {
@@ -165,8 +167,12 @@ final class SeasonUI {
             return 0;
         }
 
-        Matcher var1 = Pattern.compile("; (\\d+)s cooldown$").matcher(var0.text());
-        return var1.find() ? Integer.parseInt(var1.group(1)) : 0;
+        Matcher var1 = COOLDOWN.matcher(var0.text());
+        int cooldown = var1.find() ? Integer.parseInt(var1.group(1)) : 0;
+        // The only Talent whose default cooldown can also be set in config.yml.
+        return var0.id().equals("escape_artist") && Season3.plugin instanceof org.bukkit.plugin.java.JavaPlugin plugin
+            ? plugin.getConfig().getInt("talents.escape-artist.cooldown-seconds", cooldown)
+            : cooldown;
     }
 
     static List<Integer> centered(int var0, int var1) {

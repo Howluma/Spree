@@ -1,5 +1,26 @@
 # Changelog
 
+## SpreeCore 3.84 (2026-12-27)
+
+### Descriptions of every perk, Infusion, Talent and Privilege
+
+- All 120 descriptions were compared with the code, and most were rewritten. They now name the effects, limits, time windows and downsides that were missing. Examples: Forbidden Fruit's 30s wait between apples, Escape Artist's Speed III and Slowness removal, the time windows of Momentum, Crosswind and Aftershock, and the recipe of Shulker Crafter.
+- Descriptions that promised too much are corrected. Sunder, Tenacity and Pursuit say which shield disables count, Versatility says that legendaries are excluded, and Replenishment lists what it refills.
+- Every number that can be changed in the in-game balance menu is now read from that setting. Before, there were two texts per upgrade, and some settings were missing from the second one. Fine-tuning settings such as pull speeds are still not shown.
+- Upgrades that mention "ordinary melee" explain it in a gray line: swords, axes, tools and fists, without legendaries.
+
+### Fixed
+
+- Ambrosia did nothing. Enchanted golden apple effects now last up to 120s with it, as its description and setting always said. Without Ambrosia they still last up to 60s. Regeneration keeps its normal length.
+- The two enchanted apple duration settings in the balance menu had no effect. They work now. The wait between apples is a new setting there, under Forbidden Fruit. The values in config.yml are the defaults.
+- The Recovery perk did not shorten Escape Artist's cooldown. It does now, as for the other Talents.
+
+Install: stop the server, back up the JAR and data folder, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR. 3.82 is a separate cart proposal and is not part of this version.
+
+Tested on a Purpur 1.21.11 server with simulated players: the menus, the balance settings and the fixes. The other descriptions were checked by reading the code. Not tried with a real game client.
+
+Files: catalog.tsv, SeasonTalentBalance.java, AbilityBalance.java, SeasonUI.java, Season3.java, PrivilegeRules.java, TalentEffects.java, SpreeFeatures250.java, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.83 (2026-12-27)
 
 ### Flame Rod: all projectiles are on fire

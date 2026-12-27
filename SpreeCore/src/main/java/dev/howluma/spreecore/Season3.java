@@ -595,8 +595,9 @@ public final class Season3 {
             .contains(str(var0));
     }
 
-    public static int appleSeconds(int var0, Object var1) {
-        return has(var1, "ambrosia")
+    /** The longest an enchanted golden apple's effects last for this player. */
+    static int appleSeconds(Object player) {
+        return has(player, "ambrosia")
             ? SeasonTalentBalance.i("ambrosia.duration", 1.0, 0.0)
             : SeasonTalentBalance.i("forbidden_fruit.duration", 1.0, 0.0);
     }
@@ -844,6 +845,11 @@ public final class Season3 {
             .contains(var3);
     }
 
+    /** What the Recovery perk leaves of this player's Talent cooldowns. */
+    static double recovery(Object player) {
+        return Math.pow(SeasonTalentBalance.d("recovery.percent", -0.01, 1.0), copies(player, "recovery"));
+    }
+
     static boolean proc(Object var0, String var1, int var2) {
         if (!has(var0, var1)) {
             return false;
@@ -856,8 +862,7 @@ public final class Season3 {
         }
 
         long var6 = Math.round(
-            SeasonProgress.COOLDOWNS.getOrDefault(var1, var2) * 1000
-                * Math.pow(SeasonTalentBalance.d("recovery.percent", -0.01, 1.0), copies(var0, "recovery"))
+            SeasonProgress.COOLDOWNS.getOrDefault(var1, var2) * 1000 * recovery(var0)
         );
         var3.cooldowns.put(var1, var4 + var6);
         dirty = true;

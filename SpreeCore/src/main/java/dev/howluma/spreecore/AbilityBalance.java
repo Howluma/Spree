@@ -36,30 +36,6 @@ public final class AbilityBalance {
         return SeasonTalentBalance.value(var0);
     }
 
-    public static boolean changed(String var0) {
-        int var1 = var0.indexOf(46);
-        if (var1 < 0) {
-            return false;
-        }
-
-        for (SeasonTalentBalance.Field var2 : SeasonTalentBalance.fields(var0.substring(0, var1))) {
-            if (var2.id().equals(var0)) {
-                if (Double.compare(var2.def(), v(var0)) != 0) {
-                    return true;
-                }
-
-                return false;
-            }
-        }
-
-        return false;
-    }
-
-    public static boolean isTalent(String var0) {
-        SeasonProgress.Option var1 = SeasonProgress.OPTIONS.get(var0);
-        return var1 != null && var1.kind().equals("T");
-    }
-
     public static double configDefault(String var0, double var1) {
         Object var4 = Season3.plugin;
         if (Season3.plugin instanceof JavaPlugin) {
@@ -67,6 +43,15 @@ public final class AbilityBalance {
             FileConfiguration var5 = var3.getConfig();
             if (var5 == null) {
                 return var1;
+            }
+
+            switch (var0) {
+                case "forbidden_fruit.duration":
+                    return var5.getDouble("privileges.enchanted-apple-max-effect-seconds", var1);
+                case "forbidden_fruit.cooldown":
+                    return var5.getDouble("privileges.enchanted-apple-cooldown-seconds", var1);
+                case "escape_artist.phase":
+                    return var5.getInt("talents.escape-artist.phase-ticks", (int)Math.round(var1 * 20.0)) / 20.0;
             }
 
             String var6 = var0;

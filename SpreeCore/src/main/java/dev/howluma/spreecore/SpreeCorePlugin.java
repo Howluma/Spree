@@ -45,7 +45,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        Startup252.trace("Starting SpreeCore initialization (3.83).");
+        Startup252.trace("Starting SpreeCore initialization (3.84).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");

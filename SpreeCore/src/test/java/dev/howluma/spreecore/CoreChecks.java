@@ -360,6 +360,46 @@ public final class CoreChecks {
             check(lines.stream().allMatch(line -> Text.c(line).replaceAll("§.", "").length() <= 42));
     }
 
+    /** Balance settings that no description shows, because they are fine tuning a player cannot use. */
+    private static final Set<String> HIDDEN_SETTINGS = Set.of(
+        "phoenix.level", "repulse.strength", "grapple.speed", "grapple.base", "grapple.acceleration", "grapple.vertical", "grapple.lift",
+        "flame_rod.tolerance", "ricochet.ground_restitution", "ricochet.ground_momentum", "ricochet.ground_retention", "ricochet.ground_cap",
+        "spear_mastery.wear", "webbreaker.launch", "shield_bash.speed", "gust_chain.strength", "gust_chain.max_speed"
+    );
+
+    /** Every description shows the live value of every setting of its ability. */
+    private static void descriptions() throws Exception {
+        var before = SeasonProgress.settings;
+        var folder = java.nio.file.Files.createTempDirectory("spreecore-checks");
+        SeasonProgress.settings = folder.resolve("settings.properties");
+        try {
+            for (var option : SeasonProgress.OPTIONS.values()) {
+                String text = option.text();
+                if (!text.matches("[^{}\\[\\]|#]+") || text.endsWith(".")) throw new AssertionError(option.id() + ": " + text);
+                check(!option.kind().equals("P") || text.contains("per selection"));
+                for (var field : SeasonTalentBalance.fields(option.id())) {
+                    check(SeasonTalentBalance.write(field.id(), field.min()));
+                    String low = option.text();
+                    check(SeasonTalentBalance.write(field.id(), field.max()));
+                    if (low.equals(option.text()) != HIDDEN_SETTINGS.contains(field.id())) throw new AssertionError("Not in the description: " + field.id());
+                    check(option.text().equals(option.text().trim()));
+                    check(SeasonTalentBalance.write(field.id(), field.def()));
+                }
+                check(option.text().equals(text));
+            }
+            check(SeasonProgress.OPTIONS.get("fortunate").text().equals("Permanent Luck V"));
+            check(SeasonProgress.OPTIONS.get("vanguard").text().equals("Lunge cooldown is 7.5s instead of 15s"));
+            check(SeasonProgress.OPTIONS.get("reflex").text().equals("Your shield blocks immediately when you raise it"));
+            check(SeasonProgress.OPTIONS.get("golden_aegis").text().startsWith("Golden apples grant 1 heart of"));
+            check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get("riposte")).getLast().equals("§7Cooldown: §f12s"));
+        } finally {
+            SeasonProgress.settings = before;
+            try (var files = java.nio.file.Files.walk(folder)) {
+                files.sorted(Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         check(SeasonProgress.OPTIONS.size() == 120);
         for (int level = -2; level <= 20; level++) {
@@ -402,6 +442,7 @@ public final class CoreChecks {
         goldenAppleWeakness();
         spearArmorWear();
         catalog();
+        descriptions();
         airSteering();
         replacedUpgrades();
         balance377();

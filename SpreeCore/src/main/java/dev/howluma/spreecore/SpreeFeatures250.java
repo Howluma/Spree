@@ -423,7 +423,7 @@ public final class SpreeFeatures250 implements Listener, CommandExecutor, TabCom
                 1,
                 Math.min(
                     200,
-                    SeasonTalentBalance.escapeTicks(this.plugin.getConfig().getInt("talents.escape-artist.phase-ticks", 60))
+                    SeasonTalentBalance.escapeTicks()
                 )
             );
             ArrayList<Cell> var4 = new ArrayList<>();

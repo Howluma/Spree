@@ -101,6 +101,10 @@ public final class TalentEffects implements Listener {
 
     private void start(Player p, String key, int seconds) {
         seconds = SeasonTalentBalance.legacyCooldown(key, seconds);
+        if (key.equals("escape_artist")) {
+            seconds = (int)Math.round(seconds * Season3.recovery(p));
+        }
+
         int bounded = Math.max(0, Math.min(3600, seconds));
         this.plugin.data().get(p).talentCooldowns.put(key, System.currentTimeMillis() + bounded * 1000L);
         this.plugin.data().dirty();
