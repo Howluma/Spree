@@ -1,5 +1,20 @@
 # Changelog
 
+## SpreeCore 3.86 (2026-12-27)
+
+### TNT minecart cover
+
+- Cover now works like a normal Minecraft explosion: the damage follows how much of the player the blast can reach. Before, every solid block in the way removed only 15%, so players one block below a cart still took most of the damage, and so did players fully behind blocks.
+- A player one block lower beside the cart now takes about 2.2 hearts (was 4.6). A player fully behind blocks takes none. Every block that stops a normal explosion counts, including glass, which gave no cover before.
+- Damage in the open, the caps, the distance falloff, Overload, Ballistic Demolition and Cart Breach are unchanged.
+- New setting in config.yml: combat.tnt-minecart.debuffer.entity-damage.modes.distance-falloff.cover-mode. "exposure" is the new rule and also applies when the line is missing. "blocks" brings back the reduction per block.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR. This version replaces the separate 3.82 proposal, which was built on 3.81; do not install 3.82.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: CartDebufferIntegration.java, config.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.85 (2026-12-27)
 
 ### Sunder, Tenacity and Pursuit count every shield disable

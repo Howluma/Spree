@@ -425,6 +425,7 @@ public final class CoreChecks {
         check(SeasonSettings.adjust(5L, 5L, 1).equals(6L));
         check(SeasonSettings.adjust(5, 5, -1).equals(4));
         check(SeasonSettings.adjust(0.5, 0.5, 1).equals(0.55));
+        check(CartDebufferIntegration.usesExposure(null) && CartDebufferIntegration.usesExposure("exposure") && !CartDebufferIntegration.usesExposure("blocks"));
         check(CartBalance1867.falloffFactor(Double.NaN, 1, 8, null) == 0);
         for (String curve : new String[]{null, "linear", "quadratic", "exponential"}) {
             double last = 1;

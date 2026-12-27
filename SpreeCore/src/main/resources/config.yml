@@ -235,6 +235,9 @@ combat:
             full-damage-radius: 1.1
             falloff-radius: 8.0
             falloff-curve: quadratic
+            # exposure: damage follows how much of the player the blast can reach, like a normal explosion.
+            # blocks: each solid block in the way removes damage-reduction-per-block instead.
+            cover-mode: exposure
             damage-reduction-per-block: 0.15
             max-blocks-checked: 12
             min-damage: 0.0

@@ -2,10 +2,13 @@ package dev.howluma.spreecore;
 
 import eu.zjck.cartDebuffer.util.ExplosionMath;
 import java.util.Locale;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -114,7 +117,7 @@ public final class CartDebufferIntegration implements Listener {
                             String var17 = "distance-falloff";
                             double var18 = var1.getDamage();
                             double var20 = var3 instanceof Player ? var10 : Double.NaN;
-                            double var22 = compute(var2, var17, var18, var16, var15, var20);
+                            double var22 = compute(var2, var17, var18, var16, var15, var20, var3);
                             var22 = SeasonMechanics.cartBonus(var1, var22);
                             boolean var24 = var3 instanceof Player var25
                                 && var2.getBoolean("combat.tnt-minecart.debuffer.settings.shield-block.enabled", true)
@@ -287,10 +290,10 @@ public final class CartDebufferIntegration implements Listener {
     }
 
     static double compute(FileConfiguration var0, String var1, double var2, Location var4, Location var5) {
-        return compute(var0, var1, var2, var4, var5, Double.NaN);
+        return compute(var0, var1, var2, var4, var5, Double.NaN, null);
     }
 
-    static double compute(FileConfiguration var0, String var1, double var2, Location var4, Location var5, double var6) {
+    static double compute(FileConfiguration var0, String var1, double var2, Location var4, Location var5, double var6, Entity victim) {
         ConfigurationSection var8 = var0.getConfigurationSection(
             "combat.tnt-minecart.debuffer.entity-damage.modes." + "distance-falloff"
         );
@@ -307,10 +310,28 @@ public final class CartDebufferIntegration implements Listener {
             return Math.min(var9, var15);
         }
 
+        if (victim != null && usesExposure(var8 == null ? null : var8.getString("cover-mode"))) {
+            return Math.min(var9, Math.max(var15, var9 * var13 * exposure(victim, var5)));
+        }
+
         int var17 = var8 == null ? 12 : Math.max(0, var8.getInt("max-blocks-checked", 12));
         int var18 = var17 == 0 ? 0 : ExplosionMath.countObstructingBlocks(var5, var4, var17);
         double var19 = clamp(value(var8, "damage-reduction-per-block", 0.15), 0.0, 1.0);
         return Math.min(var9, Math.max(var15, var9 * var13 * Math.max(0.0, 1.0 - var18 * var19)));
+    }
+
+    /** Cover works like a normal explosion unless the config asks for the older flat reduction per block. */
+    static boolean usesExposure(String mode) {
+        return !"blocks".equalsIgnoreCase(mode);
+    }
+
+    /** The share of the victim's body that the blast can reach, from 0 (fully behind blocks) to 1 (in the open). */
+    private static double exposure(Entity victim, Location blast) {
+        return clamp(
+            ServerExplosion.getSeenPercent(new Vec3(blast.getX(), blast.getY(), blast.getZ()), ((CraftEntity)victim).getHandle()),
+            0.0,
+            1.0
+        );
     }
 
     private static double value(ConfigurationSection var0, String var1, double var2) {
