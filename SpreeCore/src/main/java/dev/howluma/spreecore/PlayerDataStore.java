@@ -92,6 +92,10 @@ public final class PlayerDataStore {
         public UUID revengeAgainst;
         public final Map<UUID, Long> recentVictims = new HashMap<>();
         public long lastDeath;
+        /** Set by admins: this player never gives Spree to others. */
+        public boolean givesNoSpree;
+        /** 0 while the player wears armor. */
+        public transient long unarmoredSince;
         public final Set<UUID> damagedSinceDeath = new HashSet<>();
         public final Map<Integer, String> perkRolls = new TreeMap<>();
         public final Map<Integer, String> privilegeChoices = new TreeMap<>();

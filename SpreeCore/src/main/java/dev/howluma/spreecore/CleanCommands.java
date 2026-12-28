@@ -14,7 +14,7 @@ import java.util.stream.IntStream;
 
 public final class CleanCommands {
     static final List<String> PLAYER = Season24.filter(List.of("build", "claim", "rebirth", "top", "upgrades", "withdraw", "hud"));
-    static final Set<String> ADMIN_ALIASES = Set.of("craftedstorage", "set", "freeze", "give");
+    static final Set<String> ADMIN_ALIASES = Set.of("craftedstorage", "set", "freeze", "give", "nospree");
     static final List<String> ADMIN = Season24.filter(
         List.of(
             "settings",
@@ -31,6 +31,7 @@ public final class CleanCommands {
             "weight",
             "cooldown",
             "give",
+            "nospree",
             "freeze",
             "reload",
             "locator",
@@ -211,6 +212,9 @@ public final class CleanCommands {
                             var1, "Gave " + var9 + " " + var3[2] + " to " + Season3.str(Season3.call(var8, "getName")) + "."
                         );
                         break;
+                    case "nospree":
+                        noSpreeCommand(var1, var3);
+                        break;
                     case "freeze":
                         freezeCommand(var1, var3);
                         break;
@@ -350,6 +354,34 @@ public final class CleanCommands {
         );
     }
 
+    /** Players on this list never give Spree: not when killed, not by dying and not with /spree withdraw. */
+    static void noSpreeCommand(Object sender, String[] args) {
+        require(permitted(sender, "spree.admin"), "Permission denied.");
+        String choice = args.length == 3 ? args[2].toLowerCase(Locale.ROOT) : "on";
+        require(
+            args.length == 1 || (args.length == 2 || args.length == 3) && Set.of("on", "off").contains(choice),
+            "/spreeadmin nospree [<player> [on|off]]"
+        );
+        PlayerDataStore data = ((SpreeCorePlugin)Season3.plugin).data();
+        if (args.length == 1) {
+            List<String> names = data.all().stream().filter(profile -> profile.givesNoSpree).map(profile -> profile.name).toList();
+            Season3.msg(sender, names.isEmpty() ? "Every player can give Spree." : "Give no Spree: " + String.join(", ", filtered(names, "")));
+            return;
+        }
+
+        PlayerDataStore.Profile profile = (PlayerDataStore.Profile)findProfile(args[1]);
+        require(profile != null, "Unknown player. They must have joined once.");
+        setNoSpree(sender, profile, choice.equals("on"));
+    }
+
+    static void setNoSpree(Object sender, PlayerDataStore.Profile profile, boolean blocked) {
+        PlayerDataStore data = ((SpreeCorePlugin)Season3.plugin).data();
+        profile.givesNoSpree = blocked;
+        data.dirty();
+        data.save();
+        Season3.msg(sender, profile.name + (blocked ? " no longer gives Spree." : " can give Spree again."));
+    }
+
     /** With no argument this switches between the two rules. */
     static void craftedStorage(Object sender, String[] args) {
         require(
@@ -381,6 +413,7 @@ public final class CleanCommands {
             var0, "/spree give <player> <spree|crafted_spree|fate_sigil> [amount] | freeze [on|off|duration|status] | reload"
         );
         Season3.msg(var0, "/spree craftedstorage [any|ender|status] | Where Crafted Spree can be stored");
+        Season3.msg(var0, "/spreeadmin nospree [<player> [on|off]] | Players who never give Spree");
         SeasonAdmin.help(var0);
         Season3.msg(var0, "/spreeadmin locator|bloodsbane <on|off>");
         MannequinRewards.help(var0);
@@ -430,7 +463,7 @@ public final class CleanCommands {
                     }
 
                     var6 = var8;
-                } else if (Set.of("inspect", "editor", "perk", "major", "inherit", "remove", "rebirthcount", "give")
+                } else if (Set.of("inspect", "editor", "perk", "major", "inherit", "remove", "rebirthcount", "give", "nospree")
                     .contains(var5)) {
                     var6 = playerNames();
                 } else if (Set.of("enable", "weight", "cooldown").contains(var5)) {
@@ -452,6 +485,8 @@ public final class CleanCommands {
             } else if (var2.length == 3) {
                 if (var5.equals("set")) {
                     var6 = List.of("0", "3", "6", "9", "12", "15");
+                } else if (var5.equals("nospree")) {
+                    var6 = List.of("on", "off");
                 } else if (var5.equals("give")) {
                     var6 = List.of("spree", "crafted", "sigil", "crafted_spree", "fate_sigil");
                 } else if (var5.equals("major")) {

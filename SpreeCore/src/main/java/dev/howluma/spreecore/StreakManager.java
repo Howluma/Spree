@@ -358,9 +358,11 @@ public final class StreakManager implements Listener {
             var3.deaths++;
             long now = System.currentTimeMillis();
             long protectedMinutes = RecentDeath.minutes(this.c());
-            boolean recentlyDied = var6 != null
-                && this.c().getBoolean("spree.anti-farm.enabled", true)
-                && RecentDeath.protects(var3, this.get(var6), protectedMinutes, now);
+            boolean antiFarm = this.c().getBoolean("spree.anti-farm.enabled", true);
+            boolean recentlyDied = var6 != null && antiFarm && RecentDeath.protects(var3, this.get(var6), protectedMinutes, now);
+            // These two rules work without telling anyone.
+            boolean silent = var3.givesNoSpree
+                || antiFarm && NoArmorProtection.protects(var2, var3, NoArmorProtection.seconds(this.c()), now);
             RecentDeath.died(var3, now);
             if (this.c().getBoolean("spree.death-processing.log-transitions", false)) {
                 EntityDamageEvent var7 = var2.getLastDamageCause();
@@ -409,7 +411,7 @@ public final class StreakManager implements Listener {
 
                 this.plugin.data().dirty();
                 if (var6 == null) {
-                    if (var5 > 0) {
+                    if (var5 > 0 && !var3.givesNoSpree) {
                         this.dropToken(var2, 1);
                     }
 
@@ -424,7 +426,7 @@ public final class StreakManager implements Listener {
                 } else {
                     PlayerDataStore.Profile var13 = this.get(var6);
                     var13.kills++;
-                    boolean var16 = !recentlyDied && this.eligibleKill(var13, var2.getUniqueId(), var5);
+                    boolean var16 = !silent && !recentlyDied && this.eligibleKill(var13, var2.getUniqueId(), var5);
                     int var18 = 0;
                     if (var16) {
                         var18 = Math.min(1, 15 - SeasonProgress.level(var13.streak));
@@ -437,9 +439,9 @@ public final class StreakManager implements Listener {
                         } else {
                             SpreeLore.spreeTaken(var6, var2);
                         }
-                    } else if (recentlyDied) {
+                    } else if (recentlyDied && !silent) {
                         Text.action(var6, "&cNo Spree: &f" + var2.getName() + " &calready died in the past " + protectedMinutes + " minutes");
-                    } else {
+                    } else if (!silent) {
                         Text.action(var6, "&cNo Spree earned (anti-farm protection)");
                     }
 
@@ -525,7 +527,9 @@ public final class StreakManager implements Listener {
             );
         } else {
             int var3 = this.streak(var1);
-            if (var3 <= 0) {
+            if (this.get(var1).givesNoSpree) {
+                return new StreakManager.WithdrawalResult(false, "You cannot withdraw Spree.", 0, var3);
+            } else if (var3 <= 0) {
                 return new StreakManager.WithdrawalResult(false, "You need a positive Spree to withdraw Spree.", 0, var3);
             } else {
                 return var2 > 0 && var2 <= var3

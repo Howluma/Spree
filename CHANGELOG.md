@@ -1,5 +1,21 @@
 # Changelog
 
+## SpreeCore 3.93 (2026-12-28)
+
+### Kills that give no Spree
+
+- Admins can choose players who never give Spree: /spreeadmin nospree <player> [on|off], or the new button in the player editor (/spreeadmin, Players). /spreeadmin nospree shows the list. It works for offline players too and is saved with the player data.
+- Killing a chosen player gives nothing, no Spree drops when they die without a killer, and they cannot use /spree withdraw. They still gain Spree from kills and lose it on death. Spree items they already carry still drop.
+- A player who wore no armor at all for over a minute gives no Spree. One piece of armor is enough to count as armored. Elytra, heads and pumpkins are no armor. The minute starts again after a respawn, and putting on armor ends the protection at once.
+- Neither rule shows a message to players when a kill gives nothing, and /help does not mention them.
+- New setting spree.anti-farm.no-armor-seconds (60), also under Progression & Rules in the admin menu. 0 turns it off. An existing config.yml works without adding it.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.92. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: NoArmorProtection.java (new), StreakManager.java, PlayerDataStore.java, CleanProfiles.java, CleanCommands.java, SeasonAdmin.java, SpreeCorePlugin.java, config.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.92 (2026-12-28)
 
 ### Less server lag

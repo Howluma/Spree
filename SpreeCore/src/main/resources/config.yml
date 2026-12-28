@@ -30,6 +30,8 @@ spree:
     same-victim-cooldown-seconds: 1800
     # A player who died in the past 15 minutes gives no Spree, except to players they damaged since. 0 turns this and the tab list symbol off.
     recent-death-minutes: 15
+    # A player who wore no armor at all for longer than this gives no Spree. 0 turns this off.
+    no-armor-seconds: 60
   revenge:
     enabled: false
 display:

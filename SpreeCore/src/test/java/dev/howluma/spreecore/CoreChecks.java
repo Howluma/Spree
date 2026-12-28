@@ -338,6 +338,13 @@ public final class CoreChecks {
         check(once == 1);
     }
 
+    private static void noArmor() {
+        check(!NoArmorProtection.expired(0, 60, 1_000_000) && !NoArmorProtection.expired(1000, 60, 61000));
+        check(NoArmorProtection.expired(1000, 60, 61001) && !NoArmorProtection.expired(1000, 0, 61001));
+        check(NoArmorProtection.armor("TURTLE_HELMET") && NoArmorProtection.armor("LEATHER_BOOTS"));
+        check(!NoArmorProtection.armor("ELYTRA") && !NoArmorProtection.armor("CARVED_PUMPKIN") && !NoArmorProtection.armor("AIR"));
+    }
+
     private static void recentDeath() {
         var victim = new PlayerDataStore.Profile(new UUID(0, 1));
         var killer = new PlayerDataStore.Profile(new UUID(0, 2));
@@ -348,13 +355,14 @@ public final class CoreChecks {
         check(RecentDeath.protects(victim, killer, 15, start + 15 * minute - 1));
         check(!RecentDeath.protects(victim, killer, 15, start + 15 * minute) && !RecentDeath.active(victim, 0, start));
         victim.damagedSinceDeath.add(killer.id);
+        victim.givesNoSpree = true;
         check(!RecentDeath.protects(victim, killer, 15, start + minute) && RecentDeath.active(victim, 15, start + minute));
         try {
             var file = java.nio.file.Files.createTempFile("spree-profiles", ".properties").toFile();
             CleanProfiles.save(file, Map.of(victim.id, victim), reason -> { throw new AssertionError(reason); });
             var loaded = new HashMap<UUID, PlayerDataStore.Profile>();
             CleanProfiles.load(file, loaded);
-            check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).damagedSinceDeath.equals(Set.of(killer.id)));
+            check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).givesNoSpree && loaded.get(victim.id).damagedSinceDeath.equals(Set.of(killer.id)));
         } catch (java.io.IOException error) {
             throw new AssertionError(error);
         }
@@ -523,6 +531,7 @@ public final class CoreChecks {
         help();
         saving();
         recentDeath();
+        noArmor();
         System.out.println("SpreeCore checks passed: " + checked);
     }
 }

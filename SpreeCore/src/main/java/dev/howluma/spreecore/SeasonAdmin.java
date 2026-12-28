@@ -354,6 +354,21 @@ final class SeasonAdmin {
                     List.of("View inherited upgrades", "Use inherit/remove commands to edit"),
                     () -> inherited(var0, var1, 0)
                 );
+                PlayerDataStore.Profile profile = (PlayerDataStore.Profile)Season3.profile(var1);
+                Season3.btn(
+                    var5,
+                    49,
+                    profile.givesNoSpree ? "toggle_off" : "toggle_on",
+                    profile.givesNoSpree ? "§cGives no Spree" : "§aGives Spree",
+                    profile.givesNoSpree ? "GRAY_DYE" : "LIME_DYE",
+                    List.of("§7Kills, deaths and /spree withdraw", "§eClick to change"),
+                    () -> {
+                        if (allowed(var0)) {
+                            CleanCommands.setNoSpree(var0, profile, !profile.givesNoSpree);
+                            editor(var0, var1, 0);
+                        }
+                    }
+                );
                 Season3.btn(var5, 51, "back", "Back", "ARROW", List.of(), () -> CleanCommands.adminMenu(var0));
                 Season3.show(var0, var5);
             }
