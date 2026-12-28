@@ -1,5 +1,7 @@
 package dev.howluma.spreecore.trades;
 
+import dev.howluma.spreecore.SpreeUpdate206;
+import dev.howluma.spreecore.rules.SpreeRulesModule;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -138,6 +140,12 @@ public final class TradeMigrationPlan207 {
                 && base(var4[2]).equals("CUSTOM_ITEM")
                 && !Set.of("POTION", "SPLASH_POTION", "LINGERING_POTION").contains(var8.getType().name())) {
                 throw new IllegalArgumentException("Potion definition did not resolve to a potion");
+            }
+
+            // Sell the potion that players may use, or the item rules and this plan would keep changing each other's offer.
+            SpreeRulesModule rules = SpreeUpdate206.rules();
+            if (rules != null) {
+                rules.normalizer().normalizeInvisibility(var8);
             }
 
             ItemMeta var9 = var8.getItemMeta();

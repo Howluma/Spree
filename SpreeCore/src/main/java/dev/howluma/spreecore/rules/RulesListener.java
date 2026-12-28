@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.enchantments.EnchantmentOffer;
 import org.bukkit.entity.Item;
@@ -19,6 +20,7 @@ import org.bukkit.entity.ThrownPotion;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.enchantment.PrepareItemEnchantEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -44,7 +46,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.inventory.BrewerInventory;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 public final class RulesListener implements Listener {
@@ -277,7 +281,7 @@ public final class RulesListener implements Listener {
                 this.plugin.controller().schedule(event.getPlayer());
                 this.plugin
                     .controller()
-                    .notify(event.getPlayer(), "Strength potion updated. Drink it again to use Strength I.");
+                    .notify(event.getPlayer(), "Potion updated to Spree's rules. Drink it again.");
             }
         }
     }
@@ -287,8 +291,31 @@ public final class RulesListener implements Listener {
         if (event.getEntity() instanceof ThrownPotion potion) {
             ItemStack item = potion.getItem();
             if (this.plugin.normalizer().normalize(item)) {
-                potion.setItem(item);
+                if (item.getType() == Material.POTION) {
+                    // Nothing that must be drunk can fly. The thrower keeps it, and it changes right away.
+                    event.setCancelled(true);
+                    if (potion.getShooter() instanceof Player player) {
+                        this.plugin.controller().schedule(player);
+                        this.plugin.controller().notify(player, "Invisibility potions can only be drunk.");
+                    }
+                } else {
+                    potion.setItem(item);
+                }
             }
+        }
+    }
+
+    /** A dispenser keeps a thrown potion that is now drinkable, and gives the changed one at the next signal. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDispense(BlockDispenseEvent event) {
+        ItemStack item = event.getItem();
+        if (this.plugin.normalizer().normalizeInvisibility(item)) {
+            event.setCancelled(true);
+            Bukkit.getScheduler().runTask(this.plugin.host(), () -> {
+                if (event.getBlock().getState(false) instanceof InventoryHolder holder) {
+                    this.normalizeInventory(holder.getInventory());
+                }
+            });
         }
     }
 
@@ -303,12 +330,30 @@ public final class RulesListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBrew(BrewEvent event) {
         List<ItemStack> results = event.getResults();
+        boolean changed = false;
 
         for (int i = 0; i < results.size(); i++) {
             ItemStack item = InventoryController.copy(results.get(i));
             if (this.plugin.normalizer().normalize(item)) {
                 results.set(i, item);
+                changed = true;
             }
+        }
+
+        // Redstone and gunpowder do nothing to an Invisibility potion. Without this the stand would use them all up.
+        BrewerInventory stand = event.getContents();
+        if (changed && !InventoryController.empty(stand.getIngredient())) {
+            for (int i = 0; i < results.size(); i++) {
+                ItemStack before = stand.getItem(i);
+                if (!InventoryController.empty(before) && !before.equals(results.get(i))) {
+                    return;
+                }
+            }
+
+            event.setCancelled(true);
+            ItemStack ingredient = stand.getIngredient();
+            stand.setIngredient(null);
+            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation().add(0.5, 1.0, 0.5), ingredient);
         }
     }
 

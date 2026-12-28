@@ -46,9 +46,10 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
     public void configure() {
         FileConfiguration config = this.host.getConfig();
         int seconds = config.getInt("item-rules.strength.duration-seconds", 480);
+        int invisibility = config.getInt("item-rules.invisibility.duration-seconds", 180);
         int minimum = config.getInt("item-rules.sharpness.minimum-level-to-convert", 1);
         int target = config.getInt("item-rules.sharpness.target-level", 5);
-        if (seconds > 0 && seconds <= 107374182 && minimum >= 1 && target >= 1 && target <= 255) {
+        if (seconds > 0 && seconds <= 107374182 && invisibility >= 0 && invisibility <= 107374182 && minimum >= 1 && target >= 1 && target <= 255) {
             Map<Material, Integer> caps = new EnumMap<>(Material.class);
             caps.put(Material.TOTEM_OF_UNDYING, config.getInt("item-rules.limits.TOTEM_OF_UNDYING", 1));
             caps.put(Material.COBWEB, config.getInt("item-rules.limits.COBWEB", 64));
@@ -57,7 +58,7 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
             caps.put(Material.EXPERIENCE_BOTTLE, config.getInt("item-rules.limits.EXPERIENCE_BOTTLE", 64));
             caps.put(Material.TIPPED_ARROW, config.getInt("item-rules.limits.TIPPED_ARROW", 16));
             CarryPolicy nextPolicy = new CarryPolicy(caps, config.getBoolean("item-rules.count-contained-items", true));
-            ItemNormalizer nextNormalizer = new ItemNormalizer(seconds * 20, minimum, target);
+            ItemNormalizer nextNormalizer = new ItemNormalizer(seconds * 20, invisibility * 20, minimum, target);
             InventoryController nextController = new InventoryController(
                 this,
                 nextNormalizer,
@@ -151,6 +152,13 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
             if (!sub.equals("reload")) {
                 sender.sendMessage("SpreeCore item rules | " + this.controller.limitsText(sender));
                 sender.sendMessage("Existing Sharpness becomes V. Strength II potion items become Strength I (8:00 base).");
+                int invisibility = this.host.getConfig().getInt("item-rules.invisibility.duration-seconds", 180);
+                if (invisibility > 0) {
+                    sender.sendMessage(
+                        String.format(Locale.ROOT, "Invisibility potions can only be drunk and last %d:%02d.", invisibility / 60, invisibility % 60)
+                    );
+                }
+
                 sender.sendMessage("Excess carried items drop at your location. Offhand, cursor and carried containers count.");
                 if (sender.hasPermission("spree.admin")) {
                     sender.sendMessage("Older saved overflow is still recoverable with /spreerules claim <player>.");

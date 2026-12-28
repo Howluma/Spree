@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 9
+version: 10
 pages:
 - title: Commands
   sections:
@@ -75,6 +75,7 @@ pages:
     - 'Weapons: &fSharpness V'
     - 'Armor: &fdiamond &7with &fProtection III'
     - 'Potions: &fStrength I&7, lasting 8 minutes'
+    - 'Invisibility: &fdrink only&7, lasting 3 minutes'
     - 'All players have &f+1 &7base attack damage'
     - 'Spears have &fno minimum range'
   - title: CARRY LIMITS

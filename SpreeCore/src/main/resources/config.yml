@@ -80,6 +80,9 @@ privileges:
 item-rules:
   strength:
     duration-seconds: 480
+  invisibility:
+    # Every Invisibility potion becomes a drinkable one with this time. 0 leaves them alone.
+    duration-seconds: 180
   sharpness:
     minimum-level-to-convert: 1
     target-level: 5

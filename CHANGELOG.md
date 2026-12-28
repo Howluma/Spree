@@ -1,5 +1,25 @@
 # Changelog
 
+## SpreeCore 3.96 (2026-12-28)
+
+### Invisibility potions
+
+- Every Invisibility potion becomes a drinkable one that lasts 3:00. This covers splash, lingering and 8:00 potions, new ones and those that players already have.
+- Existing potions change in inventories, ender chests, shulker boxes and bundles, on the ground, and in chests when somebody opens them.
+- Brewing always gives the drinkable 3:00 potion. Redstone and gunpowder do nothing to it, so the brewing stand gives them back.
+- Villagers sell the drinkable potion, also when TradeManager is configured with a splash or 8:00 one. Villagers that already have the old offer change once.
+- A dispenser does not throw an old splash potion. It keeps it, changes it, and drops the drinkable one at the next signal.
+- A custom name or lore with "Splash", "Lingering" or a time is corrected. Other effects on the same potion stay.
+- Tipped arrows of Invisibility stay as they are. New ones cannot be crafted, because they need a lingering potion.
+- New setting item-rules.invisibility.duration-seconds (180), also under Progression & Rules in the admin menu. 0 leaves Invisibility potions alone. An existing config.yml works without adding it.
+- The Kit page of /help has the new rule. A help.yml that was edited by hand is kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.95. The resource pack did not change since 3.81. To go back, use the older JAR. Potions that were already changed stay changed.
+
+Tested on a Purpur 1.21.11 server with simulated players and a stand-in for TradeManager. Not tried with a real game client.
+
+Files: ItemNormalizer.java, RulesListener.java, SpreeRulesModule.java, TradeMigrationPlan207.java, SeasonSettings.java, SpreeHelp.java, config.yml, help.yml, plus version numbers.
+
 ## SpreeCore 3.95 (2026-12-28)
 
 ### Alerts for admins

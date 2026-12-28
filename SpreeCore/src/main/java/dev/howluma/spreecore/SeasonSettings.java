@@ -50,6 +50,7 @@ final class SeasonSettings {
                 "privileges.enchanted-apple-cooldown-seconds",
                 "privileges.enchanted-apple-max-effect-seconds",
                 "item-rules.strength.",
+                "item-rules.invisibility.",
                 "item-rules.sharpness.",
                 "enchanting."
             )

@@ -4,6 +4,8 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.ShulkerBox;
@@ -25,13 +27,19 @@ public final class ItemNormalizer {
     private static final int LONG_STRENGTH_TICKS = 9600;
     private static final int MAX_DEPTH = 16;
     private static final int MAX_VISITED_ITEMS = 4096;
+    private static final int INVISIBILITY_TICKS = 3600;
+    private static final Pattern THROWN = Pattern.compile("\\b(?:Splash|Lingering) ");
+    private static final Pattern TIME = Pattern.compile("\\b[0-9]{1,2}:[0-9]{2}\\b");
     private final int strengthDurationTicks;
+    private final int invisibilityDurationTicks;
     private final int sharpnessMinimumLevel;
     private final int sharpnessTargetLevel;
 
-    public ItemNormalizer(int strengthDurationTicks, int sharpnessMinimumLevel, int sharpnessTargetLevel) {
-        if (strengthDurationTicks >= 1 && sharpnessMinimumLevel >= 1 && sharpnessTargetLevel >= 1) {
+    /** An invisibilityDurationTicks of 0 leaves Invisibility potions alone. */
+    public ItemNormalizer(int strengthDurationTicks, int invisibilityDurationTicks, int sharpnessMinimumLevel, int sharpnessTargetLevel) {
+        if (strengthDurationTicks >= 1 && invisibilityDurationTicks >= 0 && sharpnessMinimumLevel >= 1 && sharpnessTargetLevel >= 1) {
             this.strengthDurationTicks = strengthDurationTicks;
+            this.invisibilityDurationTicks = invisibilityDurationTicks;
             this.sharpnessMinimumLevel = sharpnessMinimumLevel;
             this.sharpnessTargetLevel = sharpnessTargetLevel;
         } else {
@@ -104,6 +112,8 @@ public final class ItemNormalizer {
             if (changed) {
                 stack.setItemMeta(meta);
             }
+
+            changed |= this.normalizeInvisibility(stack);
 
             if (convertedPotion) {
                 Float scale = stack.getData(DataComponentTypes.POTION_DURATION_SCALE);
@@ -213,6 +223,74 @@ public final class ItemNormalizer {
         }
 
         return true;
+    }
+
+    /** Every potion with Invisibility becomes a drinkable one with the configured time. Its other effects, name and tags stay. */
+    public boolean normalizeInvisibility(ItemStack stack) {
+        if (this.invisibilityDurationTicks == 0 || !isPotionBottle(stack.getType()) || !(stack.getItemMeta() instanceof PotionMeta meta)) {
+            return false;
+        }
+
+        PotionType base = meta.getBasePotionType();
+        boolean invisibleBase = base == PotionType.INVISIBILITY || base == PotionType.LONG_INVISIBILITY;
+        PotionEffect custom = meta.getCustomEffects()
+            .stream()
+            .filter(effect -> effect.getType().equals(PotionEffectType.INVISIBILITY))
+            .findFirst()
+            .orElse(null);
+        if (!invisibleBase && custom == null) {
+            return false;
+        }
+
+        // The plain potion already lasts 3 minutes. Any other time needs a custom effect.
+        boolean plain = invisibleBase && this.invisibilityDurationTicks == INVISIBILITY_TICKS;
+        Float scale = stack.getData(DataComponentTypes.POTION_DURATION_SCALE);
+        if (stack.getType() == Material.POTION
+            && (scale == null || scale == 1.0F)
+            && (plain ? base == PotionType.INVISIBILITY && custom == null
+                : !invisibleBase && custom.getDuration() == this.invisibilityDurationTicks)) {
+            return false;
+        }
+
+        if (plain) {
+            meta.setBasePotionType(PotionType.INVISIBILITY);
+            meta.removeCustomEffect(PotionEffectType.INVISIBILITY);
+        } else {
+            if (invisibleBase) {
+                meta.setBasePotionType(PotionType.WATER);
+                if (meta.getCustomPotionName() == null) {
+                    meta.setCustomPotionName("invisibility");
+                }
+            }
+
+            meta.addCustomEffect(
+                custom == null
+                    ? new PotionEffect(PotionEffectType.INVISIBILITY, this.invisibilityDurationTicks, 0)
+                    : custom.withDuration(this.invisibilityDurationTicks),
+                true
+            );
+        }
+
+        // A custom name or lore must not keep promising the old potion.
+        if (meta.hasDisplayName()) {
+            meta.displayName(this.invisibilityText(meta.displayName()));
+        }
+
+        if (meta.hasLore()) {
+            meta.lore(meta.lore().stream().map(this::invisibilityText).toList());
+        }
+
+        stack.setItemMeta(meta);
+        stack.setType(Material.POTION);
+        stack.resetData(DataComponentTypes.POTION_DURATION_SCALE);
+        return true;
+    }
+
+    private Component invisibilityText(Component line) {
+        int seconds = this.invisibilityDurationTicks / 20;
+        String time = seconds / 60 + ":" + String.format(Locale.ROOT, "%02d", seconds % 60);
+        return line.replaceText(builder -> builder.match(THROWN).replacement(""))
+            .replaceText(builder -> builder.match(TIME).replacement(time));
     }
 
     private static boolean isPotionBottle(Material material) {
