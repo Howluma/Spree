@@ -1,5 +1,26 @@
 # Changelog
 
+## SpreeCore 3.88 (2026-12-28)
+
+### Villagers are no longer converted again and again
+
+- Villagers that already have the configured TradeManager trades are left alone. Before, opening a villager changed its Spree trades to a price of 1 and stock 999999, and the trade updater changed them back straight away, on every visit.
+- A trade that TradeManager builds differently each time it reads the config (for example a random item) made SpreeCore update every loaded villager every 10 seconds. SpreeCore now recognizes such trades and keeps the one each villager has.
+- Endless stock given by another plugin no longer counts as a wrong trade.
+- Prices, items and endless stock are the same as before. Missing or wrong trades are still repaired, once.
+
+### Explosions near villagers
+
+- TNT and other explosions now also break netherrack, wool (all 16 colors) and regular stone within 100 blocks of villagers and in /spreezone zones, next to cobwebs, packed ice and TNT. Everything else there stays protected, including cobblestone, stone bricks and smooth stone.
+- Unlike cobwebs and packed ice, these blocks do not disappear over time.
+- The /help page says "most blocks" instead of "terrain". A help.yml that was edited by hand is kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players and a stand-in for TradeManager 2.0.2. Not tried with the real TradeManager, the live trade config or a real game client.
+
+Files: MerchantRules208.java, TradeManagerSync207.java, TradeMigrationPlan207.java, CombatZoneRules.java, SpreeHelp.java, help.yml, plus version numbers.
+
 ## SpreeCore 3.87 (2026-12-28)
 
 ### Lifesteal

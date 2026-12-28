@@ -61,7 +61,7 @@ public final class TradeMigrationPlan207 {
         this.disabledWorlds = List.copyOf(var2);
     }
 
-    public static TradeMigrationPlan207 load(TradeManagerBridge207 var0) {
+    public static TradeMigrationPlan207 load(TradeManagerBridge207 var0, TradeMigrationPlan207 previous) {
         TradeMigrationPlan207 var1 = new TradeMigrationPlan207(var0::identity, var0.list("General-Settings.Disabled-Worlds"));
         YamlConfiguration var2 = YamlConfiguration.loadConfiguration(var0.configPath().toFile());
 
@@ -96,6 +96,10 @@ public final class TradeMigrationPlan207 {
                     TradeMigrationPlan207.Target var25 = var1.stage(var24, var21, var0::parse);
                     if (!var22.add(var25.id)) {
                         throw new IllegalArgumentException("Duplicate custom-trade identity");
+                    }
+
+                    if (previous != null && previous.varies(var7, var25)) {
+                        var25 = var25.asVarying();
                     }
 
                     var9.add(var25);
@@ -184,7 +188,14 @@ public final class TradeMigrationPlan207 {
                 }
             }
 
-            return new TradeMigrationPlan207.Target(var1, var6, var5, var20, var16, var12);
+            // TradeManager can build another item each time it reads the same rule. Such an offer has no single right result.
+            MerchantRecipe again = Objects.requireNonNull((MerchantRecipe)var3.apply(var1), "No native recipe");
+            boolean varies = !again.getResult().equals(var7.getResult());
+            if (!again.getIngredients().equals(var7.getIngredients())) {
+                var16 = false;
+            }
+
+            return new TradeMigrationPlan207.Target(var1, var6, var5, var20, var16, varies, var12);
         } else {
             throw new IllegalArgumentException("No native trade identity");
         }
@@ -229,6 +240,18 @@ public final class TradeMigrationPlan207 {
         return var1 != null && this.targets.containsKey(var1.getKey().getKey());
     }
 
+    /** Whether this is a configured offer that reconcile keeps as configured, so nothing else may change its price or result. */
+    public boolean manages(Villager villager, MerchantRecipe offer) {
+        List<Target> known = this.targets.get(villager.getProfession().getKey().getKey());
+        String id = known == null || known.isEmpty() ? null : tag(offer.getResult(), TRADE_ID);
+        return id != null
+            && known.stream().anyMatch(target -> target.stable && target.level <= villager.getVillagerLevel() && target.id.equals(id));
+    }
+
+    private boolean varies(String profession, TradeMigrationPlan207.Target now) {
+        return this.targets.getOrDefault(profession, List.of()).stream().anyMatch(old -> old.varies && old.rule.equals(now.rule));
+    }
+
     public List<String> problems() {
         return List.copyOf(this.problems);
     }
@@ -253,7 +276,8 @@ public final class TradeMigrationPlan207 {
                         || !var7.id.equals(var8.id)
                         || var7.guaranteed != var8.guaranteed
                         || var7.stable != var8.stable
-                        || var7.stable && !sameRecipe(var7.prototype, var8.prototype)) {
+                        || var7.varies != var8.varies
+                        || var7.stable && !sameRecipe(var7.prototype, updated(var7.prototype, var8, true))) {
                         return false;
                     }
                 }
@@ -346,7 +370,7 @@ public final class TradeMigrationPlan207 {
                     if (!var38.stable && Objects.equals(var36, var38.id)) {
                         var27.add(var34);
                     } else {
-                        MerchantRecipe var41 = updated(var34, var38.prototype);
+                        MerchantRecipe var41 = updated(var34, var38, Objects.equals(var36, var38.id));
                         if (sameRecipe(var34, var41)) {
                             var27.add(var34);
                         } else {
@@ -512,11 +536,14 @@ public final class TradeMigrationPlan207 {
         }
     }
 
-    private static MerchantRecipe updated(MerchantRecipe var0, MerchantRecipe var1) {
+    /** The offer as configured. It keeps a larger stock, because other plugins give endless stock and that is not a wrong trade. */
+    private static MerchantRecipe updated(MerchantRecipe var0, TradeMigrationPlan207.Target target, boolean sameTrade) {
+        MerchantRecipe var1 = target.prototype;
+        int stock = Math.max(var0.getMaxUses(), var1.getMaxUses());
         MerchantRecipe var2 = new MerchantRecipe(
-            var1.getResult().clone(),
-            Math.min(var0.getUses(), var1.getMaxUses()),
-            var1.getMaxUses(),
+            (target.varies && sameTrade ? var0 : var1).getResult().clone(),
+            Math.min(var0.getUses(), stock),
+            stock,
             var1.hasExperienceReward(),
             var1.getVillagerExperience(),
             var1.getPriceMultiplier(),
@@ -625,6 +652,13 @@ public final class TradeMigrationPlan207 {
         }
     }
 
-    private record Target(String rule, String id, int level, boolean guaranteed, boolean stable, MerchantRecipe prototype) {
+    private record Target(
+        String rule, String id, int level, boolean guaranteed, boolean stable, boolean varies, MerchantRecipe prototype
+    ) {
+        TradeMigrationPlan207.Target asVarying() {
+            return this.varies
+                ? this
+                : new TradeMigrationPlan207.Target(this.rule, this.id, this.level, this.guaranteed, this.stable, true, this.prototype);
+        }
     }
 }

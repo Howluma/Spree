@@ -1,6 +1,8 @@
 package dev.howluma.spreecore.rules;
 
+import dev.howluma.spreecore.SpreeUpdate206;
 import dev.howluma.spreecore.trades.MerchantRecipeCopies207;
+import dev.howluma.spreecore.trades.TradeManagerSync207;
 import io.papermc.paper.event.player.PlayerTradeEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,6 +10,7 @@ import java.util.Objects;
 import org.bukkit.GameMode;
 import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Villager;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.ItemStack;
@@ -35,7 +38,7 @@ public final class MerchantRules208 {
         int var7 = 0;
 
         for (MerchantRecipe var9 : var5) {
-            MerchantRecipe var10 = normalize(var9, var4, var2);
+            MerchantRecipe var10 = managed(var0, var9) ? freshStock(var9) : normalize(var9, var4, var2);
             var6.add(var10);
             if (var10 != var9) {
                 var7++;
@@ -47,6 +50,24 @@ public final class MerchantRules208 {
         }
 
         return var7;
+    }
+
+    /** Configured trades keep their price and result. Changing them here made TradeManagerSync207 convert the villager on every visit. */
+    private static boolean managed(Object merchant, MerchantRecipe offer) {
+        TradeManagerSync207 trades = SpreeUpdate206.trades();
+        return trades != null && merchant instanceof Villager villager && trades.manages(villager, offer);
+    }
+
+    private static MerchantRecipe freshStock(MerchantRecipe offer) {
+        if (offer.getUses() == 0 && offer.getDemand() == 0 && offer.getSpecialPrice() == 0) {
+            return offer;
+        }
+
+        MerchantRecipe fresh = MerchantRecipeCopies207.copy(offer);
+        fresh.setUses(0);
+        fresh.setDemand(0);
+        fresh.setSpecialPrice(0);
+        return fresh;
     }
 
     private static MerchantRecipe normalize(MerchantRecipe var0, boolean var1, ItemNormalizer var2) {
@@ -115,7 +136,7 @@ public final class MerchantRules208 {
     }
 
     public static void acquire(VillagerAcquireTradeEvent var0) {
-        if (!var0.isCancelled()) {
+        if (!var0.isCancelled() && !managed(var0.getEntity(), var0.getRecipe())) {
             MerchantRecipe var1 = var0.getRecipe();
             MerchantRecipe var2 = normalize(var1, true, null);
             if (var2 != var1) {

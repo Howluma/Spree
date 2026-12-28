@@ -18,6 +18,7 @@ import java.util.Map.Entry;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -89,6 +90,11 @@ public final class CombatZoneRules implements Listener, TabExecutor {
         return var0 == Material.COBWEB || var0 == Material.PACKED_ICE;
     }
 
+    /** Blocks that explosions still break near villagers and in combat zones. Only the disposable ones also disappear over time. */
+    private static boolean breakable(Material type) {
+        return disposable(type) || type == Material.NETHERRACK || type == Material.STONE || Tag.WOOL.isTagged(type);
+    }
+
     private boolean protectedAt(Location var1, CombatZoneRules.Villagers var2) {
         CombatZoneRules.Pos var3 = CombatZoneRules.Pos.of(var1);
 
@@ -109,7 +115,7 @@ public final class CombatZoneRules implements Listener, TabExecutor {
         if (!var2.isEmpty()) {
             CombatZoneRules.Villagers var3 = new CombatZoneRules.Villagers();
             boolean var4 = this.protectedAt(var1, var3);
-            var2.removeIf(var3x -> !disposable(var3x.getType()) && (var4 || this.protectedAt(center(var3x), var3)));
+            var2.removeIf(var3x -> !breakable(var3x.getType()) && (var4 || this.protectedAt(center(var3x), var3)));
         }
     }
 

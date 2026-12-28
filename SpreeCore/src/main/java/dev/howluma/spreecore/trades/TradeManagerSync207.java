@@ -107,7 +107,7 @@ public final class TradeManagerSync207 implements Listener, CommandExecutor, Tab
                     this.bridge = new TradeManagerBridge207(installed);
                 }
 
-                TradeMigrationPlan207 candidate = TradeMigrationPlan207.load(this.bridge);
+                TradeMigrationPlan207 candidate = TradeMigrationPlan207.load(this.bridge, this.plan);
                 boolean changed = this.plan == null || !this.plan.sameConfiguration(candidate);
                 this.plan = candidate;
                 this.status = "Automatic existing-villager migration is active";
@@ -531,6 +531,15 @@ public final class TradeManagerSync207 implements Listener, CommandExecutor, Tab
             this.lastWarning = message;
             this.host.getLogger().log(Level.WARNING, message, cause);
         }
+    }
+
+    /** Whether this offer is a configured Spree trade that must keep its configured price and result. */
+    public boolean manages(Villager villager, MerchantRecipe offer) {
+        return !this.closed
+            && this.plan != null
+            && this.bridge != null
+            && this.plan.manages(villager, offer)
+            && !this.bridge.shouldSkip(villager);
     }
 
     public String status() {
