@@ -1,5 +1,20 @@
 # Changelog
 
+## SpreeCore 3.98 (2026-12-28)
+
+### Missing custom trades on villagers
+
+- Masons get iron ingots, gold ingots and obsidian again, and cartographers get all three of their trades. SpreeCore stopped at the number in Custom-Trades-Per-Level and skipped trades whose biome was not ALL, and that also kept TradeManager from adding the rest. TradeManager uses neither for 100% trades in PERCENT mode in its free edition, so SpreeCore no longer does either.
+- With the premium edition, trades for a certain biome, weather or time are still left to TradeManager.
+- Rerolling a villager in the open trade menu showed only its vanilla trades until the menu was opened again. This affected every villager with custom trades, such as butchers. The custom trades now appear in the open menu right away.
+- Villagers that already exist get their missing trades once, when they are loaded. Prices and stock did not change, and the TradeManager config needs no edit.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.97. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players, the real TradeManager 2.0.2 and the live trade config, next to 3.97. SMPCore was not there, so the reroll was simulated in two ways. Not tried with a real game client.
+
+Files: TradeMigrationPlan207.java, TradeManagerSync207.java, TradeManagerBridge207.java, plus version numbers.
+
 ## SpreeCore 3.97 (2026-12-28)
 
 ### Copying armor trims

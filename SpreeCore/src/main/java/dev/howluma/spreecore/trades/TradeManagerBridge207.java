@@ -32,6 +32,7 @@ public final class TradeManagerBridge207 {
     private final Method nativeParse;
     private final Method nativeIdentity;
     private final Method nativeExclusion;
+    private final boolean conditional;
     private final Path dataFolder;
     private final Path configPath;
 
@@ -70,6 +71,7 @@ public final class TradeManagerBridge207 {
         this.nativeParse = staticMethod(utility, "t", MerchantRecipe.class, String.class);
         this.nativeIdentity = staticMethod(utility, "H", String.class, String.class);
         this.nativeExclusion = staticMethod(utility, "A", boolean.class, Entity.class);
+        this.conditional = conditional(utility);
         this.dataFolder = this.plugin.getDataFolder().toPath().toAbsolutePath().normalize();
         Field configFileField = main.getField("MAIN_CONFIG_FILE");
         if (Modifier.isStatic(configFileField.getModifiers()) && configFileField.getType() == String.class) {
@@ -89,6 +91,19 @@ public final class TradeManagerBridge207 {
         } else {
             throw new ReflectiveOperationException("Unsupported TradeManager main config field");
         }
+    }
+
+    /** Only the premium edition looks at a trade's biome, weather and time. The free one offers such a trade everywhere. */
+    private static boolean conditional(Class<?> utility) {
+        try {
+            return utility.getField("H").getBoolean(null);
+        } catch (ReflectiveOperationException | IllegalArgumentException unknown) {
+            return true;
+        }
+    }
+
+    public boolean conditional() {
+        return this.conditional;
     }
 
     public TradeManagerBridge207.Snapshot snapshot() {

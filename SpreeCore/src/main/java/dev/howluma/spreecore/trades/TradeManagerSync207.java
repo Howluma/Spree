@@ -19,6 +19,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.craftbukkit.entity.CraftVillager;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.HumanEntity;
@@ -53,6 +55,8 @@ public final class TradeManagerSync207 implements Listener, CommandExecutor, Tab
     private final JavaPlugin host;
     private final Map<UUID, Villager> pending = new LinkedHashMap<>();
     private final Map<UUID, Villager> deferred = new LinkedHashMap<>();
+    /** The offers each player with an open villager menu was last sent. */
+    private final Map<UUID, TradeManagerSync207.OpenMenu> menus = new LinkedHashMap<>();
     private final BukkitTask worker;
     private final BukkitTask poller;
     private TradeManagerBridge207 bridge;
@@ -187,7 +191,39 @@ public final class TradeManagerSync207 implements Listener, CommandExecutor, Tab
         }
     }
 
+    /**
+     * Rerolling in the trade menu gives a villager new offers while the menu stays open. Adds the custom trades to them right
+     * away and shows them to the player, who would otherwise see only the vanilla ones until the menu is opened again.
+     */
+    private void refreshMenus() {
+        if (this.closed || this.plan == null || this.menus.isEmpty()) {
+            return;
+        }
+
+        for (Entry<UUID, TradeManagerSync207.OpenMenu> entry : new ArrayList<>(this.menus.entrySet())) {
+            Villager villager = entry.getValue().villager();
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null || !villager.isValid() || !villager.equals(holder(player.getOpenInventory().getTopInventory()))) {
+                this.menus.remove(entry.getKey());
+            } else if (!entry.getValue().current()) {
+                this.migrate(villager, player);
+                this.menus.put(entry.getKey(), TradeManagerSync207.OpenMenu.of(villager));
+                var trader = ((CraftVillager)villager).getHandle();
+                var viewer = ((CraftPlayer)player).getHandle();
+                viewer.sendMerchantOffers(
+                    viewer.containerMenu.containerId,
+                    trader.getOffers(),
+                    trader.getVillagerData().level(),
+                    trader.getVillagerXp(),
+                    trader.showProgressBar(),
+                    trader.canRestock()
+                );
+            }
+        }
+    }
+
     private void drain() {
+        this.refreshMenus();
         if (!this.closed && this.plan != null && this.bridge != null) {
             for (int i = 0; i < 8 && !this.pending.isEmpty(); i++) {
                 Iterator<Entry<UUID, Villager>> iterator = this.pending.entrySet().iterator();
@@ -309,10 +345,19 @@ public final class TradeManagerSync207 implements Listener, CommandExecutor, Tab
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOpened(InventoryOpenEvent event) {
+        Villager villager = holder(event.getInventory());
+        if (villager != null) {
+            this.menus.put(event.getPlayer().getUniqueId(), TradeManagerSync207.OpenMenu.of(villager));
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onClose(InventoryCloseEvent event) {
         Villager villager = holder(event.getInventory());
         if (villager != null) {
+            this.menus.remove(event.getPlayer().getUniqueId());
             this.later(villager);
         }
     }
@@ -554,8 +599,31 @@ public final class TradeManagerSync207 implements Listener, CommandExecutor, Tab
         HandlerList.unregisterAll(this);
         this.pending.clear();
         this.deferred.clear();
+        this.menus.clear();
         this.plan = null;
         this.bridge = null;
+    }
+
+    private record OpenMenu(Villager villager, Object[] offers) {
+        static TradeManagerSync207.OpenMenu of(Villager villager) {
+            return new TradeManagerSync207.OpenMenu(villager, ((CraftVillager)villager).getHandle().getOffers().toArray());
+        }
+
+        /** New offers are new objects. Buying changes the existing ones, and the game shows that by itself. */
+        boolean current() {
+            var now = ((CraftVillager)this.villager).getHandle().getOffers();
+            if (now.size() != this.offers.length) {
+                return false;
+            }
+
+            for (int index = 0; index < this.offers.length; index++) {
+                if (now.get(index) != this.offers[index]) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
     }
 
     public record Result(boolean changed, boolean deferred, int replaced, int added, String reason) {

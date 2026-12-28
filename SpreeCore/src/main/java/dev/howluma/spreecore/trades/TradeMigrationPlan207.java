@@ -20,7 +20,6 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.bukkit.NamespacedKey;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.Villager.Profession;
 import org.bukkit.inventory.ItemStack;
@@ -53,7 +52,6 @@ public final class TradeMigrationPlan207 {
     private static final Pattern ENCHANT = Pattern.compile("([A-Z_]+)(?:\\([^)]*\\))?:(\\d+)(?:-\\d+)?");
     private static final Pattern RANGE = Pattern.compile("\\d+\\s*-\\s*\\d+");
     private final Map<String, List<TradeMigrationPlan207.Target>> targets = new LinkedHashMap<>();
-    private final Map<String, List<Integer>> caps = new LinkedHashMap<>();
     private final List<String> problems = new ArrayList<>();
     private final Function<String, String> identity;
     private final List<String> disabledWorlds;
@@ -65,37 +63,18 @@ public final class TradeMigrationPlan207 {
 
     public static TradeMigrationPlan207 load(TradeManagerBridge207 var0, TradeMigrationPlan207 previous) {
         TradeMigrationPlan207 var1 = new TradeMigrationPlan207(var0::identity, var0.list("General-Settings.Disabled-Worlds"));
-        YamlConfiguration var2 = YamlConfiguration.loadConfiguration(var0.configPath().toFile());
 
         for (String var6 : PROFESSIONS) {
             String var7 = var6.toLowerCase(Locale.ROOT);
             String var8 = "Villager-Trades." + var6 + ".";
             ArrayList var9 = new ArrayList();
-            ArrayList var10 = new ArrayList();
-
-            for (String var14 : LEVELS) {
-                String var15 = var8 + "Custom-Trades-Per-Level." + var14;
-                int var16 = var2.getInt(var15, 2);
-
-                try {
-                    String var17 = var0.string(var15);
-                    if (var17 != null) {
-                        var16 = Integer.parseInt(var17.trim());
-                    }
-                } catch (RuntimeException var18) {
-                }
-
-                var10.add(Math.max(0, var16));
-            }
-
-            var1.caps.put(var7, List.copyOf(var10));
             String var20 = var0.string(var8 + "Custom-Trade-Selection-Mode");
             boolean var21 = "PERCENT".equalsIgnoreCase(var20);
             HashSet var22 = new HashSet();
 
             for (String var24 : var0.list(var8 + "Custom-Trades")) {
                 try {
-                    TradeMigrationPlan207.Target var25 = var1.stage(var24, var21, var0::parse);
+                    TradeMigrationPlan207.Target var25 = var1.stage(var24, var21, var0.conditional(), var0::parse);
                     if (!var22.add(var25.id)) {
                         throw new IllegalArgumentException("Duplicate custom-trade identity");
                     }
@@ -116,7 +95,7 @@ public final class TradeMigrationPlan207 {
         return var1;
     }
 
-    private TradeMigrationPlan207.Target stage(String var1, boolean var2, Function<String, MerchantRecipe> var3) {
+    private TradeMigrationPlan207.Target stage(String var1, boolean var2, boolean conditional, Function<String, MerchantRecipe> var3) {
         String[] var4 = parts(var1);
         if (var4.length != 13 && var4.length != 15) {
             throw new IllegalArgumentException("Expected 13 or 15 fields");
@@ -185,9 +164,7 @@ public final class TradeMigrationPlan207 {
 
             boolean var20 = var2
                 && Double.parseDouble(var4[3].replace("%", "").trim()) == 100.0
-                && upper(var4[10]).equals("ALL")
-                && upper(var4[11]).equals("ANY")
-                && upper(var4[12]).equals("ANY");
+                && (!conditional || upper(var4[10]).equals("ALL") && upper(var4[11]).equals("ANY") && upper(var4[12]).equals("ANY"));
             boolean var16 = true;
 
             for (int var17 = 0; var17 < 3; var17++) {
@@ -266,7 +243,6 @@ public final class TradeMigrationPlan207 {
 
     public boolean sameConfiguration(TradeMigrationPlan207 var1) {
         if (var1 != null
-            && this.caps.equals(var1.caps)
             && this.disabledWorlds.equals(var1.disabledWorlds)
             && this.problems.equals(var1.problems)
             && this.targets.keySet().equals(var1.targets.keySet())) {
@@ -409,21 +385,12 @@ public final class TradeMigrationPlan207 {
                     }
                 }
 
-                int var40 = this.caps.get(var3).get(var32 - 1);
-                int var43 = 0;
-
-                for (TradeMigrationPlan207.Target var22 : var4) {
-                    if (var22.level == var32 && var28.contains(var22.id)) {
-                        var43++;
-                    }
-                }
-
+                // TradeManager gives every 100% trade in PERCENT mode. Custom-Trades-Per-Level only limits WEIGHTED mode.
                 for (TradeMigrationPlan207.Target var47 : var4) {
-                    if (var47.level == var32 && var47.guaranteed && var43 < var40 && var28.add(var47.id)) {
+                    if (var47.level == var32 && var47.guaranteed && var28.add(var47.id)) {
                         var27.add(MerchantRecipeCopies207.copy(var47.prototype));
                         remember(var25, var3, var47);
                         var30++;
-                        var43++;
                     }
                 }
             }
