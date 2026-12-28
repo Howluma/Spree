@@ -73,6 +73,7 @@ final class SeasonSettings {
             List.of(
                 "launch.",
                 "wandering-traders.",
+                "villagers.",
                 "teleport-control.spawn-enabled",
                 "teleport-control.home-enabled",
                 "trial-vaults.enabled",

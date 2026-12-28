@@ -1,7 +1,7 @@
 package dev.howluma.spreecore;
 
 public final class ZoneMath {
-    public static final int VILLAGER_RADIUS = 100;
+    public static final int VILLAGER_RADIUS = 50;
     public static final long DECAY_MILLIS = 150000L;
 
     private ZoneMath() {
@@ -16,7 +16,7 @@ public final class ZoneMath {
     }
 
     public static boolean nearby(double var0, double var2, double var4) {
-        return var0 * var0 + var2 * var2 + var4 * var4 <= 10000.0;
+        return var0 * var0 + var2 * var2 + var4 * var4 <= VILLAGER_RADIUS * VILLAGER_RADIUS;
     }
 
     public static long activeSince(boolean var0, long var1, long var3) {

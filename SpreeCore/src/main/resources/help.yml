@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 6
+version: 7
 pages:
 - title: Commands
   sections:
@@ -53,12 +53,12 @@ pages:
   - title: WORLD
     lines:
     - 'The border is &f4000 x 4000&7: &f2000 &7blocks each way from 0, 0'
-    - 'Explosions spare most blocks within &f100 blocks &7of villagers'
+    - 'Explosions spare most blocks within &f50 blocks &7of villagers'
     - 'Vaults can be opened &fagain &7with another key'
     - 'String dupers &fwork&7. Anvils &fnever break'
   - title: VILLAGERS
     lines:
-    - 'Trades &fnever run out&7. &fReroll &7them in the trade menu'
+    - 'They &fcannot be hurt&7. Trades &fnever run out &7and &freroll'
     - '&bCleric &7potions  &bArmorer &7totems'
     - '&bButcher &7honey, slime  &bMason &7stone, quartz, obsidian'
     - '&bCartographer &7wood, armor stands, signs'

@@ -1,6 +1,6 @@
-# SpreeCore 3.88
+# SpreeCore 3.89
 
-The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.88.
+The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.89.
 
 The Java files were recovered from the 3.57 plugin JAR by decompiling it, then repaired and developed further. [RECOVERY.md](RECOVERY.md) has the details.
 
@@ -43,7 +43,7 @@ For an offline build, you can point the script to an existing local Purpur 1.21.
 java Build.java --test --server "C:\Minecraft\Purpur"
 ```
 
-Output goes to `build/SpreeCore-3.88-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
+Output goes to `build/SpreeCore-3.89-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
 
 Player data, server settings, datapacks, SpreePractice and the texture pack are not in this repository.
 

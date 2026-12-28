@@ -212,6 +212,7 @@ public final class CoreChecks {
         check(SeasonLaunch.warningPassed(600500, 599500) == 600 && SeasonLaunch.warningPassed(599500, 598500) == 0);
         check(!SeasonLaunch.majorLocked(0));
         check(WanderingTraders.interval(24000, 1) == 24000 && WanderingTraders.interval(24000, 1.35) == 17778 && WanderingTraders.interval(24000, 99) == 2400);
+        check(ZoneMath.nearby(50, 0, 0) && ZoneMath.nearby(-30, 40, 0) && !ZoneMath.nearby(50.1, 0, 0) && !ZoneMath.nearby(30, 40, 1));
     }
 
     private static EnchantRolls.Entry entry(String id, int max, int weight, String... conflicts) {

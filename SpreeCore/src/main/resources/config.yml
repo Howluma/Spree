@@ -520,6 +520,9 @@ launch:
   villager-eggs: 2
   # The first major, at 0 Spree, unlocks at /start. Set true to keep it locked until grace ends.
   major-waits-for-grace-end: false
+villagers:
+  # Villagers and wandering traders take no damage. Only /kill and falling out of the world remove them.
+  immune-to-damage: true
 wandering-traders:
   # Traders with a name tag or sitting in a boat never leave.
   keep-named-or-in-boats: true

@@ -270,7 +270,7 @@ public final class LegendaryManager implements Listener {
     }
 
     private void nonlethal(LivingEntity entity, double hearts) {
-        if (!entity.isDead() && entity.isValid() && !(entity instanceof Player player && SeasonLaunch.shielded(player))) {
+        if (!entity.isDead() && entity.isValid() && !(entity instanceof Player player && SeasonLaunch.shielded(player)) && !VillagerProtection.immune(entity)) {
             entity.setHealth(Math.max(1.0, entity.getHealth() - hearts * 2.0));
         }
     }

@@ -1,5 +1,21 @@
 # Changelog
 
+## SpreeCore 3.89 (2026-12-28)
+
+### Villagers
+
+- Villagers and wandering traders take no damage from anything: players, mobs, zombies, explosions, fire, lava, falling, drowning, suffocation and so on. Lightning no longer turns villagers into witches.
+- Only /kill and falling out of the world still remove them, so they cannot get stuck below the map.
+- New setting villagers.immune-to-damage (true), also under Server Utilities in the admin menu. An existing config.yml works without adding it.
+- Explosions spare blocks within 50 blocks of villagers instead of 100. The cobwebs and packed ice that disappear near villagers use the same distance. /spreezone zones did not change.
+- The /help page has the new distance and says that villagers cannot be hurt. A help.yml that was edited by hand is kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.88. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: VillagerProtection.java (new), LegendaryManager.java, ZoneMath.java, SeasonSettings.java, SpreeCorePlugin.java, SpreeHelp.java, config.yml, help.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.88 (2026-12-28)
 
 ### Villagers are no longer converted again and again
