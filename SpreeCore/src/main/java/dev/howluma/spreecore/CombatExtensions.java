@@ -321,15 +321,44 @@ public final class CombatExtensions implements Listener {
             && enemy(attacker, victim);
     }
 
-    /** Leech: melee hits on players heal the attacker for part of the damage that really landed. */
+    /**
+     * The enemy player behind damage that came from a projectile, explosion, thrown potion or similar source. Null for
+     * damage a player deals directly: melee, Thorns and Talent or legendary abilities.
+     */
+    private static Player remoteAttacker(EntityDamageEvent event, Player victim) {
+        if (SeasonMechanics.origin(event) instanceof Player) {
+            return null;
+        }
+
+        Player owner = SeasonMechanics.ownerOfDamage(event) instanceof Player player
+            ? player
+            : ((SpreeCorePlugin)instance.plugin).combat().creditedPlayer(event);
+        return owner != null && enemy(owner, victim) ? owner : null;
+    }
+
+    /**
+     * Lifesteal from damage that really landed on a player. Leech heals for part of ordinary melee and remote damage.
+     * Remote hits also count for Bloodlust here; its melee hits are counted in Season3.offense.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void leech(EntityDamageByEntityEvent event) {
-        if (event.getEntity() instanceof Player victim && ordinaryHit(event, victim)) {
-            Player attacker = (Player)event.getDamager();
-            int copies = copies(attacker, "leech");
+    public void lifesteal(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player victim) {
             double dealt = Math.min(Season3.beforeAbs(event), victim.getHealth() + victim.getAbsorptionAmount());
-            if (copies > 0 && dealt > 0.0) {
-                Season3.restoreHealth(attacker, dealt * frac("leech.percent") * copies);
+            if (dealt > 0.0) {
+                Player remote = remoteAttacker(event, victim);
+                Player attacker = remote == null && event instanceof EntityDamageByEntityEvent hit && ordinaryHit(hit, victim)
+                    ? (Player)hit.getDamager()
+                    : remote;
+                if (attacker != null) {
+                    int copies = copies(attacker, "leech");
+                    if (copies > 0) {
+                        Season3.restoreHealth(attacker, dealt * frac("leech.percent") * copies);
+                    }
+
+                    if (remote != null) {
+                        Season3.bloodlust(remote, victim);
+                    }
+                }
             }
         }
     }

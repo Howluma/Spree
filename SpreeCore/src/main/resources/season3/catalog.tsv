@@ -3,14 +3,14 @@ P	power	Power	IRON_INGOT	+{percent} ordinary melee damage per selection		1
 P	fortitude	Fortitude	IRON_INGOT	{percent} less incoming damage per selection (multiplicative)		1
 P	agility	Agility	IRON_INGOT	+{percent} movement speed per selection		1
 P	dexterity	Dexterity	IRON_INGOT	+{percent} attack speed per selection		1
-P	restoration	Restoration	GHAST_TEAR	+{percent} healing received per selection; healing from Bloodlust and Leech is not boosted		1
+P	restoration	Restoration	GHAST_TEAR	+{percent} healing received per selection, including healing from Bloodlust, Leech and Bloodthirst		1
 P	stability	Stability	IRON_INGOT	+{percent} knockback resistance per selection		1
 P	endurance	Endurance	PAPER	{percent} less exhaustion per selection (multiplicative), so hunger and saturation last longer		1
 P	efficiency	Efficiency	IRON_INGOT	+{percent} mining speed per selection		1
 P	preservation	Preservation	IRON_INGOT	{percent} less durability loss per selection (multiplicative), including armor		1
 P	insight	Insight	AMETHYST_SHARD	+{percent} experience gained per selection		1
 P	reach	Reach	STICK	+{blocks} of melee reach per selection; block reach unchanged		1
-P	leech	Leech	GHAST_TEAR	Ordinary melee hits on players heal {percent} of the damage dealt per selection; up to {#max} copies		1
+P	leech	Leech	GHAST_TEAR	Ordinary melee, projectile and explosion damage to players heals you for {percent} of the damage dealt per selection; up to {#max} copies		1
 P	piercing	Piercing	FLINT	Ordinary melee hits deal {percent} more damage to absorption hearts per selection		1
 P	explosive_power	Explosive Power	GUNPOWDER	+{percent} explosion damage to other players per selection; damage caps still apply		1
 P	recovery	Recovery	CLOCK	{percent} shorter Talent cooldowns per selection (multiplicative); mace smash cooldown unchanged		1
@@ -59,7 +59,7 @@ I	rebound	Blastlift	GUNPOWDER	Your own TNT launches you {propulsion} harder; sel
 I	disruptor	Disruptor	IRON_INGOT	Your crossbow arrows ignore {percent} of armor toughness and {defense} of armor points		1
 I	bulwark	Bulwark	GOLD_NUGGET	Your absorption hearts absorb {percent} more damage		1
 T	combo_breaker	Combo Breaker	IRON_INGOT	{#hits} ordinary melee hits in a row on the same player, each within {window} of the last, make the final hit deal {damage} more; being hit back resets the count; 16s cooldown		1
-T	bloodlust	Bloodlust	RED_DYE	{#hits} fully charged ordinary melee hits on the same player, each within {window} of the last, heal {heal}; 16s cooldown		1
+T	bloodlust	Bloodlust	RED_DYE	{#hits} hits on the same player, each within {window} of the last, heal {heal}; counts fully charged ordinary melee hits, projectiles and explosions; 16s cooldown		1
 T	momentum	Momentum	FEATHER	Your next ordinary melee hit within {window} of launching yourself with a wind charge, Riptide or Lunge deals {damage} more; 12s cooldown		1
 T	concussive_blow	Concussive Blow	IRON_INGOT	A fully charged critical axe hit inflicts Slowness {slowness} and Weakness {weakness} for {duration}; 20s cooldown		1
 T	riposte	Riposte	IRON_INGOT	Your next ordinary melee hit within {window} of blocking one with your shield deals {damage} more; 12s cooldown		1

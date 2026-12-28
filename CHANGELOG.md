@@ -1,5 +1,22 @@
 # Changelog
 
+## SpreeCore 3.87 (2026-12-28)
+
+### Lifesteal
+
+- Restoration (+5% healing received per copy) now also boosts Bloodlust, Leech and the Blood Butcherer's Bloodthirst. Before, these three ignored it. Healing that Overflow stores from Bloodlust and Leech gets the bonus too.
+- Leech now also heals from projectiles (arrows, tridents, wind charges, harming potions), TNT, TNT minecarts, end crystals, respawn anchors and beds. It uses the damage that really landed, after armor, shields and caps.
+- These hits also count for Bloodlust, one per hit, and can be mixed with melee hits. Ordinary melee hits still need to be fully charged.
+- Not changed: maces, spears and legendary weapons in melee, Thorns, and the extra damage of Harpoon and Laceration still give no Leech or Bloodlust. Damage to yourself or teammates never heals.
+- With Restoration, Bloodthirst can go above its limit of 1 heart per hit by the same percentage.
+- The three descriptions say this.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: CombatExtensions.java, Season3.java, CombatManager.java, BloodButcherTierBridge.java, Season14Absorption.java, SeasonTalentBalance.java, catalog.tsv, plus version numbers.
+
 ## SpreeCore 3.86 (2026-12-27)
 
 ### TNT minecart cover

@@ -923,8 +923,15 @@ public final class Season3 {
         return num(maybe(var0, "getAttackCooldown")) >= 0.9;
     }
 
+    /** What healing is multiplied by for this player: 1 plus the bonus of every Restoration copy. */
+    static double healingFactor(Object player) {
+        return 1.0 + SeasonTalentBalance.d("restoration.percent", 0.01, 0.0) * copies(player, "restoration");
+    }
+
+    /** Heals directly, without a healing event, so Restoration and Overflow are applied here. */
     static void restoreHealth(Object var0, double var1) {
         if (!yes(call(var0, "isDead"))) {
+            var1 *= healingFactor(var0);
             double health = num(call(var0, "getHealth")) + var1;
             double maximum = attribute(var0, "MAX_HEALTH");
             call(var0, "setHealth", Math.min(maximum, health));
@@ -970,6 +977,17 @@ public final class Season3 {
         }
     }
 
+    /** Counts one hit for Bloodlust and heals the attacker when the combo is complete. */
+    static void bloodlust(Object attacker, Object victim) {
+        if (ready(attacker, "bloodlust")
+            && combo(attacker, victim, "bloodlust", SeasonTalentBalance.i("bloodlust.window", 1000.0, 0.0))
+                >= SeasonTalentBalance.i("bloodlust.hits", 1.0, 0.0)
+            && proc(attacker, "bloodlust", 16)) {
+            restoreHealth(attacker, SeasonTalentBalance.d("bloodlust.heal", 2.0, 0.0));
+            resetCombo(attacker, "bloodlust");
+        }
+    }
+
     static void offense(Object var0) {
         if (!CombatExtensions.bashAttack(var0)) {
             Object var1 = call(var0, "getDamager");
@@ -1001,13 +1019,7 @@ public final class Season3 {
                     }
 
                     if (charged(var1)) {
-                        if (ready(var1, "bloodlust")
-                            && combo(var1, var2, "bloodlust", SeasonTalentBalance.i("bloodlust.window", 1000.0, 0.0))
-                                >= SeasonTalentBalance.i("bloodlust.hits", 1.0, 0.0)
-                            && proc(var1, "bloodlust", 16)) {
-                            restoreHealth(var1, SeasonTalentBalance.d("bloodlust.heal", 2.0, 0.0));
-                            resetCombo(var1, "bloodlust");
-                        }
+                        bloodlust(var1, var2);
 
                         if (ready(var1, "siphon")
                             && combo(var1, var2, "siphon", SeasonTalentBalance.i("siphon.window", 1000.0, 0.0))

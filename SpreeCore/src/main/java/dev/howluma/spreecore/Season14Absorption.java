@@ -160,10 +160,7 @@ final class Season14Absorption {
                     ? tick
                     : Season3.integer(Season3.call(effect, "getDuration"));
                 if (interval <= 0 || time % interval == 0) {
-                    overflow(
-                        player,
-                        1.0 + SeasonTalentBalance.d("restoration.percent", 0.01, 0.0) * Season3.copies(player, "restoration")
-                    );
+                    overflow(player, Season3.healingFactor(player));
                 }
             }
         }

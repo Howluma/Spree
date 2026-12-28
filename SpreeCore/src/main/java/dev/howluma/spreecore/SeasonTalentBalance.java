@@ -431,7 +431,7 @@ public final class SeasonTalentBalance {
         field("preservation.percent", "Durability preservation", 5.0, 0.0, 20.0, 1.0, "%");
         field("insight.percent", "Experience gained", 5.0, 0.0, 100.0, 1.0, "%");
         field("alchemy.percent", "Beneficial potion duration", 5.0, 0.0, 100.0, 1.0, "%");
-        field("leech.percent", "Melee damage returned as health", 6.0, 0.0, 100.0, 1.0, "%");
+        field("leech.percent", "Damage returned as health", 6.0, 0.0, 100.0, 1.0, "%");
         field("leech.max", "Most copies that count", 5.0, 1.0, 15.0, 1.0, "");
         field("piercing.percent", "Extra melee damage to absorption", 10.0, 0.0, 100.0, 1.0, "%");
         field("explosive_power.percent", "Explosion damage", 5.0, 0.0, 100.0, 1.0, "%");

@@ -569,6 +569,7 @@ public final class BloodButcherTierBridge {
                     number(var6, "legendary.weapons.butcherer.bloodthirst-fraction", 0.05),
                     number(var6, "legendary.weapons.butcherer.bloodthirst-max-hearts-per-hit", 1.0)
                 );
+                var13 = Math.min(var13 * Season3.healingFactor(var3), maxHealth(var3) - var11);
                 if (var13 > 1.0E-5) {
                     invoke(var3, "setHealth", var11 + var13);
                     BloodButcherFeedback.bloodthirst(

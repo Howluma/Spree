@@ -269,6 +269,18 @@ public final class CombatManager implements Listener {
         }
     }
 
+    /** The player who gets credit for this damage, including end crystals, respawn anchors and beds, or null. */
+    Player creditedPlayer(EntityDamageEvent event) {
+        UUID owner = null;
+        if (event instanceof EntityDamageByEntityEvent hit) {
+            owner = this.attacker(hit);
+        } else if (event.getCause() == DamageCause.BLOCK_EXPLOSION) {
+            owner = this.nearbyBlastOwner(event.getEntity().getLocation(), 12.0);
+        }
+
+        return owner == null ? null : Bukkit.getPlayer(owner);
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onAttemptMaceSmash(EntityAttemptSmashAttackEvent event) {
         if (!LegendaryExpansion.bypassMace(event)) {
