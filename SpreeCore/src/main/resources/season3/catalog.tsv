@@ -1,0 +1,120 @@
+P	vitality	Vitality	GOLD_NUGGET	+{hearts} of maximum health per selection		1
+P	power	Power	IRON_INGOT	+{percent} ordinary melee damage per selection		1
+P	fortitude	Fortitude	IRON_INGOT	{percent} less incoming damage per selection (multiplicative)		1
+P	agility	Agility	IRON_INGOT	+{percent} movement speed per selection		1
+P	dexterity	Dexterity	IRON_INGOT	+{percent} attack speed per selection		1
+P	restoration	Restoration	GHAST_TEAR	+{percent} healing received per selection, including healing from Bloodlust, Leech and Bloodthirst		1
+P	stability	Stability	IRON_INGOT	+{percent} knockback resistance per selection		1
+P	endurance	Endurance	PAPER	{percent} less exhaustion per selection (multiplicative), so hunger and saturation last longer		1
+P	efficiency	Efficiency	IRON_INGOT	+{percent} mining speed per selection		1
+P	preservation	Preservation	IRON_INGOT	{percent} less durability loss per selection (multiplicative), including armor		1
+P	insight	Insight	AMETHYST_SHARD	+{percent} experience gained per selection		1
+P	reach	Reach	STICK	+{blocks} of melee reach per selection; block reach unchanged		1
+P	leech	Leech	GHAST_TEAR	Ordinary melee, projectile and explosion damage to players heals you for {percent} of the damage dealt per selection; up to {#max} copies		1
+P	piercing	Piercing	FLINT	Ordinary melee hits deal {percent} more damage to absorption hearts per selection		1
+P	explosive_power	Explosive Power	GUNPOWDER	+{percent} explosion damage to other players per selection; damage caps still apply		1
+P	recovery	Recovery	CLOCK	{percent} shorter Talent cooldowns per selection (multiplicative); mace smash cooldown unchanged		1
+P	alchemy	Alchemist	PAPER	+{percent} beneficial potion duration per selection		1
+P	scale	Scale	PAPER	{percent} smaller player size per selection (multiplicative); up to {#max} copies		1
+P	swiftness	Swiftness	FEATHER	+{percent} sneaking and land-crawling speed per selection; swimming unaffected		1
+P	consumption	Consumption	PRISMARINE_CRYSTALS	+{percent} eating and drinking speed per selection		1
+P	guard_recovery	Guard Recovery	IRON_INGOT	{seconds} shorter shield disables on you per selection; up to {#max} copies		1
+P	velocity	Velocity	FEATHER	+{percent} projectile launch speed per selection, including bobbers		1
+P	capacity	Capacity	CHEST	+{#items} stack size and carry limit per selection for items that stack, including kit limits like cobwebs and XP bottles; shift-right-click to transfer		1
+P	impact	Impact	PAPER	+{percent} ordinary melee knockback per selection		1
+P	fieldcraft	Fieldcraft	BRICK	+{blocks} of block placement and interaction reach per selection; melee reach unchanged		1
+P	resilience	Resilience	GHAST_TEAR	{percent} shorter harmful potion effects per selection (multiplicative); excludes Weaving and instant effects		1
+P	blast_guard	Blast Guard	GUNPOWDER	{percent} less incoming explosion damage per selection (multiplicative), including your own explosions; propulsion unchanged		1
+P	attrition	Attrition	IRON_INGOT	{percent} more durability damage to opponents’ shields and armor per selection		1
+P	quickload	Quickload	STRING	{percent} shorter bow drawing and crossbow loading time per selection (multiplicative)		1
+P	precision	Precision	FLINT	+{percent} ordinary melee critical-hit damage per selection; excludes mace smashes		1
+I	fleetfoot	Fleetfoot	IRON_INGOT	Permanent Speed {level}		1
+I	invigorated	Invigorated	IRON_INGOT	Permanent Haste {level}		1
+I	regeneration	Regeneration	GHAST_TEAR	Permanent Regeneration {level}		1
+I	phoenix	Phoenix	BLAZE_POWDER	Permanent Fire Resistance		1
+I	fortunate	Fortunate	RABBIT_FOOT	Permanent Luck {level}		1
+I	weaver	Weaver	STRING	Permanent Weaving {level}		1
+I	overflow	Overflow	GOLD_NUGGET	Healing above full health becomes up to {cap} of absorption; stacks with golden apples		1
+I	golden_aegis	Golden Aegis	GOLD_BLOCK	Golden apples grant {bonus} of extra absorption, which lasts as long as the apple's own absorption		1
+I	unburdened	Unburdened	FEATHER	{percent} less movement slowdown while eating, drinking, or using a bow, crossbow, trident or spear; shields unchanged		1
+I	catalyst	Catalyst	PRISMARINE_CRYSTALS	Splash potions with only beneficial effects always reach you at {percent} strength		1
+I	bastion	Bastion	IRON_INGOT	Your shield blocks an angle {angle} wider		1
+I	mastery	Mastery	AMETHYST_SHARD	Mending repairs your worn or held item with the lowest remaining durability percentage first		1
+I	deep_reserve	Deep Reserve	PAPER	Eat at full hunger and store up to {#reserve} extra saturation points		1
+I	resolve	Resolve	BLAZE_POWDER	Take less damage below {start_at} health, up to {percent} less at {max_at} health or lower		1
+I	flowstate	Flowstate	IRON_INGOT	Keep your sprint speed after melee hits		1
+I	replenishment	Replenishment	PAPER	Refills a used-up hotbar stack from your inventory: food, drinks, TNT, cobwebs, wind charges, XP bottles and arrows		1
+I	free_spirit	Free Spirit	FEATHER	[step>=0.4?Step up full blocks without jumping|Step up {step} higher without jumping]; steer {control} more strongly in the air without losing speed		1
+I	vital_exchange	Vital Exchange	PRISMARINE_CRYSTALS	Healing potions also restore {#hunger} of 20 hunger and {#saturation} of 20 saturation points		1
+I	sixth_sense	Sixth Sense	PRISMARINE_CRYSTALS	After you damage an enemy, see their current health in HP for {duration}		1
+I	reflex	Reflex	IRON_INGOT	Your shield blocks [delay?{delay} after|immediately when] you raise it		1
+I	onslaught	Onslaught	FLINT	Fully charged falling hits are critical even while sprinting, for {percent} more weapon damage; excludes maces		1
+I	versatility	Versatility	IRON_INGOT	Keep your attack recharge when switching weapons; legendaries excluded		1
+I	windrunner	Windrunner	FEATHER	Your own wind charges launch you {percent} harder		1
+I	flame_rod	Flame Rod	STRING	All your projectiles are on fire. Arrows, tridents, snowballs and eggs burn mobs[players? and players|] they hit for {duration} and set off TNT and TNT minecarts. Bobbers[players? burn players and|] light TNT with a {fuse} fuse, up to {#ignitions} per cast. Lighting TNT needs TNT User. Other projectiles only look like they burn		1
+I	executioner	Executioner	IRON_INGOT	{percent} more ordinary melee damage to players below {threshold} health		1
+I	sunder	Sunder	IRON_INGOT	Every shield you disable stays disabled {duration} longer, whether by axe, Breakthrough, Breach Charge or Cart Breach		1
+I	scavenger	Scavenger	PAPER	{percent} chance not to use up a wind charge, ordinary arrow, XP bottle or cobweb		1
+I	rebound	Blastlift	GUNPOWDER	Your own TNT launches you {propulsion} harder; self damage unchanged		1
+I	disruptor	Disruptor	IRON_INGOT	Your crossbow arrows ignore {percent} of armor toughness and {defense} of armor points		1
+I	bulwark	Bulwark	GOLD_NUGGET	Your absorption hearts absorb {percent} more damage		1
+T	combo_breaker	Combo Breaker	IRON_INGOT	{#hits} ordinary melee hits in a row on the same player, each within {window} of the last, make the final hit deal {damage} more; being hit back resets the count; 16s cooldown		1
+T	bloodlust	Bloodlust	RED_DYE	{#hits} hits on the same player, each within {window} of the last, heal {heal}; counts fully charged ordinary melee hits, projectiles and explosions; 16s cooldown		1
+T	momentum	Momentum	FEATHER	Your next ordinary melee hit within {window} of launching yourself with a wind charge, Riptide or Lunge deals {damage} more; 12s cooldown		1
+T	concussive_blow	Concussive Blow	IRON_INGOT	A fully charged critical axe hit inflicts Slowness {slowness} and Weakness {weakness} for {duration}; 20s cooldown		1
+T	riposte	Riposte	IRON_INGOT	Your next ordinary melee hit within {window} of blocking one with your shield deals {damage} more; 12s cooldown		1
+T	harpoon	Harpoon	STRING	Hooking an enemy deals {damage} of true damage; 15s cooldown		1
+T	breakthrough	Breakthrough	IRON_INGOT	{#hits} sword hits in a row blocked by the same player, each within {window} of the last, disable their shield for {stun}; 20s cooldown		1
+T	fracture	Fracture	IRON_INGOT	{#hits} fully charged ordinary melee hits on the same player, each within {window} of the last, make the final hit cause {wear} armor wear; 15s cooldown		1
+T	laceration	Laceration	IRON_INGOT	{#hits} ordinary melee critical hits on the same player, each within {window} of the last, cause {damage} of bleed damage over {duration}; 20s cooldown		1
+T	crosswind	Crosswind	FEATHER	Your next ordinary melee hit within {window} of pushing a player with a wind charge deals {damage} more to them; 16s cooldown		1
+T	second_wind	Second Wind	GOLD_NUGGET	Dropping below {threshold} grants {absorption} of absorption for {duration}; 60s cooldown		1
+T	iron_will	Iron Will	IRON_INGOT	A hit of {threshold} or more deals {reduction} less, as does all damage for the next {duration}; 35s cooldown		1
+T	cleanse	Cleanse	PRISMARINE_CRYSTALS	Eating a golden apple removes harmful effects, including bleeding and other enemy ability effects, and restores a shield disabled by a Talent; 30s cooldown		1
+T	tenacity	Tenacity	IRON_INGOT	When your shield is disabled, take {reduction} less damage for {duration}; 25s cooldown		1
+T	rearm	Rearm	IRON_INGOT	A fully charged ordinary melee hit ends your shield disable; 22s cooldown		1
+T	emergency_rations	Emergency Rations	PAPER	Below {threshold}, you eat or drink your next item {speed} faster; 35s cooldown		1
+T	failsafe	Failsafe	IRON_INGOT	An armor piece that would drop below {threshold} durability loses none for {duration}. All pieces share the cooldown; 50s cooldown		1
+T	field_repair	Field Repair	AMETHYST_SHARD	Throwing an XP bottle while an armor piece is below {threshold} durability makes Mending from your bottles repair {multiplier} as much for {duration}; 35s cooldown		1
+T	escape_artist	Escape Artist	PAPER	Touching a cobweb lets you pass through its lowest layer for {phase}. This, or being hit while slowed, also grants Speed III and lifts Slowness for 3s; 40s cooldown		1
+T	repulse	Repulse	FEATHER	Dropping below {threshold} throws enemies within {radius} away from you and grants {speed} more speed for {duration}; 35s cooldown		1
+T	pursuit	Pursuit	IRON_INGOT	Disabling a shield by axe, Breakthrough, Breach Charge or Cart Breach grants {speed} more base movement speed for {duration}; 16s cooldown		1
+T	aftershock	Aftershock	IRON_INGOT	Your mace has Wind Burst I while held and a damage cap of {cap}. A smash hit starts no cooldown if you smash again within {window}; the normal smash cooldown starts when the chain ends	mace_wielder	1
+T	cart_breach	Cart Breach	GUNPOWDER	When an enemy blocks your TNT minecart blast, their shield is disabled for {stun} and {through} of the damage goes through; 40s cooldown	demolitionist	1
+T	interruption	Interruption	GOLD_NUGGET	Hitting a player who is eating a golden apple weakens their golden apples for {window}: {hunger} less hunger, {saturation} less saturation, {regeneration} less regeneration time and {absorption} less absorption; 25s cooldown		1
+T	armorer	Armorer	IRON_INGOT	Killing a player repairs {repair} of each worn armor piece; 35s cooldown		1
+T	airburst	Breach Charge	GUNPOWDER	When an enemy blocks your TNT blast, their shield is disabled for {stun}; the blast itself is still blocked; 24s cooldown	tnt_user	1
+T	grapple	Grapple	STRING	Sneak and reel in a bobber that hooked nothing to pull yourself toward it, up to {range} away, even in air or water; reeling in entities and TNT is unchanged; 10s cooldown		1
+T	webbreaker	Webbreaker	STRING	Using a wind charge on yourself while in a cobweb clears the webs around you and up to {clearance} above you, and launches you upward; 25s cooldown		1
+T	siphon	Siphon	PAPER	{#hits} fully charged ordinary melee hits on the same player, each within {window} of the last, steal up to {#amount} saturation points; 20s cooldown		1
+T	seismic_landing	Seismic Landing	PAPER	Landing after a fall of {fall} or more knocks back visible enemies within {radius} and deals up to {damage}, less with distance; 16s cooldown		1
+V	mace_wielder	Mace Wielder	IRON_INGOT	Unlock maces with a damage cap of {cap} and a smash cooldown of {cooldown}		1
+V	heavy_impact	Heavy Impact	PAPER	Remove the mace damage cap, but mace hits deal {percent} of their damage. Aftershock still has its own cap	mace_wielder	1
+V	rapid_impact	Rapid Impact	CLOCK	Mace smash cooldown is {percent} shorter	mace_wielder	1
+V	tnt_user	TNT User	GUNPOWDER	Unlock TNT with a damage cap of {cap} and its normal blast radius		1
+V	unrestrained	Unrestrained	GUNPOWDER	Remove your TNT damage cap. Other players lose less health further from the center, up to {falloff} less at the edge	tnt_user	1
+V	ricochet	Ricochet	GUNPOWDER	Sneak-right-click TNT with flint and steel. It hops on the ground and bounces off walls at {percent} speed until it explodes	tnt_user	1
+V	demolitionist	Demolitionist	GUNPOWDER	Unlock TNT minecarts with a damage cap of {cap}; cover and distance reduce the damage		1
+V	overload	Overload	GUNPOWDER	Your cart blasts deal {percent} more damage beyond 1.1 blocks from the center; the cart damage cap and cover still apply	demolitionist	1
+V	spear_mastery	Spear Mastery	IRON_INGOT	Remove the default spear damage cap of {cap}, which counts damage after armor and other reductions		1
+V	netherite_specialist	Netherite Specialist	NETHERITE_INGOT	Unlock netherite weapons and tools at normal strength. Diamond ones you carry become netherite while you have this		1
+V	ancient_edge	Ancient Edge	NETHERITE_INGOT	Your netherite weapons have +{#damage} attack damage	netherite_specialist	1
+V	eternal_arsenal	Eternal Arsenal	IRON_INGOT	Your tools, weapons and shields never lose durability; armor excluded	netherite_specialist	1
+V	undying	Undying	GOLD_INGOT	Unlock Totems of Undying held in your hand; carry limit of {#carry}		1
+V	deaths_defiance	Death's Defiance	GOLD_INGOT	Totems also work from anywhere in your inventory	undying	1
+V	resurrection	Resurrection	GOLD_INGOT	Totems restore {percent} of your maximum health[retain?, and you keep your beneficial effects|]	undying	1
+V	turtle_master	Turtle Master	PRISMARINE_CRYSTALS	Unlock Turtle Master potions		1
+V	living_fortress	Living Fortress	PRISMARINE_CRYSTALS	Turtle Master potions no longer slow you	turtle_master	1
+V	forbidden_fruit	Forbidden Fruit	GOLD_NUGGET	Unlock enchanted golden apples; carry limit of {#carry}. Effects last up to {duration}, and you must wait {cooldown} between apples		1
+V	ambrosia	Ambrosia	GOLD_NUGGET	Enchanted golden apple effects last up to {duration} instead of {forbidden_fruit.duration}. Regeneration keeps its normal length	forbidden_fruit	1
+V	lancer	Lancer	IRON_INGOT	Unlock Lunge on spears, without sneaking; {cooldown} cooldown		1
+V	vanguard	Vanguard	IRON_INGOT	Lunge cooldown is {cooldown} instead of {lancer.cooldown}	lancer	1
+V	toxicologist	Toxicologist	PAPER	Unlock tipped arrows; effects last {duration}, and you can carry {#carry} of each type		1
+V	potency	Potency	PAPER	Tipped arrow effects last {duration} instead of {toxicologist.duration}	toxicologist	1
+V	shulker_crafter	Shulker Crafter	PAPER	Unlock crafting shulker boxes: a chest in the middle with a diamond block on each of its four sides		1
+V	heavy_draw	Heavy Draw	STRING	Unlock Punch on bows, up to level {level}		1
+V	expanded_reserves	Expanded Reserves	CHEST	Carry +{#tnt} TNT, +{#webs} cobwebs, +{#arrows} of each tipped arrow type, +{#apples} enchanted golden apples, and +{#totems} totem[totems>=2?s|] with Undying		1
+V	tidewalker	Tidewalker	PRISMARINE_SHARD	Unlock Riptide with a cooldown of {cooldown}, shared by all your tridents; it still needs water or rain		1
+V	ballistic_demolition	Ballistic Demolition	GUNPOWDER	TNT minecarts set off by your flaming bow or crossbow arrows have a damage cap of {cap} instead of {demolitionist.cap}; cover still applies	demolitionist	1
+V	shield_bash	Shield Bash	IRON_INGOT	While sneaking and blocking, left-click or press swap-hand to dash {distance}. Enemies you cross take {damage}, and for {duration} they are {slow} slower and [jump>=100?cannot jump|jump {jump} lower]; {cooldown} cooldown		1
+V	gust_chain	Gust Chain	FEATHER	Sneak-throw a wind charge, then throw another within {window} to launch opposite your aim and reset your fall distance. Uses both charges; {cooldown} cooldown after the second throw		1

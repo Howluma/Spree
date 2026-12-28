@@ -1,0 +1,2720 @@
+{
+  "root": {
+    "group": "root",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Spree SMP"
+        },
+        "description": {
+          "text": "Season 3 • Earn Spree, build your loadout and master PvP."
+        },
+        "icon": {
+          "id": "minecraft:nether_star",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false,
+        "background": "minecraft:gui/advancements/backgrounds/end"
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ]
+    }
+  },
+  "progress": {
+    "group": "progress",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Spree Progression"
+        },
+        "description": {
+          "text": "Climb from 0 to 15 Spree."
+        },
+        "icon": {
+          "id": "minecraft:experience_bottle",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:root"
+    }
+  },
+  "first_blood": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "First Blood"
+        },
+        "description": {
+          "text": "Earn your first Spree from a player kill."
+        },
+        "icon": {
+          "id": "minecraft:iron_sword",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:progress"
+    }
+  },
+  "level_3": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Getting Started"
+        },
+        "description": {
+          "text": "Reach 3 Spree."
+        },
+        "icon": {
+          "id": "minecraft:iron_ingot",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:progress"
+    }
+  },
+  "level_6": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Making a Name"
+        },
+        "description": {
+          "text": "Reach 6 Spree."
+        },
+        "icon": {
+          "id": "minecraft:gold_ingot",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:level_3"
+    }
+  },
+  "level_9": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Force to Be Reckoned With"
+        },
+        "description": {
+          "text": "Reach 9 Spree."
+        },
+        "icon": {
+          "id": "minecraft:diamond",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:level_6"
+    }
+  },
+  "level_12": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Public Enemy"
+        },
+        "description": {
+          "text": "Reach 12 Spree."
+        },
+        "icon": {
+          "id": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:level_9"
+    }
+  },
+  "level_15": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Apex Predator"
+        },
+        "description": {
+          "text": "Reach 15 Spree."
+        },
+        "icon": {
+          "id": "minecraft:netherite_helmet",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:level_12"
+    }
+  },
+  "overflow": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Overflow"
+        },
+        "description": {
+          "text": "Get a player kill while already at 15 Spree."
+        },
+        "icon": {
+          "id": "minecraft:hopper",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:level_15"
+    }
+  },
+  "hard_way": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "The Hard Way"
+        },
+        "description": {
+          "text": "Go from 0 to 15 Spree in one life without using Crafted Spree."
+        },
+        "icon": {
+          "id": "minecraft:dragon_head",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:level_15"
+    }
+  },
+  "crafted": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Artificial Success"
+        },
+        "description": {
+          "text": "Use Crafted Spree successfully."
+        },
+        "icon": {
+          "id": "minecraft:crafting_table",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:first_blood"
+    }
+  },
+  "recovery": {
+    "group": "progress",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Back in Business"
+        },
+        "description": {
+          "text": "Regain the Spree you lost on death."
+        },
+        "icon": {
+          "id": "minecraft:recovery_compass",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:crafted"
+    }
+  },
+  "builds": {
+    "group": "builds",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Builds & Unlocks"
+        },
+        "description": {
+          "text": "Combine active perks and major upgrades."
+        },
+        "icon": {
+          "id": "minecraft:amethyst_cluster",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:root"
+    }
+  },
+  "decisions": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Decisions, Decisions"
+        },
+        "description": {
+          "text": "Choose your first perk."
+        },
+        "icon": {
+          "id": "minecraft:writable_book",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:builds"
+    }
+  },
+  "mixed": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "A Little Bit of Everything"
+        },
+        "description": {
+          "text": "Have an Infusion, a Talent and a Privilege active together."
+        },
+        "icon": {
+          "id": "minecraft:bundle",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:decisions"
+    }
+  },
+  "talents": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Natural Talent"
+        },
+        "description": {
+          "text": "Have 3 active Talents."
+        },
+        "icon": {
+          "id": "minecraft:blaze_rod",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:mixed"
+    }
+  },
+  "infusions": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "In My Blood"
+        },
+        "description": {
+          "text": "Have 3 active Infusions."
+        },
+        "icon": {
+          "id": "minecraft:glistering_melon_slice",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:talents"
+    }
+  },
+  "privileges": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Above the Law"
+        },
+        "description": {
+          "text": "Have 3 active Privileges."
+        },
+        "icon": {
+          "id": "minecraft:golden_helmet",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:builds"
+    }
+  },
+  "jack": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Jack of All Trades"
+        },
+        "description": {
+          "text": "Unlock Carts, TNT and Maces at the same time."
+        },
+        "icon": {
+          "id": "minecraft:tnt_minecart",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:privileges"
+    }
+  },
+  "agile": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Untouchable"
+        },
+        "description": {
+          "text": "Combine Gust Chain, Tidewalker and Lancer."
+        },
+        "icon": {
+          "id": "minecraft:wind_charge",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:jack"
+    }
+  },
+  "plot_armor": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Plot Armor"
+        },
+        "description": {
+          "text": "Combine Undying, Netherite Specialist and Forbidden Fruit."
+        },
+        "icon": {
+          "id": "minecraft:totem_of_undying",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:agile"
+    }
+  },
+  "upgrade": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Double Down"
+        },
+        "description": {
+          "text": "Unlock a Privilege upgrade."
+        },
+        "icon": {
+          "id": "minecraft:smithing_table",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:decisions"
+    }
+  },
+  "demo": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Demolition Expert"
+        },
+        "description": {
+          "text": "Combine TNT User and Ricochet."
+        },
+        "icon": {
+          "id": "minecraft:fire_charge",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:upgrade"
+    }
+  },
+  "sigil": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Tempting Fate"
+        },
+        "description": {
+          "text": "Spend a Fate Sigil."
+        },
+        "icon": {
+          "id": "minecraft:ominous_trial_key",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:builds"
+    }
+  },
+  "gambling": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Gambling Addiction"
+        },
+        "description": {
+          "text": "Spend 25 Fate Sigils."
+        },
+        "icon": {
+          "id": "minecraft:chiseled_tuff",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "use_1": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_2": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_3": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_4": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_5": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_6": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_7": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_8": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_9": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_10": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_11": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_12": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_13": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_14": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_15": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_16": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_17": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_18": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_19": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_20": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_21": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_22": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_23": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_24": {
+          "trigger": "minecraft:impossible"
+        },
+        "use_25": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "use_1"
+        ],
+        [
+          "use_2"
+        ],
+        [
+          "use_3"
+        ],
+        [
+          "use_4"
+        ],
+        [
+          "use_5"
+        ],
+        [
+          "use_6"
+        ],
+        [
+          "use_7"
+        ],
+        [
+          "use_8"
+        ],
+        [
+          "use_9"
+        ],
+        [
+          "use_10"
+        ],
+        [
+          "use_11"
+        ],
+        [
+          "use_12"
+        ],
+        [
+          "use_13"
+        ],
+        [
+          "use_14"
+        ],
+        [
+          "use_15"
+        ],
+        [
+          "use_16"
+        ],
+        [
+          "use_17"
+        ],
+        [
+          "use_18"
+        ],
+        [
+          "use_19"
+        ],
+        [
+          "use_20"
+        ],
+        [
+          "use_21"
+        ],
+        [
+          "use_22"
+        ],
+        [
+          "use_23"
+        ],
+        [
+          "use_24"
+        ],
+        [
+          "use_25"
+        ]
+      ],
+      "parent": "spree:sigil"
+    }
+  },
+  "completionist": {
+    "group": "builds",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Completionist"
+        },
+        "description": {
+          "text": "Activate every Season 3 Privilege at least once."
+        },
+        "icon": {
+          "id": "minecraft:beacon",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "mace_wielder": {
+          "trigger": "minecraft:impossible"
+        },
+        "heavy_impact": {
+          "trigger": "minecraft:impossible"
+        },
+        "rapid_impact": {
+          "trigger": "minecraft:impossible"
+        },
+        "tnt_user": {
+          "trigger": "minecraft:impossible"
+        },
+        "unrestrained": {
+          "trigger": "minecraft:impossible"
+        },
+        "ricochet": {
+          "trigger": "minecraft:impossible"
+        },
+        "demolitionist": {
+          "trigger": "minecraft:impossible"
+        },
+        "overload": {
+          "trigger": "minecraft:impossible"
+        },
+        "spear_mastery": {
+          "trigger": "minecraft:impossible"
+        },
+        "netherite_specialist": {
+          "trigger": "minecraft:impossible"
+        },
+        "ancient_edge": {
+          "trigger": "minecraft:impossible"
+        },
+        "eternal_arsenal": {
+          "trigger": "minecraft:impossible"
+        },
+        "undying": {
+          "trigger": "minecraft:impossible"
+        },
+        "deaths_defiance": {
+          "trigger": "minecraft:impossible"
+        },
+        "resurrection": {
+          "trigger": "minecraft:impossible"
+        },
+        "turtle_master": {
+          "trigger": "minecraft:impossible"
+        },
+        "living_fortress": {
+          "trigger": "minecraft:impossible"
+        },
+        "forbidden_fruit": {
+          "trigger": "minecraft:impossible"
+        },
+        "ambrosia": {
+          "trigger": "minecraft:impossible"
+        },
+        "lancer": {
+          "trigger": "minecraft:impossible"
+        },
+        "vanguard": {
+          "trigger": "minecraft:impossible"
+        },
+        "toxicologist": {
+          "trigger": "minecraft:impossible"
+        },
+        "potency": {
+          "trigger": "minecraft:impossible"
+        },
+        "shulker_crafter": {
+          "trigger": "minecraft:impossible"
+        },
+        "heavy_draw": {
+          "trigger": "minecraft:impossible"
+        },
+        "expanded_reserves": {
+          "trigger": "minecraft:impossible"
+        },
+        "tidewalker": {
+          "trigger": "minecraft:impossible"
+        },
+        "ballistic_demolition": {
+          "trigger": "minecraft:impossible"
+        },
+        "shield_bash": {
+          "trigger": "minecraft:impossible"
+        },
+        "gust_chain": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "mace_wielder"
+        ],
+        [
+          "heavy_impact"
+        ],
+        [
+          "rapid_impact"
+        ],
+        [
+          "tnt_user"
+        ],
+        [
+          "unrestrained"
+        ],
+        [
+          "ricochet"
+        ],
+        [
+          "demolitionist"
+        ],
+        [
+          "overload"
+        ],
+        [
+          "spear_mastery"
+        ],
+        [
+          "netherite_specialist"
+        ],
+        [
+          "ancient_edge"
+        ],
+        [
+          "eternal_arsenal"
+        ],
+        [
+          "undying"
+        ],
+        [
+          "deaths_defiance"
+        ],
+        [
+          "resurrection"
+        ],
+        [
+          "turtle_master"
+        ],
+        [
+          "living_fortress"
+        ],
+        [
+          "forbidden_fruit"
+        ],
+        [
+          "ambrosia"
+        ],
+        [
+          "lancer"
+        ],
+        [
+          "vanguard"
+        ],
+        [
+          "toxicologist"
+        ],
+        [
+          "potency"
+        ],
+        [
+          "shulker_crafter"
+        ],
+        [
+          "heavy_draw"
+        ],
+        [
+          "expanded_reserves"
+        ],
+        [
+          "tidewalker"
+        ],
+        [
+          "ballistic_demolition"
+        ],
+        [
+          "shield_bash"
+        ],
+        [
+          "gust_chain"
+        ]
+      ],
+      "parent": "spree:gambling"
+    }
+  },
+  "combat": {
+    "group": "combat",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "PvP"
+        },
+        "description": {
+          "text": "Earn credited player kills. Anti-farm rules apply."
+        },
+        "icon": {
+          "id": "minecraft:diamond_sword",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:root"
+    }
+  },
+  "close": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Not Even Close"
+        },
+        "description": {
+          "text": "Win a fight with half a heart or less and no absorption."
+        },
+        "icon": {
+          "id": "minecraft:red_dye",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:combat"
+    }
+  },
+  "insurance": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Extended Warranty"
+        },
+        "description": {
+          "text": "Get a kill within 10 seconds of popping a totem."
+        },
+        "icon": {
+          "id": "minecraft:totem_of_undying",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:close"
+    }
+  },
+  "expiration": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Expiration Date"
+        },
+        "description": {
+          "text": "Kill a player within 5 seconds of popping their totem."
+        },
+        "icon": {
+          "id": "minecraft:clock",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:insurance"
+    }
+  },
+  "odds": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Against All Odds"
+        },
+        "description": {
+          "text": "Kill a player with at least 10 more Spree than you."
+        },
+        "icon": {
+          "id": "minecraft:stone_sword",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:combat"
+    }
+  },
+  "king": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Kingslayer"
+        },
+        "description": {
+          "text": "Kill a player at 15 Spree."
+        },
+        "icon": {
+          "id": "minecraft:golden_axe",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:odds"
+    }
+  },
+  "nothing": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Nothing to Lose"
+        },
+        "description": {
+          "text": "Kill a player at 15 Spree while you have 0."
+        },
+        "icon": {
+          "id": "minecraft:wooden_sword",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:king"
+    }
+  },
+  "bounty": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Bounty Hunter"
+        },
+        "description": {
+          "text": "Kill 5 different players who each have at least 10 Spree."
+        },
+        "icon": {
+          "id": "minecraft:target",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "target_1": {
+          "trigger": "minecraft:impossible"
+        },
+        "target_2": {
+          "trigger": "minecraft:impossible"
+        },
+        "target_3": {
+          "trigger": "minecraft:impossible"
+        },
+        "target_4": {
+          "trigger": "minecraft:impossible"
+        },
+        "target_5": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "target_1"
+        ],
+        [
+          "target_2"
+        ],
+        [
+          "target_3"
+        ],
+        [
+          "target_4"
+        ],
+        [
+          "target_5"
+        ]
+      ],
+      "parent": "spree:king"
+    }
+  },
+  "revenge": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Unfinished Business"
+        },
+        "description": {
+          "text": "Kill your last killer before you die again."
+        },
+        "icon": {
+          "id": "minecraft:echo_shard",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:combat"
+    }
+  },
+  "last_laugh": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "The Last Laugh"
+        },
+        "description": {
+          "text": "Get a player kill after dying, before you respawn."
+        },
+        "icon": {
+          "id": "minecraft:skeleton_skull",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:revenge"
+    }
+  },
+  "double": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Two for One"
+        },
+        "description": {
+          "text": "Kill 2 different players within 10 seconds."
+        },
+        "icon": {
+          "id": "minecraft:iron_axe",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:combat"
+    }
+  },
+  "army": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "One Man Army"
+        },
+        "description": {
+          "text": "Kill 3 different players within 30 seconds."
+        },
+        "icon": {
+          "id": "minecraft:netherite_sword",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:double"
+    }
+  },
+  "flawless": {
+    "group": "combat",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Damage Control"
+        },
+        "description": {
+          "text": "Kill a player who dealt you no damage in the last 30 seconds."
+        },
+        "icon": {
+          "id": "minecraft:shield",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:army"
+    }
+  },
+  "tnt": {
+    "group": "tnt",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "TNT Mastery"
+        },
+        "description": {
+          "text": "Master timed explosions and fishing rod launches."
+        },
+        "icon": {
+          "id": "minecraft:tnt",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:root"
+    }
+  },
+  "short_fuse": {
+    "group": "tnt",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Short Fuse"
+        },
+        "description": {
+          "text": "Kill a player with primed TNT."
+        },
+        "icon": {
+          "id": "minecraft:gunpowder",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:tnt"
+    }
+  },
+  "delivery": {
+    "group": "tnt",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Special Delivery"
+        },
+        "description": {
+          "text": "Kill a player with TNT you reeled in."
+        },
+        "icon": {
+          "id": "minecraft:fishing_rod",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:short_fuse"
+    }
+  },
+  "bank": {
+    "group": "tnt",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Bank Shot"
+        },
+        "description": {
+          "text": "Get a Ricochet TNT kill after a wall bounce."
+        },
+        "icon": {
+          "id": "minecraft:slime_ball",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:short_fuse"
+    }
+  },
+  "howluma": {
+    "group": "tnt",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "The Howluma Special"
+        },
+        "description": {
+          "text": "Reel in TNT while airborne and kill a player at least 40 blocks from your reel point."
+        },
+        "icon": {
+          "id": "minecraft:firework_star",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:delivery"
+    }
+  },
+  "weapons": {
+    "group": "weapons",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Weapon Mastery"
+        },
+        "description": {
+          "text": "Master carts, maces, spears and arrows."
+        },
+        "icon": {
+          "id": "minecraft:mace",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:root"
+    }
+  },
+  "cart": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Off the Rails"
+        },
+        "description": {
+          "text": "Kill a player with a TNT minecart."
+        },
+        "icon": {
+          "id": "minecraft:tnt_minecart",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:weapons"
+    }
+  },
+  "express": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Express Delivery"
+        },
+        "description": {
+          "text": "Get a cart kill by igniting it with a flaming crossbow arrow."
+        },
+        "icon": {
+          "id": "minecraft:crossbow",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:cart"
+    }
+  },
+  "smash": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Gravity Hurts"
+        },
+        "description": {
+          "text": "Kill a player with a mace smash."
+        },
+        "icon": {
+          "id": "minecraft:heavy_core",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:weapons"
+    }
+  },
+  "terminal": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Terminal Velocity"
+        },
+        "description": {
+          "text": "Get a mace smash kill after a fall of at least 40 blocks."
+        },
+        "icon": {
+          "id": "minecraft:anvil",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:smash"
+    }
+  },
+  "floor": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "The Floor Is Lava"
+        },
+        "description": {
+          "text": "Land 3 mace smashes on players without touching the ground."
+        },
+        "icon": {
+          "id": "minecraft:lava_bucket",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:terminal"
+    }
+  },
+  "joust": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Jousting Champion"
+        },
+        "description": {
+          "text": "Kill a player with a spear charge."
+        },
+        "icon": {
+          "id": "minecraft:diamond_spear",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:weapons"
+    }
+  },
+  "grounded": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Grounded"
+        },
+        "description": {
+          "text": "Kill an airborne player with a spear."
+        },
+        "icon": {
+          "id": "minecraft:feather",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:joust"
+    }
+  },
+  "primitive": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Primitive Technology"
+        },
+        "description": {
+          "text": "Kill a player in full netherite armor with a wooden spear."
+        },
+        "icon": {
+          "id": "minecraft:wooden_spear",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:grounded"
+    }
+  },
+  "marksman": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Sharpshooter"
+        },
+        "description": {
+          "text": "Get an arrow kill from at least 50 blocks away."
+        },
+        "icon": {
+          "id": "minecraft:bow",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:cart"
+    }
+  },
+  "master": {
+    "group": "weapons",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Master of All Trades"
+        },
+        "description": {
+          "text": "Get kills with TNT, a TNT minecart and a mace in one life."
+        },
+        "icon": {
+          "id": "minecraft:netherite_axe",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:express"
+    }
+  },
+  "events": {
+    "group": "events",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Legendaries & Events"
+        },
+        "description": {
+          "text": "Find legendary weapons and contest the Dragon Egg."
+        },
+        "icon": {
+          "id": "minecraft:dragon_egg",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:root"
+    }
+  },
+  "special": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Something Special"
+        },
+        "description": {
+          "text": "Obtain a legendary weapon."
+        },
+        "icon": {
+          "id": "minecraft:enchanted_book",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:events"
+    }
+  },
+  "armed": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Armed and Dangerous"
+        },
+        "description": {
+          "text": "Kill a player with a legendary weapon strike or shot."
+        },
+        "icon": {
+          "id": "minecraft:trident",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:special"
+    }
+  },
+  "keepers": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Finders Keepers"
+        },
+        "description": {
+          "text": "Kill a player carrying a legendary weapon."
+        },
+        "icon": {
+          "id": "minecraft:ender_chest",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:armed"
+    }
+  },
+  "dragon": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Dragon Slayer"
+        },
+        "description": {
+          "text": "Deal damage in the successful Spreebreaker fight."
+        },
+        "icon": {
+          "id": "minecraft:dragon_breath",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:events"
+    }
+  },
+  "egg": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Precious Cargo"
+        },
+        "description": {
+          "text": "Carry the Dragon Egg."
+        },
+        "icon": {
+          "id": "minecraft:dragon_egg",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:events"
+    }
+  },
+  "doubled": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Double or Nothing"
+        },
+        "description": {
+          "text": "Kill a player while carrying the Dragon Egg."
+        },
+        "icon": {
+          "id": "minecraft:end_crystal",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:egg"
+    }
+  },
+  "crown": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Heavy Is the Crown"
+        },
+        "description": {
+          "text": "Reach 15 Spree while carrying the Dragon Egg."
+        },
+        "icon": {
+          "id": "minecraft:end_rod",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:doubled"
+    }
+  },
+  "scrambled": {
+    "group": "events",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Scrambled Eggs"
+        },
+        "description": {
+          "text": "Kill the Dragon Egg carrier."
+        },
+        "icon": {
+          "id": "minecraft:egg",
+          "count": 1
+        },
+        "frame": "goal",
+        "hidden": false,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:crown"
+    }
+  },
+  "secrets": {
+    "group": "secrets",
+    "header": true,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Secrets"
+        },
+        "description": {
+          "text": "Discover hidden challenges. Each one reveals itself when earned."
+        },
+        "icon": {
+          "id": "minecraft:ender_eye",
+          "count": 1
+        },
+        "frame": "task",
+        "hidden": false,
+        "show_toast": false,
+        "announce_to_chat": false
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:root"
+    }
+  },
+  "rod": {
+    "group": "secrets",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "I Meant to Do That"
+        },
+        "description": {
+          "text": "Finish a player with a melee hit from a fishing rod."
+        },
+        "icon": {
+          "id": "minecraft:fishing_rod",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": true,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:secrets"
+    }
+  },
+  "budget": {
+    "group": "secrets",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Budget Cuts"
+        },
+        "description": {
+          "text": "Defeat a player in full diamond armor while wearing no armor."
+        },
+        "icon": {
+          "id": "minecraft:leather_chestplate",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": true,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:secrets"
+    }
+  },
+  "hater": {
+    "group": "secrets",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Professional Hater"
+        },
+        "description": {
+          "text": "Defeat the same rival in 5 different lives of your own."
+        },
+        "icon": {
+          "id": "minecraft:wither_skeleton_skull",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": true,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:secrets"
+    }
+  },
+  "nuh_uh": {
+    "group": "secrets",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Nuh Uh"
+        },
+        "description": {
+          "text": "Pop 3 of the same opponent’s totems in 30 seconds."
+        },
+        "icon": {
+          "id": "minecraft:golden_apple",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": true,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:secrets"
+    }
+  },
+  "five": {
+    "group": "secrets",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "How Did We Get Here?"
+        },
+        "description": {
+          "text": "Have 5 active Talents at once."
+        },
+        "icon": {
+          "id": "minecraft:nether_star",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": true,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:secrets"
+    }
+  },
+  "comeback": {
+    "group": "secrets",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "The Comeback"
+        },
+        "description": {
+          "text": "Reach 15 Spree again after dying at 15."
+        },
+        "icon": {
+          "id": "minecraft:enchanted_golden_apple",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": true,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:secrets"
+    }
+  },
+  "chaos": {
+    "group": "secrets",
+    "header": false,
+    "adv": {
+      "display": {
+        "title": {
+          "text": "Professionally Unpredictable"
+        },
+        "description": {
+          "text": "Kill 5 different players with 5 different weapon types in one life."
+        },
+        "icon": {
+          "id": "minecraft:spectral_arrow",
+          "count": 1
+        },
+        "frame": "challenge",
+        "hidden": true,
+        "show_toast": true,
+        "announce_to_chat": true
+      },
+      "criteria": {
+        "done": {
+          "trigger": "minecraft:impossible"
+        }
+      },
+      "requirements": [
+        [
+          "done"
+        ]
+      ],
+      "parent": "spree:secrets"
+    }
+  }
+}
