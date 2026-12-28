@@ -71,7 +71,7 @@ public final class CrimsonThreadBridge {
         Method var3 = null;
         int var4 = -1;
 
-        for (Method var8 : var0.getClass().getMethods()) {
+        for (Method var8 : MethodCache.named(var0.getClass(), var1)) {
             if (var8.getName().equals(var1) && var8.getParameterCount() == var2.length) {
                 Class[] var9 = var8.getParameterTypes();
                 int var10 = 0;

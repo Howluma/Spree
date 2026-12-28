@@ -100,12 +100,6 @@ final class SeasonVisuals {
         }
     }
 
-    static void scanEvery(Object var0, long var1, int var3) {
-        if (var3 % 20 == 0) {
-            scan(var0, var1);
-        }
-    }
-
     static void scan(Object var0, long var1) {
         Season3.guard(
             "infusion presence",

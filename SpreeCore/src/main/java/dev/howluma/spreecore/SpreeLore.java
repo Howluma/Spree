@@ -1,7 +1,7 @@
 package dev.howluma.spreecore;
 
 import java.io.File;
-import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -206,10 +206,10 @@ public final class SpreeLore {
         data.set("owned-legendaries", this.ownedLegendaries.stream().sorted().toList());
         data.set("spree-taken", this.spreeTaken);
 
-        try {
-            data.save(this.file);
-        } catch (IOException error) {
-            this.plugin.getLogger().warning("Cannot save lore.yml: " + error.getMessage());
-        }
+        SaveQueue.write(
+            this.file.toPath(),
+            out -> out.write(data.saveToString().getBytes(StandardCharsets.UTF_8)),
+            error -> this.plugin.getLogger().warning("Cannot save lore.yml: " + error.getMessage())
+        );
     }
 }

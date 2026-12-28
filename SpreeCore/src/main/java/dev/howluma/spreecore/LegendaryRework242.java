@@ -99,7 +99,7 @@ public final class LegendaryRework242 {
         Class var3 = var0 instanceof Class var4 ? var4 : var0.getClass();
         Object var10 = var0 instanceof Class ? null : var0;
 
-        for (Method var8 : var3.getMethods()) {
+        for (Method var8 : MethodCache.named(var3, var1)) {
             if (var8.getName().equals(var1)
                 && matches(var8.getParameterTypes(), var2)
                 && (var10 != null || Modifier.isStatic(var8.getModifiers()))) {
@@ -109,7 +109,7 @@ public final class LegendaryRework242 {
         }
 
         for (Class var11 = var3; var11 != null; var11 = var11.getSuperclass()) {
-            for (Method var9 : var11.getDeclaredMethods()) {
+            for (Method var9 : MethodCache.declared(var11, var1)) {
                 if (var9.getName().equals(var1)
                     && matches(var9.getParameterTypes(), var2)
                     && (var10 != null || Modifier.isStatic(var9.getModifiers()))) {

@@ -73,7 +73,8 @@ public final class DragonEvent254 {
     UUID winner;
     boolean phaseTwo;
     boolean sawDeath;
-    boolean dirty;
+    volatile boolean dirty;
+    private static final String STATE_COMMENT = "Spree inaugural End event - do not edit during combat";
     boolean healthy = true;
     int ticks;
     Object listener;
@@ -344,7 +345,37 @@ public final class DragonEvent254 {
         }
     }
 
+    /** For the regular save during the fight. Steps that must survive a crash use persist(). */
+    void persistLater() {
+        Properties copy = this.snapshot();
+        this.dirty = false;
+        SaveQueue.write(this.state, out -> copy.store(out, STATE_COMMENT), reason -> {
+            this.dirty = true;
+            this.log.warning("[DragonEvent] Could not save the event: " + reason);
+        });
+    }
+
     void persist() throws IOException {
+        Properties var1 = this.snapshot();
+        SaveQueue.flush();
+        Files.createDirectories(this.state.getParent());
+        Path var9 = this.state.resolveSibling(this.state.getFileName() + ".tmp");
+
+        try (FileOutputStream var10 = new FileOutputStream(var9.toFile())) {
+            var1.store(var10, STATE_COMMENT);
+            var10.getFD().sync();
+        }
+
+        try {
+            Files.move(var9, this.state, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException var7) {
+            Files.move(var9, this.state, StandardCopyOption.REPLACE_EXISTING);
+        }
+
+        this.dirty = false;
+    }
+
+    private Properties snapshot() {
         Properties var1 = new Properties();
         var1.setProperty("status", this.status);
         var1.setProperty("world", this.worldName);
@@ -363,21 +394,7 @@ public final class DragonEvent254 {
             var1.setProperty("name." + var3, this.names.getOrDefault(var3, var3.toString()));
         }
 
-        Files.createDirectories(this.state.getParent());
-        Path var9 = this.state.resolveSibling(this.state.getFileName() + ".tmp");
-
-        try (FileOutputStream var10 = new FileOutputStream(var9.toFile())) {
-            var1.store(var10, "Spree inaugural End event - do not edit during combat");
-            var10.getFD().sync();
-        }
-
-        try {
-            Files.move(var9, this.state, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException var7) {
-            Files.move(var9, this.state, StandardCopyOption.REPLACE_EXISTING);
-        }
-
-        this.dirty = false;
+        return var1;
     }
 
     Object objective(String var1) throws Exception {
@@ -1025,7 +1042,7 @@ public final class DragonEvent254 {
         }
 
         if (this.dirty && this.ticks % 100 == 0) {
-            this.persist();
+            this.persistLater();
         }
     }
 

@@ -5,6 +5,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -296,7 +298,7 @@ public final class SeasonLaunch implements Listener, TabExecutor {
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             this.feed(player);
-            this.giveEggs(player);
+            this.giveEggs(List.of(player));
             player.sendTitle("§b§lSPREE SMP", "§fGrace period: §a" + clock(this.total), 10, 70, 20);
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6F, 1.0F);
         }
@@ -451,7 +453,7 @@ public final class SeasonLaunch implements Listener, TabExecutor {
             }
 
             Bukkit.getOnlinePlayers().forEach(this::feed);
-            Bukkit.getOnlinePlayers().forEach(this::giveEggs);
+            this.giveEggs(Bukkit.getOnlinePlayers());
             this.updateBar();
             if (now - this.lastSave >= SAVE_MILLIS) {
                 this.save();
@@ -468,10 +470,24 @@ public final class SeasonLaunch implements Listener, TabExecutor {
     }
 
     /** Once per player and launch. Players who join during grace get theirs then. */
-    private void giveEggs(Player player) {
+    private void giveEggs(Collection<? extends Player> online) {
         int amount = this.plugin.getConfig().getInt("launch.villager-eggs");
-        if (amount > 0 && !player.isDead() && this.eggsGiven.add(player.getUniqueId())) {
+        if (amount <= 0) {
+            return;
+        }
+
+        List<Player> players = new ArrayList<>();
+        for (Player player : online) {
+            if (!player.isDead() && this.eggsGiven.add(player.getUniqueId())) {
+                players.add(player);
+            }
+        }
+
+        if (!players.isEmpty()) {
             this.save();
+        }
+
+        for (Player player : players) {
             ItemStack eggs = new ItemStack(Material.VILLAGER_SPAWN_EGG, amount);
             boolean dropped = false;
             for (ItemStack left : player.getInventory().addItem(eggs).values()) {

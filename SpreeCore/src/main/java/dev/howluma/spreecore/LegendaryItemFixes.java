@@ -82,7 +82,7 @@ public final class LegendaryItemFixes {
 
         Method var3 = null;
 
-        for (Method var7 : var0.getClass().getMethods()) {
+        for (Method var7 : MethodCache.named(var0.getClass(), var1)) {
             if (var7.getName().equals(var1) && var7.getParameterCount() == var2.length) {
                 Class[] var8 = var7.getParameterTypes();
                 boolean var9 = true;
@@ -113,7 +113,7 @@ public final class LegendaryItemFixes {
     }
 
     private static Object staticCall(String var0, String var1, Object... var2) throws ReflectiveOperationException {
-        for (Method var6 : cls(var0).getMethods()) {
+        for (Method var6 : MethodCache.named(cls(var0), var1)) {
             if (Modifier.isStatic(var6.getModifiers())
                 && var6.getName().equals(var1)
                 && var6.getParameterCount() == var2.length) {

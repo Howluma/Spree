@@ -1,5 +1,6 @@
 package dev.howluma.spreecore.rules;
 
+import dev.howluma.spreecore.TickSpread;
 import java.io.IOException;
 import java.util.EnumMap;
 import java.util.List;
@@ -77,14 +78,18 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
             this.controller = nextController;
             this.sharpnessMinimum = minimum;
             this.sharpnessTarget = target;
-            long interval = Math.max(1L, config.getLong("item-rules.scan-interval-ticks", 20L));
+            int interval = (int)Math.clamp(config.getLong("item-rules.scan-interval-ticks", 20L), 1L, 72000L);
             this.timer = Bukkit.getScheduler().runTaskTimer(this.host, () -> {
                 if (!this.closed) {
+                    int tick = Bukkit.getCurrentTick();
+
                     for (Player player : Bukkit.getOnlinePlayers()) {
-                        this.controller.audit(player);
+                        if (TickSpread.due(player.getUniqueId(), tick, interval)) {
+                            this.controller.audit(player);
+                        }
                     }
                 }
-            }, 1L, interval);
+            }, 1L, 1L);
         } else {
             throw new IllegalArgumentException("Invalid item-rules potion duration or Sharpness levels in config.yml");
         }

@@ -64,7 +64,7 @@ public final class LegendaryEquipmentBridge {
     }
 
     private static Object invokeCompatible(Object var0, Class<?> var1, String var2, Object... var3) throws Exception {
-        for (Method var7 : var1.getMethods()) {
+        for (Method var7 : MethodCache.named(var1, var2)) {
             if (var7.getName().equals(var2) && var7.getParameterCount() == var3.length) {
                 Class[] var8 = var7.getParameterTypes();
                 boolean var9 = true;

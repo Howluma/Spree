@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Properties;
 import java.util.Random;
 import java.util.Set;
@@ -152,14 +153,22 @@ public final class SeasonProgress {
         public int resetPending = -1;
 
         public int stacks(int var1, String var2) {
-            return !SeasonProgress.enabled(SeasonProgress.OPTIONS.get(var2))
+            int copies = 0;
+
+            for (Entry<Integer, String> perk : this.perks.entrySet()) {
+                if (perk.getKey() <= var1 && var2.equals(perk.getValue())) {
+                    copies++;
+                }
+            }
+
+            return copies == 0 || !SeasonProgress.enabled(SeasonProgress.OPTIONS.get(var2))
                 ? 0
-                : (int)this.perks
-                    .entrySet()
-                    .stream()
-                    .filter(var2x -> var2x.getKey() <= var1 && var2.equals(var2x.getValue()))
-                    .limit(AbilityBalance.maxCopies(var2))
-                    .count();
+                : Math.min(copies, AbilityBalance.maxCopies(var2));
+        }
+
+        /** Whether the upgrade is saved at any Spree. False means that active(...) cannot contain it. */
+        boolean saved(String upgrade) {
+            return this.majors.containsValue(upgrade) || this.inherited.contains(upgrade);
         }
 
         public Set<String> active(int var1) {
@@ -448,25 +457,11 @@ public final class SeasonProgress {
             return this.states.computeIfAbsent(var1, var0 -> new SeasonProgress.State());
         }
 
-        public void save() throws IOException {
-            Properties var1 = new Properties();
-            this.states.forEach((var1x, var2x) -> var2x.write(var1, var1x + "."));
-            Files.createDirectories(this.file.getParent());
-            Path var2 = Files.createTempFile(this.file.getParent(), "season3-", ".tmp");
-
-            try {
-                try (OutputStream var3 = Files.newOutputStream(var2)) {
-                    var1.store(var3, "SpreeCore 3 progression");
-                }
-
-                try {
-                    Files.move(var2, this.file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                } catch (AtomicMoveNotSupportedException var12) {
-                    Files.move(var2, this.file, StandardCopyOption.REPLACE_EXISTING);
-                }
-            } finally {
-                Files.deleteIfExists(var2);
-            }
+        /** Takes a copy of every player's upgrades now and writes it in the background. */
+        public void save(SaveQueue.Failure failure) {
+            Properties copy = new Properties();
+            this.states.forEach((id, state) -> state.write(copy, id + "."));
+            SaveQueue.write(this.file, out -> copy.store(out, "SpreeCore 3 progression"), failure);
         }
     }
 }

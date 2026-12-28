@@ -387,12 +387,15 @@ final class SeasonMechanics {
 
     static void tickPlayer(Object var0, long var1) {
         AftershockMace.sync(var0);
-        SeasonVisuals.scanEvery(var0, var1, tick);
+        UUID var3 = Season3.uuid(var0);
+        if (TickSpread.due(var3, tick, 20)) {
+            SeasonVisuals.scan(var0, var1);
+        }
+
         Season27Netherite.heldTick(var0);
         Season14Absorption.tick(var0);
         Season14Absorption.regeneration(var0, tick);
         Season11Fix.tickPlayer(var0);
-        UUID var3 = Season3.uuid(var0);
         boolean var4 = Season3.yes(Season3.maybe(var0, "hasActiveItem"));
         Object var5 = var4 ? Season3.call(var0, "getActiveItem") : null;
         String var6 = Season3.material(var5);
@@ -458,7 +461,7 @@ final class SeasonMechanics {
             applySmashCooldown(var0);
         }
 
-        if (tick % 5 == 0) {
+        if (TickSpread.due(var3, tick, 5)) {
             projectHands(var0);
             if (Season3.has(var0, "replenishment")) {
                 refill(var0);
@@ -467,7 +470,7 @@ final class SeasonMechanics {
             }
         }
 
-        if (tick % 20 == 0) {
+        if (TickSpread.due(var3, tick, 20)) {
             normalizeStale(var0);
         }
 

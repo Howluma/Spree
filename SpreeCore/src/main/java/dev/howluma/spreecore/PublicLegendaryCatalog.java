@@ -42,7 +42,7 @@ public final class PublicLegendaryCatalog {
     private static final Map<UUID, PublicLegendaryCatalog.Holding> holdings = new HashMap<>();
     private static Set<UUID> online = Set.of();
     private static Object ownerPlugin;
-    private static boolean dirty = false;
+    private static volatile boolean dirty = false;
     private static long nextScan = 0L;
     private static long lastWarning = 0L;
 
@@ -307,7 +307,6 @@ public final class PublicLegendaryCatalog {
     static void save(Object var0) throws Exception {
         if (dirty) {
             File var1 = file(var0);
-            Files.createDirectories(var1.toPath().getParent());
             Properties var2 = new Properties();
 
             for (Entry var4 : holdings.entrySet()) {
@@ -319,23 +318,15 @@ public final class PublicLegendaryCatalog {
                 );
             }
 
-            Path var16 = Files.createTempFile(var1.toPath().getParent(), "legendary-wielders-", ".tmp");
-
-            try {
-                try (OutputStream var17 = Files.newOutputStream(var16)) {
-                    var2.store(var17, "Last observed legendary inventories (offline holders are not live verified)");
+            dirty = false;
+            SaveQueue.write(
+                var1.toPath(),
+                out -> var2.store(out, "Last observed legendary inventories (offline holders are not live verified)"),
+                reason -> {
+                    dirty = true;
+                    Season3.saveFailed("legendary holders", reason);
                 }
-
-                try {
-                    Files.move(var16, var1.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                } catch (AtomicMoveNotSupportedException var13) {
-                    Files.move(var16, var1.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                }
-
-                dirty = false;
-            } finally {
-                Files.deleteIfExists(var16);
-            }
+            );
         }
     }
 

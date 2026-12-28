@@ -79,7 +79,7 @@ public final class TooltipFrameBridge {
             Object var5 = var4.get(var0);
             Object var6 = cls("org.bukkit.persistence.PersistentDataType").getField("STRING").get(null);
 
-            for (Method var10 : var3.getClass().getMethods()) {
+            for (Method var10 : MethodCache.named(var3.getClass(), "has")) {
                 if (var10.getName().equals("has")
                     && var10.getParameterCount() == 2
                     && var10.getParameterTypes()[0].isInstance(var5)) {

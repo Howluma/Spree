@@ -177,7 +177,6 @@ public final class SpreeAudit239 {
                 SpreeAudit239.Source var10000 = var3 = classify();
                 SpreeAchievements.changed(var0, var2, var1, var3.kind());
                 var3 = var10000;
-                Files.createDirectories(folder);
                 Path var8 = folder.resolve(var0.id.toString() + ".tsv");
                 String var5 = Instant.now()
                     + "\t"
@@ -193,15 +192,19 @@ public final class SpreeAudit239 {
                     + "\t"
                     + clean(var3.detail())
                     + "\n";
-                Files.writeString(var8, var5, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                SaveQueue.append(var8, var5, SpreeAudit239::writeFailed);
             } catch (Exception var6) {
-                long var4 = System.currentTimeMillis();
-                if (var4 >= nextWarning) {
-                    nextWarning = var4 + 30000L;
-                    if (logger != null) {
-                        logger.warning("Could not write spree audit: " + var6);
-                    }
-                }
+                writeFailed(var6);
+            }
+        }
+    }
+
+    private static synchronized void writeFailed(Exception reason) {
+        long now = System.currentTimeMillis();
+        if (now >= nextWarning) {
+            nextWarning = now + 30000L;
+            if (logger != null) {
+                logger.warning("Could not write spree audit: " + reason);
             }
         }
     }
@@ -278,6 +281,7 @@ public final class SpreeAudit239 {
             }
 
             try {
+                SaveQueue.flush();
                 Path var6 = folder.resolve(var4 + ".tsv");
                 if (!Files.exists(var6)) {
                     var1.sendMessage("No recorded spree changes for " + var5 + " since audit logging was enabled.");

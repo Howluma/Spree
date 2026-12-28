@@ -302,6 +302,42 @@ public final class CoreChecks {
         }
     }
 
+    private static void saving() {
+        try {
+            var folder = java.nio.file.Files.createTempDirectory("spree-saves");
+            var file = folder.resolve("data.txt");
+            var log = folder.resolve("logs/log.txt");
+            SaveQueue.Failure none = reason -> { throw new AssertionError(reason); };
+            SaveQueue.write(file, out -> out.write('0'), none);
+            check(java.nio.file.Files.readString(file).equals("0"));
+            SaveQueue.open();
+            for (int i = 1; i <= 50; i++) {
+                String text = i + "\n";
+                SaveQueue.write(file, out -> out.write(text.getBytes()), none);
+                SaveQueue.append(log, text, none);
+            }
+            SaveQueue.flush();
+            check(java.nio.file.Files.readString(file).equals("50\n"));
+            check(java.nio.file.Files.readAllLines(log).size() == 50 && java.nio.file.Files.readAllLines(log).get(9).equals("10"));
+            var failures = new java.util.concurrent.atomic.AtomicInteger();
+            SaveQueue.write(file, out -> { out.write('x'); throw new java.io.IOException("full"); }, reason -> failures.incrementAndGet());
+            SaveQueue.flush();
+            check(failures.get() == 1 && java.nio.file.Files.readString(file).equals("50\n"));
+            SaveQueue.write(file, out -> out.write('z'), none);
+            SaveQueue.close();
+            check(java.nio.file.Files.readString(file).equals("z"));
+            try (var left = java.nio.file.Files.list(folder)) { check(left.count() == 2); }
+        } catch (java.io.IOException error) {
+            throw new AssertionError(error);
+        }
+        var player = new UUID(5, 9);
+        int once = 0;
+        for (int tick = 100; tick < 120; tick++) {
+            if (TickSpread.due(player, tick, 20)) { once++; check(TickSpread.due(player, tick, 10) && TickSpread.due(player, tick, 5)); }
+        }
+        check(once == 1);
+    }
+
     private static void recentDeath() {
         var victim = new PlayerDataStore.Profile(new UUID(0, 1));
         var killer = new PlayerDataStore.Profile(new UUID(0, 2));
@@ -315,7 +351,7 @@ public final class CoreChecks {
         check(!RecentDeath.protects(victim, killer, 15, start + minute) && RecentDeath.active(victim, 15, start + minute));
         try {
             var file = java.nio.file.Files.createTempFile("spree-profiles", ".properties").toFile();
-            check(CleanProfiles.save(file, Map.of(victim.id, victim)));
+            CleanProfiles.save(file, Map.of(victim.id, victim), reason -> { throw new AssertionError(reason); });
             var loaded = new HashMap<UUID, PlayerDataStore.Profile>();
             CleanProfiles.load(file, loaded);
             check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).damagedSinceDeath.equals(Set.of(killer.id)));
@@ -485,6 +521,7 @@ public final class CoreChecks {
         enchantRolls();
         itemText();
         help();
+        saving();
         recentDeath();
         System.out.println("SpreeCore checks passed: " + checked);
     }

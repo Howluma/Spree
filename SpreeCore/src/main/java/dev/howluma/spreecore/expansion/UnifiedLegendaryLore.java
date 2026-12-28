@@ -1,5 +1,6 @@
 package dev.howluma.spreecore.expansion;
 
+import dev.howluma.spreecore.MethodCache;
 import dev.howluma.spreecore.LegendaryIdentity;
 import dev.howluma.spreecore.LegendaryRework242;
 import dev.howluma.spreecore.Recovery251;
@@ -11,6 +12,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -81,6 +83,12 @@ public final class UnifiedLegendaryLore {
     private static String divider(UnifiedLegendaryLore.Weapon var0) {
         return gradient(var0, "━━━━━━━━━━━━━━━━━━━━");
     }
+
+    /**
+     * How the server writes each lore back. The text can come back with other color codes, and without this every check
+     * would replace the item again.
+     */
+    private static final Map<List<String>, List<?>> STORED = new HashMap<>();
 
     private static UnifiedLegendaryLore.Skill s(String var0, String var1, String var2) {
         return new UnifiedLegendaryLore.Skill(var0, new String[]{var1, var2}, null, null, null, 0);
@@ -360,7 +368,7 @@ public final class UnifiedLegendaryLore {
             boolean var10 = var9 instanceof Number && ((Number)var9).intValue() != 0;
             List var11 = render(var7, var1, var10, var2);
             Object var12 = invokeQuiet(var3, "getLore");
-            boolean var13 = !var11.equals(var12);
+            boolean var13 = !var11.equals(var12) && (var12 == null || !var12.equals(STORED.get(var11)));
             boolean var14 = ensureVisualMetadata(var3, canonicalId(var7)) | ensureCombatAttributes(var3, canonicalId(var7));
             if (Set.of(
                     "__legacy_name_unused_deadpoint",
@@ -388,6 +396,14 @@ public final class UnifiedLegendaryLore {
             }
 
             invoke(var0, "setItemMeta", var3);
+            if (var13 && invokeQuiet(invoke(var0, "getItemMeta"), "getLore") instanceof List<?> stored) {
+                if (STORED.size() >= 1000) {
+                    STORED.clear();
+                }
+
+                STORED.put(var11, stored);
+            }
+
             return true;
         } catch (Throwable var17) {
             return false;
@@ -594,7 +610,7 @@ public final class UnifiedLegendaryLore {
     }
 
     private static Object invokeStatic(Class<?> var0, String var1, Object... var2) throws Exception {
-        for (Method var6 : var0.getMethods()) {
+        for (Method var6 : MethodCache.named(var0, var1)) {
             if (Modifier.isStatic(var6.getModifiers())
                 && var6.getName().equals(var1)
                 && var6.getParameterCount() == var2.length) {

@@ -19,7 +19,7 @@ public final class PlayerDataStore {
     private final JavaPlugin plugin;
     private final File file;
     private final Map<UUID, PlayerDataStore.Profile> players = new HashMap<>();
-    private boolean dirty;
+    private volatile boolean dirty;
 
     public PlayerDataStore(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -59,7 +59,11 @@ public final class PlayerDataStore {
 
     public void save() {
         if (this.dirty) {
-            this.dirty = CleanProfiles.save(this.file, this.players) ^ true;
+            this.dirty = false;
+            CleanProfiles.save(this.file, this.players, reason -> {
+                this.dirty = true;
+                Season3.saveFailed("core profiles", reason);
+            });
         }
     }
 

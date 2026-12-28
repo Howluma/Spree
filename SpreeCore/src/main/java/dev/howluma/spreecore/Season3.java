@@ -24,7 +24,9 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
@@ -46,7 +48,7 @@ public final class Season3 {
     static final Map<UUID, Double> secondExtra = new HashMap<>();
     static long lastSave;
     static boolean installed;
-    static boolean dirty;
+    static volatile boolean dirty;
     static final String B = "org.bukkit.";
 
     static Object call(Object var0, String var1, Object... var2) {
@@ -71,7 +73,7 @@ public final class Season3 {
 
     static Class<?> type(String var0) {
         try {
-            return Class.forName(var0);
+            return MethodCache.type(var0);
         } catch (ClassNotFoundException var2) {
             throw new IllegalStateException(var0, var2);
         }
@@ -87,7 +89,7 @@ public final class Season3 {
 
     static Object field(Object var0, String var1) {
         try {
-            Field var2 = var0.getClass().getField(var1);
+            Field var2 = MethodCache.field(var0.getClass(), var1);
             return var2.get(var0);
         } catch (Exception var3) {
             throw new IllegalStateException(var1, var3);
@@ -96,7 +98,7 @@ public final class Season3 {
 
     static void put(Object var0, String var1, Object var2) {
         try {
-            var0.getClass().getField(var1).set(var0, var2);
+            MethodCache.field(var0.getClass(), var1).set(var0, var2);
         } catch (Exception var4) {
             throw new IllegalStateException(var1, var4);
         }
@@ -104,7 +106,7 @@ public final class Season3 {
 
     static Object constant(String var0, String var1) {
         try {
-            return type(var0).getField(var1).get(null);
+            return MethodCache.field(type(var0), var1).get(null);
         } catch (Exception var3) {
             throw new IllegalStateException(var0 + "." + var1, var3);
         }
@@ -185,13 +187,18 @@ public final class Season3 {
     }
 
     static void save() {
-        try {
-            store.save();
-            dirty = false;
-            lastSave = System.currentTimeMillis();
-        } catch (IOException var1) {
-            throw new IllegalStateException("Cannot save season progression", var1);
-        }
+        dirty = false;
+        lastSave = System.currentTimeMillis();
+        store.save(reason -> {
+            dirty = true;
+            saveFailed("season progression", reason);
+        });
+    }
+
+    /** Safe to call from the file writer's thread. */
+    static void saveFailed(String what, Exception reason) {
+        Logger log = plugin instanceof JavaPlugin owner ? owner.getLogger() : Logger.getLogger("SpreeCore");
+        log.log(Level.SEVERE, "Cannot save " + what + ". The old file is unchanged and SpreeCore will try again.", reason);
     }
 
     static void saveNow(Object var0) {
@@ -471,7 +478,12 @@ public final class Season3 {
     }
 
     static boolean has(Object var0, String var1) {
-        return store != null && player(var0) && state(var0).active(levelOf(var0)).contains(var1);
+        if (store == null || !player(var0)) {
+            return false;
+        }
+
+        SeasonProgress.State state = state(var0);
+        return state.saved(var1) && state.active(levelOf(var0)).contains(var1);
     }
 
     public static boolean active(Object var0, Object var1, String var2) {

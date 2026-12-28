@@ -1,5 +1,25 @@
 # Changelog
 
+## SpreeCore 3.92 (2026-12-28)
+
+### Less server lag
+
+- SpreeCore uses about a quarter of the time per tick that it did. In a load test with 40 simulated players fighting, its average went from 22.6 ms to 5.9 ms per tick, and its worst tick from 118 ms to 18 ms. A tick has 50 ms in total. Before, 98 of 400 ticks took longer than that, and now none did. A real server will show other numbers.
+- The biggest cause was the way older code calls the server: it copied the full list of a class's methods for every single call, thousands of times per tick. The methods are now remembered.
+- The check of carry limits worked out a player's limits again for every inventory slot. It now does so once per player.
+- Checks that ran for every player in the same tick, once or twice per second, are spread over the ticks. Each player is still checked as often as before.
+- Player data, upgrades, the Spree history, legendary holders, combat zones, lore and the regular save of the dragon fight are written to disk in the background. A slow disk no longer holds up the game. Stopping the server waits until everything is written. If a file cannot be written, the old one stays and the console says so.
+- A carried legendary was replaced and sent to the player again every second, even when nothing had changed. That no longer happens.
+- A chain of explosions looks up the villagers in the world once per tick instead of once per explosion.
+- /start saves its file once when players get their villager eggs, not once per player.
+- Abilities, weapons, items, limits and settings work as before.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.91. The resource pack did not change since 3.81. To go back, use the older JAR. The saved files have the same format.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client or on the live server.
+
+Files: MethodCache.java, SaveQueue.java and TickSpread.java (new), Season3.java, SeasonProgress.java, SeasonMechanics.java, SeasonVisuals.java, SeasonLaunch.java, CleanProfiles.java, PlayerDataStore.java, SpreeCorePlugin.java, SpreeAudit239.java, SpreeLore.java, SpreeReflectionFix.java, CombatZoneRules.java, DragonEvent254.java, PublicLegendaryCatalog.java, InventoryController.java, SpreeRulesModule.java, LegendaryExpansion.java, UnifiedLegendaryLore.java, the older legendary classes that call the server by name, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.91 (2026-12-28)
 
 ### Shorter descriptions

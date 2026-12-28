@@ -5,20 +5,38 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class SpreeReflectionFix {
     private SpreeReflectionFix() {
     }
 
+    /** For methods that cannot be called directly: the public method that worked, per receiver class. */
+    private static final ClassValue<Map<Method, Method>> REPLACEMENTS = new ClassValue<>() {
+        @Override
+        protected Map<Method, Method> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
+
     public static Object invoke(Method var0, Object var1, Object[] var2) throws IllegalAccessException, InvocationTargetException {
+        Map<Method, Method> known = var1 == null ? Map.of() : REPLACEMENTS.get(var1.getClass());
+        Method replacement = known.isEmpty() ? null : known.get(var0);
+        if (replacement != null) {
+            return replacement.invoke(var1, var2);
+        }
+
         try {
             return var0.invoke(var1, var2);
         } catch (IllegalAccessException var8) {
             Method var4 = findPublicApiMethod(var0, var1);
             if (var4 != null) {
                 try {
-                    return var4.invoke(var1, var2);
+                    Object result = var4.invoke(var1, var2);
+                    known.put(var0, var4);
+                    return result;
                 } catch (IllegalAccessException var7) {
                 }
             }

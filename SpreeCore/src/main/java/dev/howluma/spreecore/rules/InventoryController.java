@@ -140,14 +140,14 @@ public final class InventoryController {
             List<ItemStack> extras = new ArrayList<>();
             Map<CarryPolicy.Kind, Long> remaining = new HashMap<>();
             boolean skipLimits = this.bypass(player);
+            CarryPolicy limits = skipLimits ? null : (CarryPolicy)Season3.policy(this.policy, player);
 
             for (InventoryController.Slot slot : slots) {
                 ItemStack before = copy(slot.read().get());
                 ItemStack updated = copy(before);
                 this.normalizer.normalize(updated);
                 if (!skipLimits) {
-                    CarryPolicy.TrimResult trimmed = ((CarryPolicy)Season3.policy(this.policy, player))
-                        .trim(updated, remaining);
+                    CarryPolicy.TrimResult trimmed = limits.trim(updated, remaining);
                     updated = trimmed.kept();
                     extras.addAll(trimmed.overflow());
                 }

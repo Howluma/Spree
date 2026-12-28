@@ -51,7 +51,7 @@ public final class SpreeItemFix1851 {
         Method var3 = null;
         int var4 = -1;
 
-        for (Method var8 : var0.getClass().getMethods()) {
+        for (Method var8 : MethodCache.named(var0.getClass(), var1)) {
             if (var8.getName().equals(var1) && var8.getParameterCount() == var2.length) {
                 Class[] var9 = var8.getParameterTypes();
                 boolean var10 = true;
@@ -112,7 +112,7 @@ public final class SpreeItemFix1851 {
 
         Method var2 = null;
 
-        for (Method var6 : var0.getClass().getDeclaredMethods()) {
+        for (Method var6 : MethodCache.declared(var0.getClass(), "token")) {
             if (var6.getName().equals("token") && var6.getParameterCount() == 1) {
                 var2 = var6;
                 break;

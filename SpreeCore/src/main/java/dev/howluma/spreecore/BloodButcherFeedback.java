@@ -52,7 +52,7 @@ public final class BloodButcherFeedback {
 
         Method var3 = null;
 
-        for (Method var7 : var0.getClass().getMethods()) {
+        for (Method var7 : MethodCache.named(var0.getClass(), var1)) {
             if (var7.getName().equals(var1) && var7.getParameterCount() == var2.length) {
                 boolean var8 = true;
                 Class[] var9 = var7.getParameterTypes();

@@ -77,7 +77,7 @@ public final class PracticeKillBridge {
     private static Object bukkit(String var0, Object... var1) throws ReflectiveOperationException {
         Class var2 = Class.forName("org.bukkit.Bukkit");
 
-        for (Method var6 : var2.getMethods()) {
+        for (Method var6 : MethodCache.named(var2, var0)) {
             if (var6.getName().equals(var0) && var6.getParameterCount() == var1.length) {
                 boolean var7 = true;
 
@@ -107,7 +107,7 @@ public final class PracticeKillBridge {
     }
 
     private static Object guardCall(Object var0, String var1, Object... var2) throws ReflectiveOperationException {
-        for (Method var6 : var0.getClass().getDeclaredMethods()) {
+        for (Method var6 : MethodCache.declared(var0.getClass(), var1)) {
             if (var6.getName().equals(var1) && var6.getParameterCount() == var2.length) {
                 var6.setAccessible(true);
                 return var6.invoke(var0, var2);

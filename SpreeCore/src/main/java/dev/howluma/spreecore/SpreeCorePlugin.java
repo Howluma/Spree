@@ -45,7 +45,8 @@ public final class SpreeCorePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        Startup252.trace("Starting SpreeCore initialization (3.91).");
+        SaveQueue.open();
+        Startup252.trace("Starting SpreeCore initialization (3.92).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -276,103 +277,107 @@ public final class SpreeCorePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        WanderingTraders.shutdown();
-        SeasonLaunch.shutdown();
-        SpreeHelp.remove();
-        TalentStatus.shutdown();
-        CombatExtensions.shutdown();
-        Season3.shutdown();
-        DragonEvent254.shutdown(this);
-        DragonEgg261.shutdown(this);
-        Recovery251.features_shutdown(this);
-        RodCombat333.shutdown();
-        WindTntAssist.shutdown();
-        SpearTntAssist.shutdown();
-        SpreeUpdate220.stop(this);
-        LegendaryCombat216.clear();
-        PublicLegendaryCatalog.shutdown(this);
-        SpreeLore.shutdown();
-        SpreeUpdate206.shutdown(this);
-        SpreeUi20.shutdown();
-        FinalLegendaries1868.stop();
-        Aquafier1857.stop();
-        DevWeapon.stop();
-        TundraMotionFix.clearAll();
-        StormbreakerTierBridge.stop();
-        BloodsBaneTierBridge.clearAll();
-        FrostbiteBridge.clearAll();
-        BloodButcherTierBridge.clearActiveHealth(this);
-        if (this.hudTask != null) {
-            this.hudTask.cancel();
-        }
+        try {
+            WanderingTraders.shutdown();
+            SeasonLaunch.shutdown();
+            SpreeHelp.remove();
+            TalentStatus.shutdown();
+            CombatExtensions.shutdown();
+            Season3.shutdown();
+            DragonEvent254.shutdown(this);
+            DragonEgg261.shutdown(this);
+            Recovery251.features_shutdown(this);
+            RodCombat333.shutdown();
+            WindTntAssist.shutdown();
+            SpearTntAssist.shutdown();
+            SpreeUpdate220.stop(this);
+            LegendaryCombat216.clear();
+            PublicLegendaryCatalog.shutdown(this);
+            SpreeLore.shutdown();
+            SpreeUpdate206.shutdown(this);
+            SpreeUi20.shutdown();
+            FinalLegendaries1868.stop();
+            Aquafier1857.stop();
+            DevWeapon.stop();
+            TundraMotionFix.clearAll();
+            StormbreakerTierBridge.stop();
+            BloodsBaneTierBridge.clearAll();
+            FrostbiteBridge.clearAll();
+            BloodButcherTierBridge.clearActiveHealth(this);
+            if (this.hudTask != null) {
+                this.hudTask.cancel();
+            }
 
-        if (this.saveTask != null) {
-            this.saveTask.cancel();
-        }
+            if (this.saveTask != null) {
+                this.saveTask.cancel();
+            }
 
-        if (this.forges != null) {
-            this.forges.shutdown();
-        }
+            if (this.forges != null) {
+                this.forges.shutdown();
+            }
 
-        if (this.events != null) {
-            this.events.shutdown();
-        }
+            if (this.events != null) {
+                this.events.shutdown();
+            }
 
-        if (this.indicators != null) {
-            this.indicators.shutdown();
-        }
+            if (this.indicators != null) {
+                this.indicators.shutdown();
+            }
 
-        if (this.streaks != null) {
-            this.streaks.shutdown();
-        }
+            if (this.streaks != null) {
+                this.streaks.shutdown();
+            }
 
-        if (this.perks != null) {
-            this.perks.shutdown();
-        }
+            if (this.perks != null) {
+                this.perks.shutdown();
+            }
 
-        if (this.capacity != null) {
-            this.capacity.shutdown();
-        }
+            if (this.capacity != null) {
+                this.capacity.shutdown();
+            }
 
-        if (this.talents != null) {
-            this.talents.shutdown();
-        }
+            if (this.talents != null) {
+                this.talents.shutdown();
+            }
 
-        if (this.talentFeedback != null) {
-            this.talentFeedback.shutdown();
-        }
+            if (this.talentFeedback != null) {
+                this.talentFeedback.shutdown();
+            }
 
-        if (this.quickHands != null) {
-            this.quickHands.shutdown();
-        }
+            if (this.quickHands != null) {
+                this.quickHands.shutdown();
+            }
 
-        if (this.flameRodTask != null) {
-            this.flameRodTask.cancel();
-        }
+            if (this.flameRodTask != null) {
+                this.flameRodTask.cancel();
+            }
 
-        if (this.rodAssistTask != null) {
-            this.rodAssistTask.cancel();
-        }
+            if (this.rodAssistTask != null) {
+                this.rodAssistTask.cancel();
+            }
 
-        if (this.rodAssist != null) {
-            this.rodAssist.shutdown();
-        }
+            if (this.rodAssist != null) {
+                this.rodAssist.shutdown();
+            }
 
-        if (this.flameRod != null) {
-            this.flameRod.shutdown();
-        }
+            if (this.flameRod != null) {
+                this.flameRod.shutdown();
+            }
 
-        if (this.specialistItems != null) {
-            this.specialistItems.shutdown();
-        }
+            if (this.specialistItems != null) {
+                this.specialistItems.shutdown();
+            }
 
-        if (this.data != null) {
-            this.data.save();
-        }
+            if (this.data != null) {
+                this.data.save();
+            }
 
-        PracticeKillBridge.stop();
-        LegendaryDropGlow1845.stop();
-        LegendaryExpansion.shutdown(this);
+            PracticeKillBridge.stop();
+            LegendaryDropGlow1845.stop();
+            LegendaryExpansion.shutdown(this);
+        } finally {
+            SaveQueue.close();
+        }
     }
 
     public PlayerDataStore data() {

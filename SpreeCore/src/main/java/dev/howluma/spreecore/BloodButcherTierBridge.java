@@ -47,7 +47,7 @@ public final class BloodButcherTierBridge {
     private static Object invoke(Object var0, String var1, Object... var2) throws ReflectiveOperationException {
         Method var3 = null;
 
-        for (Method var7 : var0.getClass().getMethods()) {
+        for (Method var7 : MethodCache.named(var0.getClass(), var1)) {
             if (var7.getName().equals(var1) && var7.getParameterCount() == var2.length) {
                 Class[] var8 = var7.getParameterTypes();
                 boolean var9 = true;

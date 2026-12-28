@@ -1,10 +1,7 @@
 package dev.howluma.spreecore;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -55,7 +52,9 @@ public final class CombatZoneRules implements Listener, TabExecutor {
     private final Map<UUID, CombatZoneRules.Pos> second = new HashMap<>();
     private final Map<CombatZoneRules.Pos, CombatZoneRules.Track> tracked = new HashMap<>();
     private BukkitTask timer;
-    private boolean dirty;
+    private volatile boolean dirty;
+    private CombatZoneRules.Villagers villagers;
+    private int villagersTick;
     private int cycles;
 
     public CombatZoneRules(JavaPlugin var1) {
@@ -107,13 +106,24 @@ public final class CombatZoneRules implements Listener, TabExecutor {
         return var2.nearby(var1);
     }
 
+    /** Where the villagers are, looked up once per tick at most. A chain of explosions asks many times. */
+    private CombatZoneRules.Villagers villagers() {
+        int tick = Bukkit.getCurrentTick();
+        if (this.villagers == null || this.villagersTick != tick) {
+            this.villagers = new CombatZoneRules.Villagers();
+            this.villagersTick = tick;
+        }
+
+        return this.villagers;
+    }
+
     private static Location center(Block var0) {
         return var0.getLocation().add(0.5, 0.5, 0.5);
     }
 
     private void filterExplosion(Location var1, List<Block> var2) {
         if (!var2.isEmpty()) {
-            CombatZoneRules.Villagers var3 = new CombatZoneRules.Villagers();
+            CombatZoneRules.Villagers var3 = this.villagers();
             boolean var4 = this.protectedAt(var1, var3);
             var2.removeIf(var3x -> !breakable(var3x.getType()) && (var4 || this.protectedAt(center(var3x), var3)));
         }
@@ -127,7 +137,7 @@ public final class CombatZoneRules implements Listener, TabExecutor {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void explosionFire(BlockIgniteEvent var1) {
         if (var1.getCause() == IgniteCause.EXPLOSION
-            && this.protectedAt(center(var1.getBlock()), new CombatZoneRules.Villagers())) {
+            && this.protectedAt(center(var1.getBlock()), this.villagers())) {
             var1.setCancelled(true);
         }
     }
@@ -143,7 +153,7 @@ public final class CombatZoneRules implements Listener, TabExecutor {
         long var4 = -1L;
         if (var1.loaded(var3)) {
             Location var6 = new Location(var3, var1.x + 0.5, var1.y + 0.5, var1.z + 0.5);
-            if (this.protectedAt(var6, new CombatZoneRules.Villagers())) {
+            if (this.protectedAt(var6, this.villagers())) {
                 var4 = System.currentTimeMillis();
             }
         }
@@ -198,7 +208,7 @@ public final class CombatZoneRules implements Listener, TabExecutor {
 
     private void tick() {
         long var1 = System.currentTimeMillis();
-        CombatZoneRules.Villagers var3 = new CombatZoneRules.Villagers();
+        CombatZoneRules.Villagers var3 = this.villagers();
         Iterator var4 = this.tracked.entrySet().iterator();
 
         while (var4.hasNext()) {
@@ -304,24 +314,11 @@ public final class CombatZoneRules implements Listener, TabExecutor {
             var1.set(var5 + ".since", ((CombatZoneRules.Track)var4.getValue()).since);
         }
 
-        try {
-            Files.createDirectories(this.file.toPath().getParent());
-            File var10 = new File(this.file.getParentFile(), this.file.getName() + ".tmp");
-            var1.save(var10);
-
-            try {
-                Files.move(
-                    var10.toPath(), this.file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE
-                );
-            } catch (AtomicMoveNotSupportedException var6) {
-                Files.move(var10.toPath(), this.file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            this.dirty = false;
-        } catch (IOException var7) {
+        this.dirty = false;
+        SaveQueue.write(this.file.toPath(), out -> out.write(var1.saveToString().getBytes(StandardCharsets.UTF_8)), reason -> {
             this.dirty = true;
-            this.plugin.getLogger().warning("Failed to save combat zones: " + var7.getMessage());
-        }
+            this.plugin.getLogger().warning("Failed to save combat zones: " + reason.getMessage());
+        });
     }
 
     @Override
@@ -363,7 +360,7 @@ public final class CombatZoneRules implements Listener, TabExecutor {
             if (var5.equals("check")) {
                 var1.sendMessage(
                     "Combat zone protection: "
-                        + (this.protectedAt(var6.getLocation(), new CombatZoneRules.Villagers()) ? "ACTIVE" : "inactive")
+                        + (this.protectedAt(var6.getLocation(), this.villagers()) ? "ACTIVE" : "inactive")
                 );
                 return true;
             }

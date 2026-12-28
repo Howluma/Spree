@@ -109,58 +109,28 @@ public final class CleanProfiles {
         }
     }
 
-    public static boolean save(File var0, Map<UUID, PlayerDataStore.Profile> var1) {
-        Path var2 = null;
+    /** Takes a copy of every profile now and writes it in the background. */
+    public static void save(File file, Map<UUID, PlayerDataStore.Profile> profiles, SaveQueue.Failure failure) {
+        Properties var3 = new Properties();
 
-        try {
-            Properties var3 = new Properties();
-
-            for (Entry var5 : var1.entrySet()) {
-                String var6 = var5.getKey() + ".";
-                PlayerDataStore.Profile var7 = (PlayerDataStore.Profile)var5.getValue();
-                write(var3, var6 + "name", var7.name);
-                write(var3, var6 + "spree", SeasonProgress.level(var7.streak));
-                write(var3, var6 + "best", SeasonProgress.level(var7.best));
-                write(var3, var6 + "kills", var7.kills);
-                write(var3, var6 + "deaths", var7.deaths);
-                write(var3, var6 + "ended", var7.ended);
-                write(var3, var6 + "lastDeath", var7.lastDeath);
-                var7.damagedSinceDeath.forEach(id -> write(var3, var6 + "damaged." + id, true));
-                write(var3, var6 + "hideHud", var7.hideHud);
-                write(var3, var6 + "durabilityCredit", var7.durabilityCredit);
-                write(var3, var6 + "experienceCredit", var7.experienceCredit);
-                var7.recentVictims.forEach((var2x, var3x) -> write(var3, var6 + "victim." + var2x, var3x));
-                var7.talentCooldowns.forEach((var2x, var3x) -> write(var3, var6 + "cooldown." + var2x, var3x));
-            }
-
-            Path var24 = var0.toPath().toAbsolutePath();
-            Files.createDirectories(var24.getParent());
-            var2 = Files.createTempFile(var24.getParent(), "spree-players-", ".tmp");
-
-            try (OutputStream var25 = Files.newOutputStream(var2)) {
-                var3.store(var25, "SpreeCore 3 fresh-season core profiles");
-            }
-
-            try {
-                Files.move(var2, var24, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException var20) {
-                Files.move(var2, var24, StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            return true;
-        } catch (IOException | RuntimeException var22) {
-            if (Season3.plugin != null) {
-                Season3.warn("saving core profiles", var22);
-            }
-
-            return false;
-        } finally {
-            if (var2 != null) {
-                try {
-                    Files.deleteIfExists(var2);
-                } catch (IOException var18) {
-                }
-            }
+        for (Entry<UUID, PlayerDataStore.Profile> var5 : profiles.entrySet()) {
+            String var6 = var5.getKey() + ".";
+            PlayerDataStore.Profile var7 = var5.getValue();
+            write(var3, var6 + "name", var7.name);
+            write(var3, var6 + "spree", SeasonProgress.level(var7.streak));
+            write(var3, var6 + "best", SeasonProgress.level(var7.best));
+            write(var3, var6 + "kills", var7.kills);
+            write(var3, var6 + "deaths", var7.deaths);
+            write(var3, var6 + "ended", var7.ended);
+            write(var3, var6 + "lastDeath", var7.lastDeath);
+            var7.damagedSinceDeath.forEach(id -> write(var3, var6 + "damaged." + id, true));
+            write(var3, var6 + "hideHud", var7.hideHud);
+            write(var3, var6 + "durabilityCredit", var7.durabilityCredit);
+            write(var3, var6 + "experienceCredit", var7.experienceCredit);
+            var7.recentVictims.forEach((var2x, var3x) -> write(var3, var6 + "victim." + var2x, var3x));
+            var7.talentCooldowns.forEach((var2x, var3x) -> write(var3, var6 + "cooldown." + var2x, var3x));
         }
+
+        SaveQueue.write(file.toPath(), out -> var3.store(out, "SpreeCore 3 fresh-season core profiles"), failure);
     }
 }

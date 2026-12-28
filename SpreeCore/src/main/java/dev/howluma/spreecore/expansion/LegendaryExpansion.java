@@ -1,5 +1,6 @@
 package dev.howluma.spreecore.expansion;
 
+import dev.howluma.spreecore.TickSpread;
 import dev.howluma.spreecore.LegendaryCombat216;
 import dev.howluma.spreecore.LegendaryFx216;
 import dev.howluma.spreecore.LegendaryIdentity;
@@ -79,7 +80,7 @@ public final class LegendaryExpansion {
     private static final Map<String, String> COLORS = Map.of(
         "deadpoint", "&3", "faultline", "&b", "parallax", "&6", "crescendo", "&e", "flicker", "&a"
     );
-    private int loreCycles;
+    private int heartbeats;
     private final Set<UUID> pendingLore = new HashSet<>();
     private final Map<UUID, Boolean> generatedAttack = new HashMap<>();
 
@@ -114,7 +115,7 @@ public final class LegendaryExpansion {
             }
 
             try {
-                var1.runTimer(10L, 10L, var1::heartbeat);
+                var1.runTimer(10L, 1L, var1::heartbeat);
             } catch (Throwable var5) {
                 var1.log.log(Level.WARNING, "[Legendary Expansion] Heartbeat unavailable", var5);
             }
@@ -866,18 +867,27 @@ public final class LegendaryExpansion {
         call(var6, "runTaskTimer", this.plugin, var5, var1, var3);
     }
 
+    /** Each player is checked every 10 ticks and their lore every 20, spread over the ticks. */
     private void heartbeat() {
-        LegendaryRework242.hud(this);
-        LegendaryRepair217.cleanupShots(this.arrows, this.controlledArrow, this.crossfireAlreadyChained);
+        int tick = ++this.heartbeats;
+        boolean shots = tick % 10 == 0;
+        if (shots) {
+            LegendaryRework242.hud(this);
+            LegendaryRepair217.cleanupShots(this.arrows, this.controlledArrow, this.crossfireAlreadyChained);
+        }
 
         try {
-            boolean var1 = ++this.loreCycles % 2 == 0;
             Object var2 = call(call(this.plugin, "getServer"), "getOnlinePlayers");
             if (!(var2 instanceof Collection)) {
                 return;
             }
 
             for (Object var5 : (Collection)var2) {
+                UUID player = this.id(var5);
+                if (!TickSpread.due(player, tick, 10)) {
+                    continue;
+                }
+
                 DeadpointLunge218.tick(this, var5);
                 ParallaxCooldown219.tick(this.timeouts, var5);
                 LegendaryRepair217.bladeOrbit(var5, this.bladesLeft, this.bladesUntil);
@@ -911,12 +921,16 @@ public final class LegendaryExpansion {
                         this.bladesLeft.remove(this.id(var5));
                     }
 
-                    if (var1) {
+                    if (TickSpread.due(player, tick, 20)) {
                         UnifiedLegendaryLore.refreshPlayer(var5, this.plugin, false);
                     }
                 } catch (Throwable var7) {
                     this.eventFailure("heartbeat player", var7);
                 }
+            }
+
+            if (!shots) {
+                return;
             }
 
             for (LegendaryExpansion.Shot var10 : new ArrayList<>(this.arrows.values())) {

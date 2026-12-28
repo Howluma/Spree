@@ -52,7 +52,7 @@ public final class LegendaryLore1841 {
             throw new IllegalArgumentException("null receiver");
         }
 
-        for (Method var6 : var0.getClass().getMethods()) {
+        for (Method var6 : MethodCache.named(var0.getClass(), var1)) {
             if (var6.getName().equals(var1) && var6.getParameterCount() == var2.length) {
                 Class[] var7 = var6.getParameterTypes();
                 boolean var8 = true;
