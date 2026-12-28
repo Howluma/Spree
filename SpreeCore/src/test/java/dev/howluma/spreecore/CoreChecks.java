@@ -347,27 +347,22 @@ public final class CoreChecks {
 
     private static void recentDeath() {
         var victim = new PlayerDataStore.Profile(new UUID(0, 1));
-        var killer = new PlayerDataStore.Profile(new UUID(0, 2));
         long start = 1_000_000_000L;
         long minute = 60000L;
-        check(!RecentDeath.active(victim, 15, start) && !RecentDeath.protects(victim, killer, 15, start));
-        RecentDeath.died(victim, start);
-        check(RecentDeath.protects(victim, killer, 15, start + 15 * minute - 1));
-        check(!RecentDeath.protects(victim, killer, 15, start + 15 * minute) && !RecentDeath.active(victim, 0, start));
-        victim.damagedSinceDeath.add(killer.id);
+        check(!RecentDeath.active(victim, 15, start));
+        victim.lastDeath = start;
         victim.givesNoSpree = true;
-        check(!RecentDeath.protects(victim, killer, 15, start + minute) && RecentDeath.active(victim, 15, start + minute));
+        check(RecentDeath.active(victim, 15, start + 15 * minute - 1));
+        check(!RecentDeath.active(victim, 15, start + 15 * minute) && !RecentDeath.active(victim, 0, start));
         try {
             var file = java.nio.file.Files.createTempFile("spree-profiles", ".properties").toFile();
             CleanProfiles.save(file, Map.of(victim.id, victim), reason -> { throw new AssertionError(reason); });
             var loaded = new HashMap<UUID, PlayerDataStore.Profile>();
             CleanProfiles.load(file, loaded);
-            check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).givesNoSpree && loaded.get(victim.id).damagedSinceDeath.equals(Set.of(killer.id)));
+            check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).givesNoSpree);
         } catch (java.io.IOException error) {
             throw new AssertionError(error);
         }
-        RecentDeath.died(victim, start + minute);
-        check(RecentDeath.protects(victim, killer, 15, start + 2 * minute));
     }
 
     private static void help() {

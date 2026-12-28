@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -96,7 +95,6 @@ public final class PlayerDataStore {
         public boolean givesNoSpree;
         /** 0 while the player wears armor. */
         public transient long unarmoredSince;
-        public final Set<UUID> damagedSinceDeath = new HashSet<>();
         public final Map<Integer, String> perkRolls = new TreeMap<>();
         public final Map<Integer, String> privilegeChoices = new TreeMap<>();
         public final Map<Integer, String> talentChoices = new TreeMap<>();

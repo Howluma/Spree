@@ -1,5 +1,19 @@
 # Changelog
 
+## SpreeCore 3.94 (2026-12-28)
+
+### Players who died recently
+
+- A player who died in the past 15 minutes gives nobody Spree. Before, players they had damaged since that death could still get it.
+- The ☠ in the tab list, the message to the killer and the setting spree.anti-farm.recent-death-minutes stay as they were.
+- The /help page has the new rule. A help.yml that was edited by hand is kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.93. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: RecentDeath.java, StreakManager.java, CombatManager.java, PlayerDataStore.java, CleanProfiles.java, SpreeCorePlugin.java, SpreeHelp.java, config.yml, help.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.93 (2026-12-28)
 
 ### Kills that give no Spree

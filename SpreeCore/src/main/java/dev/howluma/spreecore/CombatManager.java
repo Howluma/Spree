@@ -94,7 +94,6 @@ public final class CombatManager implements Listener {
         if (attacker != null && victim != null && !attacker.equals(victim)) {
             this.lastHit
                 .put(victim.getUniqueId(), new CombatManager.Hit(attacker.getUniqueId(), System.currentTimeMillis(), false));
-            RecentDeath.damaged(this.plugin, attacker, victim);
         }
     }
 

@@ -359,11 +359,11 @@ public final class StreakManager implements Listener {
             long now = System.currentTimeMillis();
             long protectedMinutes = RecentDeath.minutes(this.c());
             boolean antiFarm = this.c().getBoolean("spree.anti-farm.enabled", true);
-            boolean recentlyDied = var6 != null && antiFarm && RecentDeath.protects(var3, this.get(var6), protectedMinutes, now);
+            boolean recentlyDied = var6 != null && antiFarm && RecentDeath.active(var3, protectedMinutes, now);
             // These two rules work without telling anyone.
             boolean silent = var3.givesNoSpree
                 || antiFarm && NoArmorProtection.protects(var2, var3, NoArmorProtection.seconds(this.c()), now);
-            RecentDeath.died(var3, now);
+            var3.lastDeath = now;
             if (this.c().getBoolean("spree.death-processing.log-transitions", false)) {
                 EntityDamageEvent var7 = var2.getLastDamageCause();
                 String var8 = var7 == null ? "UNKNOWN" : var7.getCause().name();

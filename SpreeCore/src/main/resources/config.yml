@@ -28,7 +28,7 @@ spree:
     enabled: true
     # Killing the same player gives no Spree again until this many seconds after the last rewarded kill (1800 = 30 minutes).
     same-victim-cooldown-seconds: 1800
-    # A player who died in the past 15 minutes gives no Spree, except to players they damaged since. 0 turns this and the tab list symbol off.
+    # A player who died in the past 15 minutes gives no Spree to anyone. 0 turns this and the tab list symbol off.
     recent-death-minutes: 15
     # A player who wore no armor at all for longer than this gives no Spree. 0 turns this off.
     no-armor-seconds: 60

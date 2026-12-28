@@ -89,8 +89,6 @@ public final class CleanProfiles {
                             default:
                                 if (var8.startsWith("victim.")) {
                                     var10.recentVictims.put(UUID.fromString(var8.substring(7)), readLong(var3, var5));
-                                } else if (var8.startsWith("damaged.")) {
-                                    var10.damagedSinceDeath.add(UUID.fromString(var8.substring(8)));
                                 } else if (var8.startsWith("cooldown.")) {
                                     var10.talentCooldowns.put(var8.substring(9), readLong(var3, var5));
                                 }
@@ -126,7 +124,6 @@ public final class CleanProfiles {
             write(var3, var6 + "deaths", var7.deaths);
             write(var3, var6 + "ended", var7.ended);
             write(var3, var6 + "lastDeath", var7.lastDeath);
-            var7.damagedSinceDeath.forEach(id -> write(var3, var6 + "damaged." + id, true));
             write(var3, var6 + "givesNoSpree", var7.givesNoSpree ? true : null);
             write(var3, var6 + "hideHud", var7.hideHud);
             write(var3, var6 + "durabilityCredit", var7.durabilityCredit);
