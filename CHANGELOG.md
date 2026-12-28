@@ -1,5 +1,23 @@
 # Changelog
 
+## SpreeCore 3.91 (2026-12-28)
+
+### Shorter descriptions
+
+- Perk, Infusion, Talent and Privilege descriptions leave out remarks, repeats and side notes. What an ability does, its numbers, time windows, cooldowns and most exceptions are still there, and the numbers still follow the settings menu. 79 of the 120 texts changed, and the total length is about 17% lower.
+- "Ordinary melee" is now "melee". One gray line under such an ability says which weapons do not count: mace, spear, trident and legendaries.
+- Legendary weapons: filler lines are gone, and vague lines say what the ability does. The tooltip no longer repeats "Spree SMP", "UNLOCKED" and "LOCKED".
+- Three legendary texts were wrong and are fixed: Blindside has a cooldown of 3s per target, not 5s; Quickdraw has no cooldown, but the dagger must be put away for 2s first; Slipstream says how to get the second dash.
+- Spree, Crafted Spree, Fate Sigils and the D.E.V. have shorter text. Spree items and Sigils that players already have are updated by themselves and still stack.
+- Some achievement and command descriptions are shorter.
+- Nothing about how abilities, weapons or items work changed. The /help guide did not change.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: catalog.tsv, achievements.json, plugin.yml, SeasonUI.java, UnifiedLegendaryLore.java, SpreeItemText.java, DevWeapon.java, EnchantTable.java, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.90 (2026-12-28)
 
 ### Players who died recently
