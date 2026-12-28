@@ -302,6 +302,30 @@ public final class CoreChecks {
         }
     }
 
+    private static void recentDeath() {
+        var victim = new PlayerDataStore.Profile(new UUID(0, 1));
+        var killer = new PlayerDataStore.Profile(new UUID(0, 2));
+        long start = 1_000_000_000L;
+        long minute = 60000L;
+        check(!RecentDeath.active(victim, 15, start) && !RecentDeath.protects(victim, killer, 15, start));
+        RecentDeath.died(victim, start);
+        check(RecentDeath.protects(victim, killer, 15, start + 15 * minute - 1));
+        check(!RecentDeath.protects(victim, killer, 15, start + 15 * minute) && !RecentDeath.active(victim, 0, start));
+        victim.damagedSinceDeath.add(killer.id);
+        check(!RecentDeath.protects(victim, killer, 15, start + minute) && RecentDeath.active(victim, 15, start + minute));
+        try {
+            var file = java.nio.file.Files.createTempFile("spree-profiles", ".properties").toFile();
+            check(CleanProfiles.save(file, Map.of(victim.id, victim)));
+            var loaded = new HashMap<UUID, PlayerDataStore.Profile>();
+            CleanProfiles.load(file, loaded);
+            check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).damagedSinceDeath.equals(Set.of(killer.id)));
+        } catch (java.io.IOException error) {
+            throw new AssertionError(error);
+        }
+        RecentDeath.died(victim, start + minute);
+        check(RecentDeath.protects(victim, killer, 15, start + 2 * minute));
+    }
+
     private static void help() {
         var config = new org.bukkit.configuration.file.YamlConfiguration();
         try (var in = new java.io.InputStreamReader(CoreChecks.class.getResourceAsStream("/help.yml"), java.nio.charset.StandardCharsets.UTF_8)) {
@@ -455,6 +479,7 @@ public final class CoreChecks {
         enchantRolls();
         itemText();
         help();
+        recentDeath();
         System.out.println("SpreeCore checks passed: " + checked);
     }
 }

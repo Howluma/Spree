@@ -28,6 +28,7 @@ public final class StreakIndicators implements Listener {
     private final SpreeCorePlugin plugin;
     private final Set<Scoreboard> touched = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<UUID, String> previousTabNames = new HashMap<>();
+    private final Map<UUID, Integer> shownStreaks = new HashMap<>();
 
     StreakIndicators(SpreeCorePlugin plugin) {
         this.plugin = plugin;
@@ -73,6 +74,14 @@ public final class StreakIndicators implements Listener {
 
     private String recoverySymbol() {
         return this.safeSymbol("display.streak-indicators.fractured-symbol", "✕");
+    }
+
+    private String recentDeathMark(Player player) {
+        return RecentDeath.active(
+                this.plugin.data().get(player), RecentDeath.minutes(this.plugin.getConfig()), System.currentTimeMillis()
+            )
+            ? " &c" + this.safeSymbol(RecentDeath.SYMBOL_PATH, RecentDeath.SYMBOL)
+            : "";
     }
 
     private boolean tabEnabled() {
@@ -176,16 +185,20 @@ public final class StreakIndicators implements Listener {
         } else {
             if (this.tabEnabled()) {
                 this.previousTabNames.putIfAbsent(player.getUniqueId(), player.getPlayerListName());
+                // Invisibility only holds back a changed Spree. The mark of a recent death always comes and goes on time.
                 if (mayPublishTab(
                     SpreeUpdate220.invisibleForTab(player, PotionEffectType.INVISIBILITY), this.freezeTabWhileInvisible()
                 )) {
-                    int streak = this.plugin.streaks().streak(player);
-                    String display = Text.c(
-                        tabLabel(player.getName(), streak, this.symbol(), this.recoverySymbol(), this.streakColor(streak))
-                    );
-                    if (!display.equals(player.getPlayerListName())) {
-                        SpreeUi20.setTabName(player, display);
-                    }
+                    this.shownStreaks.put(player.getUniqueId(), this.plugin.streaks().streak(player));
+                }
+
+                int streak = this.shownStreaks.computeIfAbsent(player.getUniqueId(), id -> this.plugin.streaks().streak(player));
+                String display = Text.c(
+                    tabLabel(player.getName(), streak, this.symbol(), this.recoverySymbol(), this.streakColor(streak))
+                        + this.recentDeathMark(player)
+                );
+                if (!display.equals(player.getPlayerListName())) {
+                    SpreeUi20.setTabName(player, display);
                 }
             } else {
                 this.restoreTab(player);
@@ -257,6 +270,7 @@ public final class StreakIndicators implements Listener {
 
     private void restoreTab(Player player) {
         SpreeUi20.restoreOrder(player);
+        this.shownStreaks.remove(player.getUniqueId());
         String original = this.previousTabNames.remove(player.getUniqueId());
         if (original != null && player.isOnline()) {
             player.setPlayerListName(original);
@@ -271,6 +285,7 @@ public final class StreakIndicators implements Listener {
         }
 
         this.previousTabNames.clear();
+        this.shownStreaks.clear();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -293,5 +308,6 @@ public final class StreakIndicators implements Listener {
     public void quit(PlayerQuitEvent event) {
         this.clearTags(event.getPlayer().getName());
         this.previousTabNames.remove(event.getPlayer().getUniqueId());
+        this.shownStreaks.remove(event.getPlayer().getUniqueId());
     }
 }

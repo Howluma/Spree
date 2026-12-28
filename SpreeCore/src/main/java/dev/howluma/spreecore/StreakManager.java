@@ -356,6 +356,12 @@ public final class StreakManager implements Listener {
             DeathSafety221.apply(this, var10001, var2, var6, var5);
             DeathSafety221.feedback(this.plugin, var2);
             var3.deaths++;
+            long now = System.currentTimeMillis();
+            long protectedMinutes = RecentDeath.minutes(this.c());
+            boolean recentlyDied = var6 != null
+                && this.c().getBoolean("spree.anti-farm.enabled", true)
+                && RecentDeath.protects(var3, this.get(var6), protectedMinutes, now);
+            RecentDeath.died(var3, now);
             if (this.c().getBoolean("spree.death-processing.log-transitions", false)) {
                 EntityDamageEvent var7 = var2.getLastDamageCause();
                 String var8 = var7 == null ? "UNKNOWN" : var7.getCause().name();
@@ -418,7 +424,7 @@ public final class StreakManager implements Listener {
                 } else {
                     PlayerDataStore.Profile var13 = this.get(var6);
                     var13.kills++;
-                    boolean var16 = this.eligibleKill(var13, var2.getUniqueId(), var5);
+                    boolean var16 = !recentlyDied && this.eligibleKill(var13, var2.getUniqueId(), var5);
                     int var18 = 0;
                     if (var16) {
                         var18 = Math.min(1, 15 - SeasonProgress.level(var13.streak));
@@ -431,6 +437,8 @@ public final class StreakManager implements Listener {
                         } else {
                             SpreeLore.spreeTaken(var6, var2);
                         }
+                    } else if (recentlyDied) {
+                        Text.action(var6, "&cNo Spree: &f" + var2.getName() + " &calready died in the past " + protectedMinutes + " minutes");
                     } else {
                         Text.action(var6, "&cNo Spree earned (anti-farm protection)");
                     }

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -86,6 +87,8 @@ public final class PlayerDataStore {
         public boolean hideHud;
         public UUID revengeAgainst;
         public final Map<UUID, Long> recentVictims = new HashMap<>();
+        public long lastDeath;
+        public final Set<UUID> damagedSinceDeath = new HashSet<>();
         public final Map<Integer, String> perkRolls = new TreeMap<>();
         public final Map<Integer, String> privilegeChoices = new TreeMap<>();
         public final Map<Integer, String> talentChoices = new TreeMap<>();

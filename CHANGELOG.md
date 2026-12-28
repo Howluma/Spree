@@ -1,5 +1,23 @@
 # Changelog
 
+## SpreeCore 3.90 (2026-12-28)
+
+### Players who died recently
+
+- The tab list shows a red ☠ after the name of every player who died in the past 15 minutes, for any cause of death. It goes away by itself, also while the player is invisible.
+- Killing a player who died in the past 15 minutes gives no Spree, unless that player damaged the killer since that death. At 15 Spree, such a kill drops nothing either. The killer sees the reason above the hotbar.
+- Melee hits, projectiles, TNT, minecarts, crystals and Flame Rod fire count as damage, also when they only cost absorption hearts. Thorns does not count. Hitting one player only lifts the protection for that player, and every death starts the 15 minutes again.
+- The victim still loses Spree as before. The 30 minutes before the same player gives Spree again did not change, and a kill without a reward does not start them.
+- The times are saved, so a restart does not reset them.
+- New setting spree.anti-farm.recent-death-minutes (15), also under Progression & Rules in the admin menu. 0 turns the rule and the symbol off. The symbol is display.streak-indicators.recent-death-symbol. An existing config.yml works without adding them.
+- The /help page explains both. A help.yml that was edited by hand is kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: RecentDeath.java (new), StreakManager.java, StreakIndicators.java, CombatManager.java, PlayerDataStore.java, CleanProfiles.java, SpreeCorePlugin.java, SpreeHelp.java, config.yml, help.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.89 (2026-12-28)
 
 ### Villagers

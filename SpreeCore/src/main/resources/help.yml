@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 7
+version: 8
 pages:
 - title: Commands
   sections:
@@ -93,6 +93,8 @@ pages:
     - 'Killing a player gives &f+1 Spree&7, up to &f15'
     - 'Dying &fhalves &7your Spree, rounded down'
     - 'The same player counts again after &f30 minutes'
+    - '&c☠ &7in the tab list: died in the past &f15 minutes'
+    - '&c☠ &7players give Spree only if they &fhurt you &7first'
     - 'At 15, each kill drops &f1 Spree &7and &f1 Fate Sigil'
     - 'If no player killed you, &f1 Spree &7drops where you died'
   - title: SPREE ITEMS

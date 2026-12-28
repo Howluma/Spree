@@ -28,6 +28,8 @@ spree:
     enabled: true
     # Killing the same player gives no Spree again until this many seconds after the last rewarded kill (1800 = 30 minutes).
     same-victim-cooldown-seconds: 1800
+    # A player who died in the past 15 minutes gives no Spree, except to players they damaged since. 0 turns this and the tab list symbol off.
+    recent-death-minutes: 15
   revenge:
     enabled: false
 display:
@@ -36,6 +38,8 @@ display:
     freeze-tab-while-invisible: true
     nametag-enabled: true
     symbol: ⚔
+    # After the name of a player who died recently. See spree.anti-farm.recent-death-minutes.
+    recent-death-symbol: ☠
     tier-colors:
       '0': '&7'
       '3': '&a'
