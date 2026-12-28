@@ -459,7 +459,7 @@ final class EnchantTable implements Listener {
                     false,
                     "§e§lReroll",
                     List.of(
-                        "§7Get new enchantments in every option.",
+                        "§7Changes every option.",
                         need("Costs " + price + (price == 1 ? " level" : " levels"), affordable),
                         affordable ? "§eClick to reroll" : "§7Offers stay the same until then."
                     )

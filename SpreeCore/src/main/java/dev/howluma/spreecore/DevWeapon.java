@@ -163,22 +163,19 @@ public final class DevWeapon implements Listener, CommandExecutor, TabCompleter 
                 "",
                 Text.c("&bGravitational Containment &8[RIGHT CLICK]"),
                 Text.c("&7Catch nearby primed TNT or load one TNT."),
-                Text.c("&7Charge builds while suspended."),
                 "",
                 Text.c("&bKinetic Discharge &8[LEFT CLICK]"),
-                Text.c("&7Launch the TNT with recoil and ricochets."),
+                Text.c("&7Launch the TNT with recoil."),
                 "",
                 Text.c("&bVector Override &8[RIGHT CLICK]"),
-                Text.c("&7Tap: redirect TNT toward your crosshair."),
-                Text.c("&7Hold: guide and lock TNT at the targeted block."),
-                Text.c("&7Release: keep momentum and ricochet."),
-                Text.c("&7Aim into air: smoothly steer in flight."),
+                Text.c("&7Tap: redirect TNT to your crosshair."),
+                Text.c("&7Hold: lock TNT at the targeted block."),
+                Text.c("&7Aim into air: steer in flight."),
                 "",
                 (String)var3.get(0),
                 (String)var3.get(1),
                 (String)var3.get(2),
                 (String)var3.get(3),
-                (String)var3.get(4),
                 "",
                 Text.c("&8&o\"No safety features were harmed in development.\"")
             )
@@ -413,10 +410,9 @@ public final class DevWeapon implements Listener, CommandExecutor, TabCompleter 
     private static List<String> blastLore() {
         return List.of(
             Text.c("&cCatastrophic Failure &8[SWAP OFFHAND]"),
-            Text.c("&7Detonate at will. Reduced self-damage;"),
-            Text.c("&7amplified self-knockback for rocket jumps."),
-            Text.c("&7Faster TNT grants stronger self-propulsion."),
-            Text.c("&7No fall damage from DEV-assisted jumps.")
+            Text.c("&7Detonate for a rocket jump with less"),
+            Text.c("&7self-damage and no fall damage."),
+            Text.c("&7Faster TNT launches you harder.")
         );
     }
 
@@ -447,10 +443,9 @@ public final class DevWeapon implements Listener, CommandExecutor, TabCompleter 
                 if (var6 >= 0) {
                     List var13 = List.of(
                         Text.c("&bVector Override &8[RIGHT CLICK]"),
-                        Text.c("&7Tap: redirect TNT toward your crosshair."),
-                        Text.c("&7Hold: guide and lock TNT at the targeted block."),
-                        Text.c("&7Release: keep momentum and ricochet."),
-                        Text.c("&7Aim into air: smoothly steer in flight.")
+                        Text.c("&7Tap: redirect TNT to your crosshair."),
+                        Text.c("&7Hold: lock TNT at the targeted block."),
+                        Text.c("&7Aim into air: steer in flight.")
                     );
                     boolean var8 = !var4.subList(var5, var6).equals(var13);
                     if (var8) {

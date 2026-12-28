@@ -376,6 +376,8 @@ public final class CoreChecks {
             check(story.stream().allMatch(line -> line.replaceAll("§.", "").length() <= 44));
             check(!story.isEmpty() && dev.howluma.spreecore.expansion.UnifiedLegendaryLore.render(id, 0, false, null).subList(0, story.size()).equals(story));
             int[] unlocks = {5, 10, 15};
+            // The menu shows the same ability lines as the item, and no blank ones.
+            check(dev.howluma.spreecore.expansion.UnifiedLegendaryLore.menuPreview(id, 15, null, null).stream().noneMatch(line -> line.replaceAll("§.", "").isBlank()));
             for (int level = 0; level <= 15; level++) {
                 String lore = String.join("\n", dev.howluma.spreecore.expansion.UnifiedLegendaryLore.render(id, level, false, null));
                 for (int unlock : unlocks) check(lore.contains("Unlock at Spree " + unlock) == (level < unlock));
@@ -417,6 +419,10 @@ public final class CoreChecks {
             check(SeasonProgress.OPTIONS.get("reflex").text().equals("Your shield blocks immediately when you raise it"));
             check(SeasonProgress.OPTIONS.get("golden_aegis").text().startsWith("Golden apples grant 1 heart of"));
             check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get("riposte")).getLast().equals("§7Cooldown: §f12s"));
+            // Only abilities that count melee hits get the line about which weapons count.
+            String melee = "§8No mace, spear, trident, legendary";
+            for (var id : List.of("power", "leech", "precision", "executioner", "riposte", "bloodlust")) check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get(id)).contains(melee));
+            for (var id : List.of("reach", "fieldcraft", "flowstate", "onslaught", "aftershock", "breakthrough")) check(!SeasonUI.effectLines(SeasonProgress.OPTIONS.get(id)).contains(melee));
         } finally {
             SeasonProgress.settings = before;
             try (var files = java.nio.file.Files.walk(folder)) {

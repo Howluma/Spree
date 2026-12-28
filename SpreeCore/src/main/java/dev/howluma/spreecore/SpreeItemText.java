@@ -32,9 +32,7 @@ final class SpreeItemText implements Listener {
         SpreeLore.SIGIL,
         "&7Right-click to reroll one of these:",
         "&b• &7Up to &b3 Perks",
-        "&d• &71 &dPrivilege&7, &dTalent &7or &dInfusion",
-        "&7A major can switch to another category.",
-        "&8One Sigil is used when you confirm"
+        "&d• &71 &dPrivilege&7, &dTalent &7or &dInfusion"
     );
     private final SpreeCorePlugin plugin;
 
@@ -47,8 +45,7 @@ final class SpreeItemText implements Listener {
             story,
             "&7Right-click to gain " + gain + " &8(max 15)",
             anywhere ? "&7Can be stored in any container." : "&7Can only be stored in your ender chest.",
-            anywhere ? "&7Drops from your ender chest when you die." : "&7Stored Spree drops when you die.",
-            "&8Does not work during a Spree Freeze"
+            anywhere ? "&7Drops from your ender chest when you die." : "&7Stored Spree drops when you die."
         );
     }
 

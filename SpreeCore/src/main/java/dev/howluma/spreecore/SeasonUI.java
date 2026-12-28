@@ -145,14 +145,16 @@ final class SeasonUI {
 
     private static final Pattern COOLDOWN = Pattern.compile("; (\\d+)s cooldown$");
 
+    /** Melee abilities only count hits with swords, axes, tools and fists. See Season3.ordinary. */
+    private static final Pattern MELEE = Pattern.compile("(?i)\\bmelee\\b(?! reach)");
+
     static List<String> effectLines(SeasonProgress.Option option) {
         String text = option.text();
         List<String> lines = new ArrayList<>();
         int cooldown = option.kind().equals("T") ? defaultCooldown(option) : 0;
         lines.addAll(Season3.wrap(cooldown > 0 ? COOLDOWN.matcher(text).replaceFirst("") : text, 34));
-        if (text.toLowerCase(java.util.Locale.ROOT).contains("ordinary melee")) {
-            lines.add("§8Ordinary melee: swords, axes, tools");
-            lines.add("§8and fists, without legendaries");
+        if (MELEE.matcher(text).find()) {
+            lines.add("§8No mace, spear, trident, legendary");
         }
 
         if (cooldown > 0) {

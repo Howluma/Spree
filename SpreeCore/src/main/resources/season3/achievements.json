@@ -8,7 +8,7 @@
           "text": "Spree SMP"
         },
         "description": {
-          "text": "Season 3 • Earn Spree, build your loadout and master PvP."
+          "text": "Earn Spree, build your loadout and master PvP."
         },
         "icon": {
           "id": "minecraft:nether_star",
@@ -338,7 +338,7 @@
           "text": "Artificial Success"
         },
         "description": {
-          "text": "Use Crafted Spree successfully."
+          "text": "Use Crafted Spree."
         },
         "icon": {
           "id": "minecraft:crafting_table",
@@ -977,7 +977,7 @@
           "text": "Completionist"
         },
         "description": {
-          "text": "Activate every Season 3 Privilege at least once."
+          "text": "Activate every Privilege at least once."
         },
         "icon": {
           "id": "minecraft:beacon",
@@ -1184,7 +1184,7 @@
           "text": "PvP"
         },
         "description": {
-          "text": "Earn credited player kills. Anti-farm rules apply."
+          "text": "Kill other players."
         },
         "icon": {
           "id": "minecraft:diamond_sword",
@@ -1868,7 +1868,7 @@
           "text": "Express Delivery"
         },
         "description": {
-          "text": "Get a cart kill by igniting it with a flaming crossbow arrow."
+          "text": "Get a cart kill with a flaming crossbow arrow."
         },
         "icon": {
           "id": "minecraft:crossbow",
@@ -2231,7 +2231,7 @@
           "text": "Armed and Dangerous"
         },
         "description": {
-          "text": "Kill a player with a legendary weapon strike or shot."
+          "text": "Kill a player with a legendary weapon."
         },
         "icon": {
           "id": "minecraft:trident",
@@ -2462,7 +2462,7 @@
           "text": "Secrets"
         },
         "description": {
-          "text": "Discover hidden challenges. Each one reveals itself when earned."
+          "text": "Hidden challenges appear here once earned."
         },
         "icon": {
           "id": "minecraft:ender_eye",

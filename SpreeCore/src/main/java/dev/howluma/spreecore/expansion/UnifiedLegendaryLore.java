@@ -222,7 +222,7 @@ public final class UnifiedLegendaryLore {
         ArrayList var6 = new ArrayList(39);
         var6.addAll(SpreeLore.legendary(var4.id));
         var6.add(tabulate("&8&lLEGENDARY &8• ") + gradient(var4, var4.title.toUpperCase(Locale.ROOT)));
-        var6.add(tabulate("&7" + var4.kind + " &8• &7Spree SMP"));
+        var6.add(tabulate("&7" + var4.kind));
         var6.add(divider(var4));
         var6.add(tint(var4, true) + "§lABILITIES §8• §7Spree §f" + var5);
 
@@ -233,15 +233,12 @@ public final class UnifiedLegendaryLore {
             var6.add("");
             if (!var10) {
                 var6.add("§8◇ §lUNDISCOVERED ABILITY §8[§7" + var9 + "§8]");
-                var6.add("§8LOCKED §8• §7Unlock at Spree " + var9);
+                var6.add("§7Unlock at Spree " + var9);
             } else {
                 var6.add(tint(var4, true) + "◆ §l" + var8.name.toUpperCase(Locale.ROOT) + " §8[§7" + var9 + "§8]");
                 var6.add(
                     "§8"
                         + (var8.activationOverride == null ? SLOTS[var7] : var8.activationOverride)
-                        + " §8• "
-                        + tint(var4, true)
-                        + "UNLOCKED"
                 );
 
                 for (String var14 : var8.detail) {
@@ -276,7 +273,7 @@ public final class UnifiedLegendaryLore {
         ArrayList var6 = new ArrayList();
         var6.addAll(SpreeLore.legendary(var4.id));
         var6.add("§8LEGENDARY §8• " + gradient(var4, var4.title.toUpperCase(Locale.ROOT)));
-        var6.add("§7" + var4.kind + " §8• §7Spree SMP");
+        var6.add("§7" + var4.kind);
         var6.add(divider(var4));
         var6.add(tint(var4, true) + "§lABILITY PROGRESSION §8• §7Spree §f" + var5);
 
@@ -288,8 +285,9 @@ public final class UnifiedLegendaryLore {
             } else {
                 UnifiedLegendaryLore.Skill var9 = var4.abilities[var7];
                 var6.add(tint(var4, true) + "◆ §l" + var9.name.toUpperCase(Locale.ROOT) + " §8[§7" + var8 + "§8]");
-                var6.add("§7  " + var9.detail[0]);
-                var6.add("§7  " + var9.detail[1]);
+                for (String line : var9.detail) {
+                    var6.add("§7  " + line);
+                }
             }
         }
 
@@ -701,21 +699,21 @@ public final class UnifiedLegendaryLore {
             "Dagger",
             "Frost / control",
             cd(
-                s("Frostbite", "Hits may slow movement and attack speed.", "Debuff creates time for follow-up strikes."),
+                s("Frostbite", "Hits can slow movement and attacks.", ""),
                 "frostbite-cooldown-seconds",
                 10
             ),
             cd(
-                s("Ice Lock", "Prime your next hit to freeze an enemy.", "Briefly prevents their movement.", "freeze-unlock"),
+                s("Ice Lock", "Your next hit freezes an enemy.", "", "freeze-unlock"),
                 "cooldown-seconds",
                 40
             ),
-            s("Shatterpoint", "Deal bonus damage to slowed enemies.", "Requires precise follow-up hits.", "shatterpoint-unlock"),
+            s("Shatterpoint", "Deal bonus damage to slowed enemies.", "", "shatterpoint-unlock"),
             cd(
                 s(
                     "Glacial Rift",
-                    "Leave a wide freezing trail for 10 seconds.",
-                    "Chill, then freeze enemies; gain movement speed.",
+                    "Leave a freezing trail for 10s.",
+                    "It chills, then freezes. You move faster.",
                     "glacial-rift-unlock"
                 ),
                 "glacial-rift-cooldown-seconds",
@@ -729,7 +727,7 @@ public final class UnifiedLegendaryLore {
             "Axe",
             "Bleeding / lifesteal",
             cd(
-                s("Bleeding", "Melee hits can cause true-damage bleed.", "Bleeding deals damage over time."),
+                s("Bleeding", "Melee hits can cause true-damage bleeding.", ""),
                 "bleed-proc-cooldown-seconds",
                 10
             ),
@@ -737,7 +735,7 @@ public final class UnifiedLegendaryLore {
                 s(
                     "Blood Rush",
                     "Trade maximum health for Strength III.",
-                    "Power fades when the buff expires.",
+                    "",
                     "blood-rush-unlock"
                 ),
                 "blood-rush-cooldown-seconds",
@@ -745,15 +743,15 @@ public final class UnifiedLegendaryLore {
             ),
             s(
                 "Bloodthirst",
-                "Recover health when dealing melee damage.",
-                "Healing rewards aggressive combat.",
+                "Melee damage heals you.",
+                "",
                 "bloodthirst-unlock"
             ),
             cd(
                 s(
                     "Crimson Cleave",
-                    "Release a damaging crimson cleave.",
-                    "Catch multiple targets in its path.",
+                    "Slash the enemies in front of you.",
+                    "",
                     "crimson-cleave-unlock"
                 ),
                 "crimson-cleave-cooldown-seconds",
@@ -767,12 +765,12 @@ public final class UnifiedLegendaryLore {
             "Axe",
             "Lightning / area pressure",
             cd(
-                s("Static Momentum", "Sprinting charges your next melee blow.", "Release the stored power on impact."),
+                s("Static Momentum", "Sprinting charges your next melee blow.", ""),
                 "static-momentum-cooldown-seconds",
                 4
             ),
             cd(
-                s("Thunderclap", "Release a heavy lightning shockwave.", "Damages enemies around you.", "thunderclap-unlock"),
+                s("Thunderclap", "Damage nearby enemies with lightning.", "", "thunderclap-unlock"),
                 "thunderclap-cooldown-seconds",
                 35
             ),
@@ -782,7 +780,7 @@ public final class UnifiedLegendaryLore {
                 7
             ),
             cd(
-                s("Tempest", "Summon a visible storm overhead.", "Repeated lightning strikes hit enemies.", "tempest-unlock"),
+                s("Tempest", "Summon a storm overhead.", "Lightning strikes enemies repeatedly.", "tempest-unlock"),
                 "tempest-cooldown-seconds",
                 75
             )
@@ -793,13 +791,13 @@ public final class UnifiedLegendaryLore {
             "&3",
             "Blade",
             "Water / momentum",
-            s("Hydrokinetic", "Melee damage scales with your speed.", "Keep moving to maximize each strike."),
+            s("Hydrokinetic", "Melee damage scales with your speed.", ""),
             cd(
-                s("Riptide", "Dash quickly toward your crosshair.", "Damage enemies along your path.", "riptide-unlock"),
+                s("Riptide", "Dash toward your crosshair.", "Damages enemies in your path.", "riptide-unlock"),
                 "riptide-cooldown-seconds",
                 15
             ),
-            s("Slipstream", "Qualifying hits grant a bonus dash.", "Use it while Riptide is recharging.", "slipstream-unlock"),
+            s("Slipstream", "Hit a player right after Riptide", "to dash once more.", "slipstream-unlock"),
             cd(
                 s("Maelstrom", "Gather nearby water into a vortex.", "Pull enemies, then release a wave.", "maelstrom-unlock"),
                 "maelstrom-cooldown-seconds",
@@ -812,9 +810,9 @@ public final class UnifiedLegendaryLore {
             "&5",
             "Scythe",
             "Sweeping / soul binding",
-            s("Dark Attraction", "Wide sweeps hit several enemies.", "The scythe draws targets inward."),
-            cd(s("Soulbound", "Bind an enemy in a visible 6s chain.", "Bound enemies have Weakness I."), null, 35),
-            s("Unrestrained", "Sweeping attacks strike a wider arc.", "Critical blows retain their damage."),
+            s("Dark Attraction", "Sweeps hit and pull in enemies in front.", ""),
+            cd(s("Soulbound", "Chain an enemy for 6s.", "They have Weakness I."), null, 35),
+            s("Unrestrained", "Your sweeps hit a wider arc.", "Critical hits keep their damage."),
             cd(s("Abyssal Exchange", "Swap positions with a visible enemy.", "Target: Blindness + Wither V (5s)."), null, 60)
         );
         add(
@@ -823,10 +821,10 @@ public final class UnifiedLegendaryLore {
             "&b",
             "Ice Blaster",
             "Rapid ranged ice attacks",
-            cd(act("Icebreaker", "Fire a rapid volley of icy bullets.", "Each hit deals true damage.", "Right Click"), null, 10),
-            cd(s("Cold Frenzy", "Unleash rapid one-tick shots during frenzy.", "Only 0.5s between bursts."), null, 90),
-            s("Ricochet", "Ice bullets can ricochet once.", "Land shots from unexpected angles."),
-            cd(s("Glacial Rail", "Launch a giant piercing ice sphere.", "Deals heavy true damage in a line."), null, 45)
+            cd(act("Icebreaker", "Fire a volley of ice bullets.", "They deal true damage.", "Right Click"), null, 10),
+            cd(s("Cold Frenzy", "Fire much faster for 10s.", "0.5s between bursts."), null, 90),
+            s("Ricochet", "Ice bullets can ricochet once.", ""),
+            cd(s("Glacial Rail", "Launch a piercing ice sphere.", "It deals true damage in a line."), null, 45)
         );
         add(
             "bloodsbane",
@@ -834,12 +832,12 @@ public final class UnifiedLegendaryLore {
             "&d",
             "Sword",
             "Combos / blood echoes",
-            s("Bloodlust", "Consecutive hits build bonus damage.", "The combo fades without attacks."),
+            s("Bloodlust", "Hits in a row build bonus damage.", ""),
             cd(
                 s(
                     "Crimson Thread",
-                    "Mark an enemy with a crimson thread.",
-                    "Dash toward them; walls block travel.",
+                    "Mark an enemy, then dash to them.",
+                    "Walls block the dash.",
                     "crimson-thread-unlock"
                 ),
                 "crimson-thread-cooldown-seconds",
@@ -847,15 +845,15 @@ public final class UnifiedLegendaryLore {
             ),
             s(
                 "Relentless",
-                "Sustained attacks grant a speed boost.",
-                "Keep the combo active to retain it.",
+                "Keeping a combo makes you faster.",
+                "",
                 "relentless-unlock"
             ),
             cd(
                 s(
                     "Bloodstorm",
-                    "Create up to seven powerful combat echoes.",
-                    "Echoes repeat 40% of your damage.",
+                    "Create up to 7 echoes of your hits.",
+                    "Each repeats 40% of your damage.",
                     "bloodstorm-unlock"
                 ),
                 "bloodstorm-cooldown-seconds",
@@ -871,20 +869,20 @@ public final class UnifiedLegendaryLore {
             cd(
                 s(
                     "Vanguard",
-                    "Sneak + left-click to lunge forward. 10s cooldown.",
-                    "Jabs and charges still work while recharging."
+                    "Sneak + left-click to lunge forward.",
+                    ""
                 ),
                 null,
                 10
             ),
             cd(
-                s("Phantom Thrust", "Arm your next jab for 8 seconds.", "Piercing push: 3 true hearts, up to 9.5 blocks."),
+                s("Phantom Thrust", "Your next jab within 8s pierces and pushes:", "3 true hearts, up to 9.5 blocks."),
                 null,
                 22
             ),
-            s("Sweet Spot", "Maximum-range jabs gain bonus damage.", "Accurate jabs shorten Lunge cooldown."),
+            s("Sweet Spot", "Jabs at maximum range deal more damage", "and shorten your Lunge cooldown."),
             cd(
-                s("Breakneck", "Dash in any movement direction with a spear charge.", "Maximum 7 actual hearts per charge."),
+                s("Breakneck", "Dash the way you move with a spear charge.", "Up to 7 hearts per charge."),
                 null,
                 45
             )
@@ -895,18 +893,18 @@ public final class UnifiedLegendaryLore {
             "&b",
             "Mace",
             "Seismic impacts / aerial combat",
-            s("Unrelenting Impact", "No special mace cooldown between smashes.", "Direct hits cap at 5 actual hearts."),
+            s("Unrelenting Impact", "No cooldown between smashes.", "Hits deal up to 5 hearts."),
             cd(
-                s("Upheaval", "Launch nearby enemies and yourself upward.", "Enemies gain Slow Falling for 3 seconds."),
+                s("Upheaval", "Launch yourself and nearby enemies up.", "They get Slow Falling for 3s."),
                 null,
                 22
             ),
-            s("Second Wind", "Smashes burst you into the air again.", "Chain aerial hits with precise timing."),
+            s("Second Wind", "Smashes launch you up again.", ""),
             cd(
                 s(
                     "Earthsplitter",
-                    "Send three stronger, widening seismic waves.",
-                    "2.5 true hearts, launch, Slowness II and Weakness."
+                    "Send 3 widening shockwaves that launch:",
+                    "2.5 true hearts, Slowness II, Weakness."
                 ),
                 null,
                 60
@@ -919,21 +917,21 @@ public final class UnifiedLegendaryLore {
             "Bow",
             "Long-range precision / impact control",
             cd(
-                s("Piercing Focus", "Fully drawn arrows gain 1.5 damage.", "Normal bow cooldown; requires real arrows."),
+                s("Piercing Focus", "Fully drawn arrows deal +1.5 damage.", ""),
                 null,
                 0
             ),
-            cd(s("Singularity", "Arm your next arrow for 10 seconds.", "Impact pulls and slows nearby enemies."), null, 24),
+            cd(s("Singularity", "Your next arrow within 10s pulls in", "and slows enemies near its impact."), null, 24),
             s(
                 "Far Sight",
-                "Fully drawn hits from 15+ blocks gain 2.5 damage.",
-                "Long-range hits reduce Singularity cooldown by 3s."
+                "Fully drawn 15+ block hits: +2.5 damage",
+                "and 3s less Singularity cooldown."
             ),
             cd(
                 s(
                     "Crossfire",
-                    "Arm a devastating lightning-like arrow for 12s.",
-                    "+4 damage; nearby enemies take 2 true hearts."
+                    "Your next arrow within 12s: +4 damage,",
+                    "2 true hearts to nearby enemies."
                 ),
                 null,
                 55
@@ -945,10 +943,10 @@ public final class UnifiedLegendaryLore {
             "&e",
             "Staff",
             "Spellcraft / precision",
-            s("Spellweave", "Every third melee hit sends a slash.", "Slash travels five blocks forward."),
-            cd(s("Runebreak", "Release a piercing magical crescent.", "Aimed spell, no prior charges needed."), null, 16),
-            cd(s("Harmonic Guard", "Two quick hits create a short barrier.", "Absorbs up to 1.5 hearts of damage."), null, 20),
-            cd(s("Grand Finale", "Summon three separately aimed blades.", "Their combined hit damage is capped."), null, 55)
+            s("Spellweave", "Every third melee hit sends a slash", "5 blocks forward."),
+            cd(s("Runebreak", "Fire a piercing crescent.", ""), null, 16),
+            cd(s("Harmonic Guard", "Two quick hits create a 3s barrier", "that absorbs up to 1.5 hearts."), null, 20),
+            cd(s("Grand Finale", "Summon 3 blades. Offhand fires each one.", "Their combined damage is capped."), null, 55)
         );
         add(
             "flicker",
@@ -956,24 +954,28 @@ public final class UnifiedLegendaryLore {
             "&a",
             "Dagger",
             "Feints / fast precision",
-            cd(s("Blindside", "Strike from a side or rear angle.", "Flanking hits gain 3.5 damage; 3s per target."), null, 5),
-            cd(s("Feintstep", "Dash four blocks along your movement.", "Leave a short-lived spectral decoy."), null, 18),
+            cd(s("Blindside", "Hits from the side or back: +3.5 damage.", "Cooldown is per target."), null, 3),
+            cd(s("Feintstep", "Dash 4 blocks the way you move", "and leave a decoy."), null, 18),
             cd(
                 s(
                     "Quickdraw",
-                    "Switch from a different weapon to prime.",
-                    "Recover 45% of damage lost to mitigation as true damage."
+                    "Put it away for 2s, then your next hit deals",
+                    "45% of armor-blocked damage as true damage."
                 ),
                 null,
-                10
+                0
             ),
-            cd(s("Blade Waltz", "Empower three rapid dagger strikes.", "Escalating +2 / +3 / +4 damage and speed."), null, 50)
+            cd(s("Blade Waltz", "Your next 3 hits are faster and deal", "+2, +3 and +4 damage."), null, 50)
         );
     }
 
     private record Skill(
         String name, String[] detail, String unlockKey, String activationOverride, String cooldownKey, int defaultCooldown
     ) {
+        /** A blank second line means one line says it all. */
+        private Skill {
+            detail = java.util.Arrays.stream(detail).filter(line -> !line.isBlank()).toArray(String[]::new);
+        }
     }
 
     private record Tone(int bright, int dark) {
