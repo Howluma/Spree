@@ -72,6 +72,7 @@ final class SeasonSettings {
             "COMPARATOR",
             List.of(
                 "launch.",
+                "admin-alerts.",
                 "wandering-traders.",
                 "villagers.",
                 "teleport-control.spawn-enabled",

@@ -351,6 +351,10 @@ public final class StreakManager implements Listener {
                 var6 = null;
             }
 
+            if (var6 != null) {
+                AdminAlerts.kill(var6, var2);
+            }
+
             SpreeCorePlugin var10001 = this.plugin;
             var3.lastCraftedLoss = 0;
             DeathSafety221.apply(this, var10001, var2, var6, var5);

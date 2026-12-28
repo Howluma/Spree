@@ -1,5 +1,5 @@
 name: SpreeCore
-version: '3.94'
+version: '3.95'
 main: dev.howluma.spreecore.SpreeCorePlugin
 api-version: 1.21.11
 authors:
@@ -67,6 +67,11 @@ permissions:
     default: true
   spree.admin:
     description: Use all Spree admin commands
+    default: op
+    children:
+      spree.alerts: true
+  spree.alerts:
+    description: See admin alerts about teaming and invisible kills
     default: op
   spree.legendary.give:
     description: Give legendary test items

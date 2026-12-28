@@ -515,6 +515,20 @@ resource-pack:
     bloodsbane: 721007
     token: 721050
     fate-sigil: 721051
+# Chat messages that only players with the permission spree.alerts see. Operators and spree.admin have it.
+admin-alerts:
+  # Two or more players damage the same player. Fights with several players on each side are left out.
+  teaming: true
+  # They must all damage the victim within this many seconds.
+  teaming-window-seconds: 15
+  # Hits each of them must land. One hit of 2 hearts or more is always enough.
+  teaming-min-hits: 2
+  # Seconds to wait before the message, so that a teamfight that just started is recognized.
+  teaming-confirm-seconds: 5
+  # One message per fight. The same group and victim count as a new fight after this many seconds without damage.
+  teaming-repeat-seconds: 300
+  # Says who made a kill while invisible.
+  invisible-kills: true
 # Opening day. Nothing here is active until an admin runs /spreelaunch setup, then /start.
 launch:
   # Width in blocks of the protected square around 0, 0. The border is closed to this size until /start.

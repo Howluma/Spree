@@ -1,5 +1,25 @@
 # Changelog
 
+## SpreeCore 3.95 (2026-12-28)
+
+### Alerts for admins
+
+- Admins get a chat message when two or more players damage the same player within 15 seconds. It names the victim, the attackers and their number of hits. Hover shows the place, and a click writes /tp with the victim's name.
+- Fights with several players on each side are left out: if somebody else fights the attackers, the victim has help. The last player standing in a teamfight still counts as part of it. Attackers who fight each other do not count as a team.
+- Each attacker must land 2 hits, or one hit of 2 hearts or more. Arrows, TNT, crystals, carts and other credited damage count. Hits that a shield blocks do not.
+- The message comes 5 seconds after the attack is noticed, so that a teamfight that just started is recognized.
+- One message per fight. It is not repeated while the fight goes on or when another attacker joins. The same group and victim count as a new fight after 5 minutes without damage.
+- When a player makes a kill while invisible, admins get one message with the real name of the killer. What other players see did not change.
+- Players with the new permission spree.alerts see both. Operators and spree.admin have it. Both are also in the console.
+- New settings under admin-alerts, also under Server Utilities in the admin menu. An existing config.yml works without adding them.
+- The alerts are off on a server with SpreePractice.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.94. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players. Not tried with a real game client.
+
+Files: AdminAlerts.java and TeamFights.java (new), StreakManager.java, SeasonSettings.java, SpreeCorePlugin.java, config.yml, plugin.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.94 (2026-12-28)
 
 ### Players who died recently

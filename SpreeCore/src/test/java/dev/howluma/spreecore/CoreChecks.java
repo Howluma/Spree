@@ -338,6 +338,46 @@ public final class CoreChecks {
         check(once == 1);
     }
 
+    /** Each move is attacker, victim, second. The answer is how many players teamed on V, asked at the end of the moves. */
+    private static int teaming(String moves, int since, int now) {
+        TeamFights fights = new TeamFights();
+        for (String move : moves.split(" ")) {
+            long when = Long.parseLong(move.substring(2)) * 1000;
+            if (move.charAt(0) == '+') fights.died(new UUID(0, move.charAt(1)), when);
+            else {
+                fights.hit(new UUID(0, move.charAt(0)), new UUID(0, move.charAt(1)), 1, when, 15000, 36000);
+                if (move.charAt(1) == 'V') fights.teaming(new UUID(0, 'V'), fights.since(new UUID(0, 'V'), when, 15000), when, 15000, 2);
+            }
+        }
+        return fights.teaming(new UUID(0, 'V'), since * 1000L, now * 1000L, 15000, 2).size();
+    }
+    private static void teamFights() {
+        check(teaming("AV100 AV101 AV102 VA103", 90, 105) == 0);
+        check(teaming("AV100 AV101 BV102 BV103", 90, 105) == 2);
+        check(teaming("AV100 AV101 BV102 BV103 CV103 CV104", 90, 105) == 3);
+        check(teaming("AV100 AV101 BV102", 90, 105) == 0); // one stray hit
+        check(teaming("AV100 AV101 BV102 BV103 VA103 VB104", 90, 105) == 2); // the victim fights back
+        check(teaming("AV100 AV101 AB101 BV102 BV103 AV104 BV104", 90, 105) == 2); // attackers hit each other once
+        check(teaming("AV100 AV101 AB101 BA102 BV102 BV103", 90, 105) == 0); // everybody for themselves
+        check(teaming("AV100 AV101 BV102 BV103 DA104", 90, 105) == 0); // 2 against 2
+        check(teaming("AV100 AV101 BV102 BV103 AD104", 90, 105) == 2); // a passer-by was hit once
+        check(teaming("AV100 AV101 BV102 BV103 AD103 BD104", 90, 105) == 0); // the friend was only hit
+        check(teaming("AV100 AV101 BV102 BV103 CV103 CD104 DC104", 90, 105) == 0); // 3 against 2
+        check(teaming("AD90 AD91 DB91 +D092 AV100 AV101 BV102 BV103".replace("+D092", "+D92"), 90, 105) == 2); // D died before V was attacked
+        check(teaming("AV100 AV101 BV102 BV103 DA103 +D104 AV110 AV118 BV124 BV130 AV131 AV138 BV139 AV146 BV147 AV150 BV151", 140, 152) == 0); // last one standing
+        check(teaming("AV100 AV101 +V102 BV103 BV104", 102, 105) == 0); // different lives
+        check(teaming("AV50 AV51 BV102 BV103", 90, 105) == 0);
+        TeamFights blocked = new TeamFights();
+        UUID a = new UUID(0, 1), b = new UUID(0, 2), v = new UUID(0, 3), d = new UUID(0, 4);
+        blocked.hit(a, v, 9, 1000000, 15000, 36000);
+        blocked.hit(b, v, 0, 1000000, 15000, 36000);
+        blocked.hit(b, v, 0, 1001000, 15000, 36000);
+        check(blocked.teaming(v, 990000, 1001000, 15000, 2).isEmpty()); // a shield took B's hits
+        blocked.hit(b, v, 9, 1002000, 15000, 36000);
+        check(blocked.teaming(v, 990000, 1002000, 15000, 2).size() == 2); // one heavy hit each
+        blocked.hit(d, b, 0, 1003000, 15000, 36000);
+        check(blocked.teaming(v, 990000, 1003000, 15000, 2).isEmpty()); // hits on a shield still show the sides
+    }
     private static void noArmor() {
         check(!NoArmorProtection.expired(0, 60, 1_000_000) && !NoArmorProtection.expired(1000, 60, 61000));
         check(NoArmorProtection.expired(1000, 60, 61001) && !NoArmorProtection.expired(1000, 0, 61001));
@@ -527,6 +567,7 @@ public final class CoreChecks {
         saving();
         recentDeath();
         noArmor();
+        teamFights();
         System.out.println("SpreeCore checks passed: " + checked);
     }
 }
