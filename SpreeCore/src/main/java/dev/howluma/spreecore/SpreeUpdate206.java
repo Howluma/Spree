@@ -137,6 +137,7 @@ public final class SpreeUpdate206 {
                     }
 
                     Bukkit.removeRecipe(ShulkerTalent206.KEY);
+                    TrimCopy.unregister();
                 }
             }
         }

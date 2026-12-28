@@ -1,5 +1,19 @@
 # Changelog
 
+## SpreeCore 3.97 (2026-12-28)
+
+### Copying armor trims
+
+- One paper and one armor trim craft two of that armor trim, in any order. It works for all 18 trims, in the inventory's 2x2 grid, a crafting table and a crafter.
+- The Netherite Upgrade is not an armor trim, so it cannot be copied this way. The normal copying recipes with diamonds still work.
+- The Special Items page of /help has the recipe. A help.yml that was edited by hand is kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.96. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with a simulated player: all 18 trims, whole stacks, the 2x2 grid, a crafter and /spreeadmin reload. Not tried with a real game client.
+
+Files: TrimCopy.java (new), SpreeCorePlugin.java, SpreeUpdate206.java, SpreeHelp.java, help.yml, plus version numbers.
+
 ## SpreeCore 3.96 (2026-12-28)
 
 ### Invisibility potions

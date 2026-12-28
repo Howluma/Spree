@@ -46,7 +46,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         SaveQueue.open();
-        Startup252.trace("Starting SpreeCore initialization (3.96).");
+        Startup252.trace("Starting SpreeCore initialization (3.97).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -142,6 +142,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         TalentEffects var8 = this.talents;
         Startup252.trace("Initialize TalentEffects.registerRecipes");
         var8.registerRecipes();
+        TrimCopy.register();
         Bukkit.getScheduler().runTaskTimer(this, this::heartbeat, 20L, 20L);
         this.flameRodTask = Bukkit.getScheduler().runTaskTimer(this, this.flameRod::tick, 1L, 2L);
         this.rodAssistTask = Bukkit.getScheduler().runTaskTimer(this, this.rodAssist::tick, 1L, 1L);
@@ -552,6 +553,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         this.forges.registerRecipes();
         this.fate.registerRecipe();
         this.talents.registerRecipes();
+        TrimCopy.register();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             this.legendaries.migrate(player);

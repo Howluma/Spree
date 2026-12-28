@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 10
+version: 11
 pages:
 - title: Commands
   sections:
@@ -157,6 +157,9 @@ pages:
     - 'Rerolls up to 3 Perks or 1 major'
     - 'Recipe: &fDiamond Block &7in the middle'
     - '&fOminous Trial Keys &7in the corners, &fNetherite Scrap &7around'
+  - title: ARMOR TRIMS
+    lines:
+    - 'Craft &f1 armor trim &7with &f1 paper &7to get &f2 &7of it'
   - title: LEGENDARIES
     lines:
     - 'Rare weapons with their own abilities'
