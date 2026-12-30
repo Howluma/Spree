@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 13
+version: 14
 pages:
 - title: Commands
   sections:
@@ -146,6 +146,7 @@ pages:
   - title: ALWAYS BANNED
     lines:
     - 'Netherite armor, crystal PvP and bed bombs'
+    - 'Stealing. &fShift + right-click &7a chest to see who did'
 - title: Special Items
   sections:
   - title: CRAFTED SPREE

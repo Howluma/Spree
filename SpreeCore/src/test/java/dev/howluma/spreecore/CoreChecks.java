@@ -462,6 +462,16 @@ public final class CoreChecks {
         }
     }
 
+    private static void containerHistory() {
+        var visit = new ContainerHistory.Visit(7L, ContainerHistory.Kind.VISIT, UUID.nameUUIDFromBytes(new byte[1]), "Bravo", List.of(new ContainerHistory.Spot("world", -5L), new ContainerHistory.Spot("world", 9L)), 123L);
+        visit.items.put(new ContainerHistory.Thing(org.bukkit.Material.DIAMOND, "Dia\"mond\n"), -32);
+        String line = ContainerHistory.write(visit);
+        var read = ContainerHistory.read(line);
+        check(!line.contains("\n") && ContainerHistory.write(read).equals(line) && read.items.equals(visit.items) && read.spots.equals(visit.spots));
+        check(ContainerHistory.ago(59_999L).equals("just now") && ContainerHistory.ago(60_000L).equals("1 minute ago"));
+        check(ContainerHistory.ago(7_200_000L).equals("2 hours ago") && ContainerHistory.ago(86_400_000L).equals("1 day ago"));
+    }
+
     private static void help() {
         var config = new org.bukkit.configuration.file.YamlConfiguration();
         try (var in = new java.io.InputStreamReader(CoreChecks.class.getResourceAsStream("/help.yml"), java.nio.charset.StandardCharsets.UTF_8)) {
@@ -621,6 +631,7 @@ public final class CoreChecks {
         enchantRolls();
         itemText();
         help();
+        containerHistory();
         saving();
         recentDeath();
         noArmor();

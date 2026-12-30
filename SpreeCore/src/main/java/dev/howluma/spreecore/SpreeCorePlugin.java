@@ -46,7 +46,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         SaveQueue.open();
-        Startup252.trace("Starting SpreeCore initialization (3.103).");
+        Startup252.trace("Starting SpreeCore initialization (3.104).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -216,6 +216,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         HappyGhastClaims.install(this);
         NoArmorProtection.install(this);
         AdminAlerts.install(this);
+        ContainerHistory.install(this);
         SpreeItemText.install(this);
         EnchantTable.install(this);
         SpreeHelp.install(this);
@@ -281,6 +282,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         try {
+            ContainerHistory.shutdown();
             WanderingTraders.shutdown();
             SeasonLaunch.shutdown();
             SpreeHelp.remove();

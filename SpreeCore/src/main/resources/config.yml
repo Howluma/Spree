@@ -537,6 +537,11 @@ admin-alerts:
   teaming-repeat-seconds: 300
   # Says who made a kill while invisible.
   invisible-kills: true
+# Shift + right-click on a chest or other container shows every player who opened it and what they took or put in.
+container-history:
+  enabled: true
+  # Days until a visit is forgotten.
+  days: 7
 # Opening day. Nothing here is active until an admin runs /spreelaunch setup, then /start.
 launch:
   # Width in blocks of the protected square around 0, 0. The border is closed to this size until /start.

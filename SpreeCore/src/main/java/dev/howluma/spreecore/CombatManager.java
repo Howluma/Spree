@@ -251,6 +251,11 @@ public final class CombatManager implements Listener {
         }
     }
 
+    /** Who set off this TNT or end crystal, if known. */
+    UUID explosiveOwner(Entity source) {
+        return source instanceof TNTPrimed tnt ? this.tntOwner(tnt) : source instanceof EnderCrystal ? this.storedOwner(source) : null;
+    }
+
     private UUID attacker(EntityDamageByEntityEvent event) {
         Entity damager = event.getDamager();
         if (damager instanceof TNTPrimed tnt) {

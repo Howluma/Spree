@@ -1,5 +1,27 @@
 # Changelog
 
+## SpreeCore 3.104 (2026-12-30)
+
+### See who took items from a container
+
+- Any player can shift + right-click a chest to see who opened it, when, and what they took or put in. No op or permission is needed. It works for chests of every kind, barrels, shulker boxes, hoppers, dispensers, droppers, crafters, furnaces and brewing stands.
+- Use an empty hand, a tool or a weapon. With a block in hand, shift + right-click still places it, so hoppers and signs can be put on chests. Food, potions, pearls, bows, shields and spears also keep their use.
+- The newest 6 visits show first. Clicking again shows older ones. When a visit has many different items, hover over the line for all of them.
+- Items that a player puts back within 10 minutes cancel out. Two players in the same chest are counted separately.
+- It also says who broke, blew up or placed a container and what was inside. The history belongs to the place, so a chest that was destroyed can be placed there again to read it.
+- A renamed item also shows what it really is.
+- The history starts with this update, lasts 7 days and is kept through restarts, in plugins/SpreeCore/container-history.jsonl. Each container keeps its last 100 entries.
+- Ender chests are private and left out. Admins in spectator mode are not listed. Items that hoppers move, chest minecarts, chest boats, shelves and decorated pots are not recorded.
+- Shift + right-click with two empty hands no longer opens a container. A normal right-click does.
+- New settings container-history.enabled and container-history.days, also under Server Utilities in the admin menu. An existing config.yml works without adding them.
+- The Banned Items page of /help says that stealing is banned and how to check. Pages of a help.yml that were edited by hand are kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.99 to 3.103. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players without op: taking, dropping, splitting, moving and giving back items, two players at once, double chests, breaking, TNT, a hopper under the chest, items in hand, pages, leaving with the chest open and a restart. Not tried with a real game client.
+
+Files: ContainerHistory.java (new), CombatManager.java, SeasonSettings.java, SpreeCorePlugin.java, SpreeHelp.java, config.yml, help.yml, plus version numbers.
+
 ## SpreeCore 3.103 (2026-12-30)
 
 ### Claiming happy ghasts

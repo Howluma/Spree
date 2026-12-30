@@ -75,6 +75,7 @@ final class SeasonSettings {
             List.of(
                 "launch.",
                 "admin-alerts.",
+                "container-history.",
                 "wandering-traders.",
                 "villagers.",
                 "teleport-control.spawn-enabled",
@@ -146,6 +147,8 @@ final class SeasonSettings {
                 return name(var1[2]) + " | " + var2;
             } else if (var0.startsWith("combat.mace.")) {
                 return "Mace | " + var2;
+            } else if (var0.startsWith("container-history.")) {
+                return "Container History | " + var2;
             } else if (var0.startsWith("enchanting.")) {
                 return "Enchanting | " + (var0.startsWith("enchanting.max-levels.") ? "Max " : var0.startsWith("enchanting.weights.") ? "Odds: " : "") + var2;
             } else if (var0.startsWith("combat.tnt-minecart.")) {

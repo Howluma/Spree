@@ -1,6 +1,6 @@
-# SpreeCore 3.103
+# SpreeCore 3.104
 
-The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.103.
+The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.104.
 
 The Java files were recovered from the 3.57 plugin JAR by decompiling it, then repaired and developed further. [RECOVERY.md](RECOVERY.md) has the details.
 
@@ -16,7 +16,7 @@ GitHub Actions builds the JAR for every push. Open the latest run in the Actions
 
 | Location | Contents |
 | --- | --- |
-| `SpreeCore/src/main/java/` | 236 Java files including the Season 3 implementation |
+| `SpreeCore/src/main/java/` | 240 Java files including the Season 3 implementation |
 | `SpreeCore/src/main/resources/` | Plugin metadata, default configuration and packaged data |
 | `SpreeCore/src/test/java/` | Offline regression checks |
 | `Build.java` | The Java 21 build script |
@@ -43,7 +43,7 @@ For an offline build, you can point the script to an existing local Purpur 1.21.
 java Build.java --test --server "C:\Minecraft\Purpur"
 ```
 
-Output goes to `build/SpreeCore-3.103-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
+Output goes to `build/SpreeCore-3.104-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
 
 Player data, server settings, datapacks, SpreePractice and the texture pack are not in this repository.
 
@@ -75,6 +75,7 @@ Core classes are under `SpreeCore/src/main/java/dev/howluma/spreecore/`.
 | Saved-upgrade swaps | `UpgradeSwap.java`, menu in `Season3.build` |
 | Free Spirit steering, Overflow and other absorption | `AirSteering.java`, `Season14Absorption.java` |
 | Enchanting table: menu, odds, reroll, Privilege rules | `EnchantTable.java`, `EnchantRolls.java`, `enchanting` in config.yml |
+| Who opened a container and what they took | `ContainerHistory.java`, `container-history` in config.yml |
 | Combat | `SeasonMechanics.java`, `TalentEffects.java`, `SpearTntAssist.java`, `WindTntAssist.java` |
 | Legendary weapons and the dragon fight | `LegendaryManager.java`, `expansion/LegendaryExpansion.java`, `DragonEvent254.java` |
 | Arena capture, reset scheduling and restoration | `TerrainRestore.java`, `ArenaMap.java` |
