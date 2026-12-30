@@ -14,6 +14,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ThreadLocalRandom;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.UseEffects;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 final class SeasonMechanics {
@@ -141,6 +144,21 @@ final class SeasonMechanics {
 
     static boolean isConsumable(Object var0) {
         return var0 != null && component(var0, "CONSUMABLE") != null;
+    }
+
+    /**
+     * Speed bonus that gives back part of the slowdown the held item really causes. Items without a slowdown, such as
+     * spears, get nothing: a fixed bonus made players 2.4 times as fast for as long as they held one ready.
+     * The first ticks give nothing either, because a player who only taps the button is not slowed on their own screen.
+     */
+    static double unburdenedBonus(Player player, ItemStack item) {
+        if (player.getActiveItemUsedTime() < 5) {
+            return 0.0;
+        }
+
+        UseEffects effects = item.getData(DataComponentTypes.USE_EFFECTS);
+        double kept = effects == null ? 0.2 : effects.speedMultiplier();
+        return kept <= 0.0 || kept >= 1.0 ? 0.0 : SeasonTalentBalance.d("unburdened.percent", 0.01, 0.0) * (1.0 - kept) / kept;
     }
 
     static Object inventory(Object var0) {
@@ -419,12 +437,12 @@ final class SeasonMechanics {
 
         boolean var18 = var4
             && Season3.has(var0, "unburdened")
-            && (isConsumable(var5) || Set.of("BOW", "CROSSBOW", "TRIDENT").contains(var6) || var6.endsWith("_SPEAR"));
+            && (isConsumable(var5) || Set.of("BOW", "CROSSBOW", "TRIDENT").contains(var6));
         Season3.attr(
             var0,
             "MOVEMENT_SPEED",
             "item_slowdown",
-            var18 ? SeasonTalentBalance.d("unburdened.percent", 0.04, 0.0) : 0.0,
+            var18 ? unburdenedBonus((Player)var0, (ItemStack)var5) : 0.0,
             "MULTIPLY_SCALAR_1"
         );
         if (Season3.has(var0, "free_spirit")

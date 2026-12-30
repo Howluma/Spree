@@ -1,5 +1,21 @@
 # Changelog
 
+## SpreeCore 3.100 (2026-12-30)
+
+### Unburdened no longer gives speed
+
+- Holding a spear ready with Unburdened made a player move 2.4 times as fast, for as long as the button was held. Unburdened makes up for the slowdown of using an item, but spears have no slowdown, so all of it became extra speed. It now looks at how much the held item really slows you, so spears get nothing.
+- Quickly tapping food, a bow, a crossbow or a trident also gave short bursts of that speed. The help now starts after the item has been used for a quarter of a second.
+- Eating, drinking and using a bow, crossbow or trident still have 35% less slowdown, and the setting in the config menu still works.
+- The Unburdened description no longer mentions spears.
+- Players who had the speed lose it by themselves. It is never saved with the player.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.99. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with a simulated player, next to 3.98, which has the bug: spears, food, bow, crossbow, trident, shield and goat horn, tapping, switching slots, creative mode, losing Unburdened and a leftover speed boost. Not tried with a real game client.
+
+Files: SeasonMechanics.java, season3/catalog.tsv, plus version numbers.
+
 ## SpreeCore 3.99 (2026-12-30)
 
 ### Losing upgrades after two deaths without a kill

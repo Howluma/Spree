@@ -36,7 +36,7 @@ I	fortunate	Fortunate	RABBIT_FOOT	Permanent Luck {level}		1
 I	weaver	Weaver	STRING	Permanent Weaving {level}		1
 I	overflow	Overflow	GOLD_NUGGET	Healing above full health becomes up to {cap} of absorption; stacks with golden apples		1
 I	golden_aegis	Golden Aegis	GOLD_BLOCK	Golden apples grant {bonus} of extra absorption		1
-I	unburdened	Unburdened	FEATHER	{percent} less slowdown while eating, drinking, or using a bow, crossbow, trident or spear		1
+I	unburdened	Unburdened	FEATHER	{percent} less slowdown while eating, drinking, or using a bow, crossbow or trident		1
 I	catalyst	Catalyst	PRISMARINE_CRYSTALS	Splash potions with only beneficial effects always reach you at {percent} strength		1
 I	bastion	Bastion	IRON_INGOT	Your shield blocks an angle {angle} wider		1
 I	mastery	Mastery	AMETHYST_SHARD	Mending repairs your most damaged worn or held item first		1
