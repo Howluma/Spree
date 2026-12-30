@@ -34,8 +34,11 @@ final class Season25 {
         return var0;
     }
 
-    static boolean reforgeCanWait(SeasonProgress.State var0) {
-        return var0.reforge.isEmpty() || !var0.majors.containsKey(0) && var0.reforge.first() > 0;
+    static boolean reforgeCanWait(SeasonProgress.State var0, int level) {
+        // Empty slots stay open to claim while the reroll waits for a higher Spree. DeathPenalty can empty any slot.
+        return var0.reforge.isEmpty()
+            || !var0.majors.containsKey(0) && var0.reforge.first() > 0
+            || var0.reforge.first() > level && var0.pending(level) > 0;
     }
 
     static int minAdmin(boolean var0) {

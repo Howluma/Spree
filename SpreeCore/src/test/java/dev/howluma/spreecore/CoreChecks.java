@@ -385,6 +385,62 @@ public final class CoreChecks {
         check(!NoArmorProtection.armor("ELYTRA") && !NoArmorProtection.armor("CARVED_PUMPKIN") && !NoArmorProtection.armor("AIR"));
     }
 
+    private static void deathPenalty() {
+        var profile = new PlayerDataStore.Profile(new UUID(0, 1));
+        check(!DeathPenalty.died(profile, 2, true, true) && DeathPenalty.died(profile, 2, true, false));
+        check(profile.deathsWithoutKill == 0 && !DeathPenalty.died(profile, 2, false, false) && profile.deathsWithoutKill == 0);
+        check(!DeathPenalty.died(profile, 0, true, true) && DeathPenalty.died(profile, 1, true, true));
+        var perks = SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals("P")).map(SeasonProgress.Option::id).toList();
+        var lostSlots = new HashSet<Integer>();
+        for (int seed = 0; seed < 500; seed++) {
+            var random = new Random(seed);
+            var state = new SeasonProgress.State();
+            state.majors.putAll(Map.of(0, "tnt_user", 3, "airburst", 6, "siphon", 9, "ricochet", 12, "laceration", 15, "__exhausted__"));
+            state.kinds.putAll(Map.of(0, "V", 3, "T", 6, "T", 9, "V", 12, "T"));
+            for (int i = 1; i <= 15; i++) state.perks.put(i, perks.get(i % 4));
+            state.reforge.addAll(List.of(0));
+            state.reforgeKind = "?";
+            // 15 perks and 5 majors. A used-up major slot is not an upgrade.
+            check(DeathPenalty.owned(state) == 20);
+            var loss = DeathPenalty.lose(state, 7, random);
+            check(DeathPenalty.owned(state) == 10 && state.majors.get(15).equals("__exhausted__"));
+            check(loss.open() == state.pending(7));
+            // No upgrade is kept without the one it needs, and lost majors get a new category.
+            var kept = new HashSet<>(state.owned());
+            check(state.active(15).equals(kept) && state.kinds.keySet().equals(new HashSet<>(state.majors.keySet().stream().filter(s -> s != 15).toList())));
+            // An unfinished reroll of a lost slot is dropped with it.
+            check(state.reforge.contains(0) == state.majors.containsKey(0) && state.reforge.isEmpty() == state.reforgeKind.isEmpty());
+            state.reforge.clear();
+            state.reforgeKind = "";
+            state.majors.remove(15);
+            for (int slot = 0; slot <= 15; slot++) {
+                if (slot > 0 && !state.perks.containsKey(slot)) {
+                    lostSlots.add(slot);
+                    var roll = state.roll("p" + slot, "P", 15, slot, random);
+                    check(roll.size() == 3 && state.choose("p" + slot, "P", 15, slot, roll.get(0)));
+                }
+
+                if (slot % 3 == 0 && !state.majors.containsKey(slot)) {
+                    lostSlots.add(100 + slot);
+                    state.kinds.put(slot, "I");
+                    var roll = state.roll("m" + slot, "I", 15, slot, random);
+                    check(roll.size() == 3 && state.choose("m" + slot, "I", 15, slot, roll.get(0)));
+                }
+            }
+
+            check(state.complete(15) && state.pending(15) == 0);
+        }
+
+        check(lostSlots.size() == 21);
+        var one = new SeasonProgress.State();
+        one.majors.put(0, "tnt_user");
+        check(DeathPenalty.lose(one, 0, new Random(1)).upgrades().isEmpty() && one.majors.size() == 1);
+        // A reroll that waits for a higher Spree does not block the empty slots below it.
+        one.reforge.add(9);
+        one.reforgeKind = "P";
+        check(!Season25.reforgeCanWait(one, 0) && Season25.reforgeCanWait(one, 1) && !Season25.reforgeCanWait(one, 9));
+    }
+
     private static void recentDeath() {
         var victim = new PlayerDataStore.Profile(new UUID(0, 1));
         long start = 1_000_000_000L;
@@ -392,6 +448,7 @@ public final class CoreChecks {
         check(!RecentDeath.active(victim, 15, start));
         victim.lastDeath = start;
         victim.givesNoSpree = true;
+        victim.deathsWithoutKill = 1;
         check(RecentDeath.active(victim, 15, start + 15 * minute - 1));
         check(!RecentDeath.active(victim, 15, start + 15 * minute) && !RecentDeath.active(victim, 0, start));
         try {
@@ -399,7 +456,7 @@ public final class CoreChecks {
             CleanProfiles.save(file, Map.of(victim.id, victim), reason -> { throw new AssertionError(reason); });
             var loaded = new HashMap<UUID, PlayerDataStore.Profile>();
             CleanProfiles.load(file, loaded);
-            check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).givesNoSpree);
+            check(file.delete() && loaded.get(victim.id).lastDeath == start && loaded.get(victim.id).givesNoSpree && loaded.get(victim.id).deathsWithoutKill == 1);
         } catch (java.io.IOException error) {
             throw new AssertionError(error);
         }
@@ -567,6 +624,7 @@ public final class CoreChecks {
         saving();
         recentDeath();
         noArmor();
+        deathPenalty();
         teamFights();
         System.out.println("SpreeCore checks passed: " + checked);
     }

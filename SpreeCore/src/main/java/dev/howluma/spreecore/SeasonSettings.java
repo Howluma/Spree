@@ -42,6 +42,7 @@ final class SeasonSettings {
             "BOOK",
             List.of(
                 "spree.anti-farm.",
+                "spree.death-penalty.",
                 "spree.withdrawal.",
                 "spree.crafted-spree-any-container",
                 "item-rules.count-contained-items",

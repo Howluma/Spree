@@ -91,6 +91,8 @@ public final class PlayerDataStore {
         public UUID revengeAgainst;
         public final Map<UUID, Long> recentVictims = new HashMap<>();
         public long lastDeath;
+        /** Deaths since this player last killed someone or lost upgrades. See DeathPenalty. */
+        public int deathsWithoutKill;
         /** Set by admins: this player never gives Spree to others. */
         public boolean givesNoSpree;
         /** 0 while the player wears armor. */

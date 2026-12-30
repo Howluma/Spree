@@ -1,5 +1,24 @@
 # Changelog
 
+## SpreeCore 3.99 (2026-12-30)
+
+### Losing upgrades after two deaths without a kill
+
+- A player who dies twice in a row without killing a player loses a random half of their upgrades, rounded down. Perks and majors both count, also those saved above the current Spree.
+- Every lost slot gets new options in /spree. A lost major also gets a new category choice. Slots above the current Spree open again when that Spree is regained.
+- The first death shows a warning, and the second one lists what was lost. Then the count starts over. Any kill of a player clears it, also one that gives no Spree.
+- Natural deaths count too. Nothing is counted during a Spree Freeze. The count is saved through restarts and starts at 0 for everyone.
+- An upgrade that another one needs is never lost while the other one is kept.
+- New settings under spree.death-penalty: deaths-without-kill (2, and 0 turns it off) and natural-deaths (true). Both are also in the settings menu under Progression & Rules.
+- An unfinished Fate Sigil reroll above the current Spree no longer blocks claiming other upgrades.
+- The Your Build page of /help has the rule. Pages of a help.yml that were edited by hand are kept.
+
+Install: stop the server, back up the JAR and the plugins/SpreeCore folder, and replace the SpreeCore JAR. This includes 3.98. The resource pack did not change since 3.81. To go back, use the older JAR. Upgrades that were already lost only come back with the older folder.
+
+Tested on a Purpur 1.21.11 server with simulated players: deaths by players and natural deaths, a kill in between, choosing all lost upgrades again in the menu, a Spree Freeze and both settings. Not tried with a real game client.
+
+Files: DeathPenalty.java (new), StreakManager.java, PlayerDataStore.java, CleanProfiles.java, Season3.java, Season25.java, SeasonSettings.java, SpreeHelp.java, config.yml, help.yml, plus version numbers.
+
 ## SpreeCore 3.98 (2026-12-28)
 
 ### Missing custom trades on villagers

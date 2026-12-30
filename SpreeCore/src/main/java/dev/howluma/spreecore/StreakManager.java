@@ -394,6 +394,7 @@ public final class StreakManager implements Listener {
                 if (var6 != null) {
                     PlayerDataStore.Profile var14 = this.get(var6);
                     var14.kills++;
+                    var14.deathsWithoutKill = 0;
                     this.plugin.killDeathFeedback().onCreditedKill(var6, var2, false);
                     Text.action(var6, "&b❄ Spree frozen &7- &fNo Spree gained");
                 }
@@ -430,6 +431,7 @@ public final class StreakManager implements Listener {
                 } else {
                     PlayerDataStore.Profile var13 = this.get(var6);
                     var13.kills++;
+                    var13.deathsWithoutKill = 0;
                     boolean var16 = !silent && !recentlyDied && this.eligibleKill(var13, var2.getUniqueId(), var5);
                     int var18 = 0;
                     if (var16) {
@@ -456,6 +458,8 @@ public final class StreakManager implements Listener {
                     this.plugin.data().dirty();
                     this.plugin.killDeathFeedback().onCreditedKill(var6, var2, var16);
                 }
+
+                DeathPenalty.death(var2, var3, this.c(), var6 != null);
 
                 Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                     if (var2.isOnline() && !var2.isDead()) {

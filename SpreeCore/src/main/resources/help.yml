@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 11
+version: 12
 pages:
 - title: Commands
   sections:
@@ -124,6 +124,7 @@ pages:
   - title: CHANGING YOUR BUILD
     lines:
     - 'Lost Spree turns its upgrades &foff&7. Regain it to use them'
+    - 'Die &ftwice without a kill&7: &fhalf your upgrades &7are lost'
     - 'Swap a saved upgrade for an active one in &f/spree build'
     - 'A &fFate Sigil &7rerolls up to 3 Perks or 1 major'
 - title: Banned Items

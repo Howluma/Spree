@@ -32,6 +32,11 @@ spree:
     recent-death-minutes: 15
     # A player who wore no armor at all for longer than this gives no Spree. 0 turns this off.
     no-armor-seconds: 60
+  # Dying this many times in a row without killing a player costs a random half of all upgrades. 0 turns this off.
+  death-penalty:
+    deaths-without-kill: 2
+    # false: only deaths by players count.
+    natural-deaths: true
   revenge:
     enabled: false
 display:

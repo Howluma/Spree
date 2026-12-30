@@ -1691,7 +1691,7 @@ public final class Season3 {
             int var2 = levelOf(var0);
             int var3 = var1.pending(var2);
             boolean var4 = !var1.reforge.isEmpty() && var1.reforge.first() <= var2;
-            boolean var5 = var4 || var3 > 0 && var1.reforge.isEmpty();
+            boolean var5 = var4 || var3 > 0;
             if (var2 == 15 && var1.complete(15) && var1.reforge.isEmpty()) {
                 boolean var9 = true;
             } else {
@@ -1885,7 +1885,7 @@ public final class Season3 {
         if (!PracticeBuilds.redirect(var0)) {
             SeasonProgress.State var1 = state(var0);
             int var2 = levelOf(var0);
-            if (!Season25.reforgeCanWait(var1)) {
+            if (!Season25.reforgeCanWait(var1, var2)) {
                 continueReforge(var0);
             } else {
                 for (int var3 = 0; var3 <= var2; var3++) {
