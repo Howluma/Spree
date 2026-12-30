@@ -551,6 +551,9 @@ launch:
 villagers:
   # Villagers and wandering traders take no damage. Only /kill and falling out of the world remove them.
   immune-to-damage: true
+happy-ghasts:
+  # Shift right-clicking a happy ghast with a shovel claims it. False stops new claims. Claimed ones stay claimed.
+  claiming: true
 wandering-traders:
   # Traders with a name tag or sitting in a boat never leave.
   keep-named-or-in-boats: true

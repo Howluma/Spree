@@ -470,7 +470,7 @@ public final class CoreChecks {
             throw new AssertionError(error);
         }
         var pages = SpreeHelp.parse(config);
-        check(pages.size() == 9 && config.getInt("version") == SpreeHelp.VERSION);
+        check(pages.size() == 10 && config.getInt("version") == SpreeHelp.VERSION);
         try {
             String now = resource("/help.yml");
             for (int version = 1; version < SpreeHelp.VERSION; version++) {
@@ -479,8 +479,8 @@ public final class CoreChecks {
                 var edited = new org.bukkit.configuration.file.YamlConfiguration();
                 edited.loadFromString(SpreeHelp.merge(old.replace("Send a private message", "Mine"), old, now));
                 var merged = SpreeHelp.parse(edited);
-                check(merged.size() == 9 && merged.get(1).sections().get(0).commands().get(0).text().equals("Mine"));
-                for (int i = 0; i < 9; i++) check(i == 1 || merged.get(i).equals(pages.get(i)));
+                check(merged.size() == 10 && merged.get(1).sections().get(0).commands().get(0).text().equals("Mine"));
+                for (int i = 0; i < 10; i++) check(i == 1 || merged.get(i).equals(pages.get(i)));
             }
         } catch (Exception error) {
             throw new AssertionError(error);

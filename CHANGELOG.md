@@ -1,5 +1,27 @@
 # Changelog
 
+## SpreeCore 3.103 (2026-12-30)
+
+### Claiming happy ghasts
+
+- Shift right-click a happy ghast with any shovel to claim it.
+- A claimed happy ghast takes no damage and no longer moves by itself. Explosions, hits and leads do not move it either. Only /kill and falling out of the world remove it.
+- Only the owner and the players they add can drive it. Others cannot get on by themselves, take or change the harness, or use a lead or name tag on it. They can ride along behind a driver, and cannot steer when the driver gets off.
+- Shift right-click it with a shovel again to open its menu: click a player to add or remove them, or click Unclaim.
+- /ghast add <player>, /ghast remove <player>, /ghast list and /ghast unclaim do the same for the happy ghast you ride, look at or stand next to. They also work for players who are offline.
+- Admins (spree.admin) can open the menu of every claimed happy ghast and unclaim it. They cannot drive it without being added.
+- A happy ghast that another player rides or holds on a lead cannot be claimed.
+- When an added player leaves the server while driving, the happy ghast stays where it is. With its owner alone on it, it leaves and comes back with them, as in the normal game.
+- The claim is saved on the happy ghast. Happy ghasts that nobody claimed did not change.
+- New setting happy-ghasts.claiming (true). False stops new claims. An existing config.yml works without adding it.
+- /help has a new page, Happy Ghasts. Pages of a help.yml that were edited by hand are kept.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.99 to 3.102. The resource pack did not change since 3.81. To go back, unclaim the happy ghasts first and then use the older JAR. Otherwise they stay without AI, and anyone can hurt and drive them.
+
+Tested on a Purpur 1.21.11 server with simulated players: claiming, damage, explosions, driving, riding along, the menu, the command, leaving and joining again, and unclaiming. Not tried with a real game client.
+
+Files: HappyGhastClaims.java (new), SpreeCorePlugin.java, SpreeHelp.java, config.yml, help.yml, plugin.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.102 (2026-12-30)
 
 ### Spree dropping from ender chests

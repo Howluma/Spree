@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 12
+version: 13
 pages:
 - title: Commands
   sections:
@@ -166,6 +166,25 @@ pages:
     - 'Rare weapons with their own abilities'
     - 'Their abilities unlock at &f5, 10 and 15 Spree'
     - '&f/legendary &7shows each one and who holds it'
+- title: Happy Ghasts
+  sections:
+  - title: CLAIMING
+    lines:
+    - '&fShift right-click &7one with a &fshovel &7to claim it'
+    - 'It takes &fno damage &7and stays where you leave it'
+    - 'Only you and players you add can &fdrive &7it'
+    - 'Others can &fride along &7behind a driver'
+  - title: ADDING PLAYERS
+    lines:
+    - '&fShift right-click &7it with a &fshovel &7again for its menu'
+    - 'Click a player to &fadd &7or &fremove &7them, or &funclaim &7it'
+  - title: COMMANDS
+    note: Look at your happy ghast, ride it, or stand next to it.
+    commands:
+    - {command: /ghast add <player>, text: Let a player drive it}
+    - {command: /ghast remove <player>, text: Take that away again}
+    - {command: /ghast list, text: See who can drive it}
+    - {command: /ghast unclaim, text: Give up your claim}
 - title: The Story of Spree
   sections:
   - title: THE FIRST POWER
