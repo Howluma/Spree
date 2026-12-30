@@ -194,6 +194,14 @@ public final class CustomItemProtection206 implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpawn(ItemSpawnEvent event) {
+        Item spawning = event.getEntity();
+        if (belowWorld(spawning.getLocation()) && this.classify(spawning.getItemStack()) == CustomItemProtection206.Kind.BLUE) {
+            // The server deletes an item this far down before it can be recovered, so it lands on safe ground instead.
+            event.setCancelled(true);
+            spawning.getWorld().dropItem(dropPoint(spawning.getLocation()), spawning.getItemStack());
+            return;
+        }
+
         CustomItemProtection206.Drop drop = this.track(event.getEntity());
         if (drop != null && drop.kind == CustomItemProtection206.Kind.BLUE) {
             this.refreshBoards();
@@ -287,7 +295,7 @@ public final class CustomItemProtection206 implements Listener, AutoCloseable {
                     } else {
                         this.recover(drop);
                     }
-                } else {
+                } else if (item.isDead()) {
                     this.removeBlueEntry(item.getUniqueId().toString());
                     this.drops.remove(item.getUniqueId(), drop);
                 }
@@ -356,6 +364,53 @@ public final class CustomItemProtection206 implements Listener, AutoCloseable {
         }
     }
 
+    private static boolean belowWorld(Location location) {
+        return location.getY() < location.getWorld().getMinHeight() + 1.0;
+    }
+
+    /** The given place, or safe ground when it is in the void, where dropped items are deleted. */
+    static Location dropPoint(Location location) {
+        if (!belowWorld(location)) {
+            return location;
+        }
+
+        Location ground = solidGround(location);
+        return ground == null ? floatingSpawn(location.getWorld()) : ground;
+    }
+
+    /** The surface at this place, otherwise ground close to it, otherwise ground near the world spawn. */
+    private static Location solidGround(Location location) {
+        World world = location.getWorld();
+        Location target = surfaceAt(location);
+        // The nearest ground in the loaded chunks around, such as the End island the player fell from.
+        for (int radius = 4; target == null && radius <= 64; radius += 4) {
+            for (int dx = -radius; target == null && dx <= radius; dx += 4) {
+                for (int dz = -radius; target == null && dz <= radius; dz += Math.abs(dx) == radius ? 4 : 2 * radius) {
+                    target = surfaceAt(location.clone().add(dx, 0.0, dz));
+                }
+            }
+        }
+
+        if (target == null) {
+            Location spawn = world.getSpawnLocation();
+            world.getChunkAt(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4);
+            target = safeBelow(spawn, 4);
+            if (target == null) {
+                target = surfaceAt(spawn);
+            }
+
+            for (int radius = 1; target == null && radius <= 8; radius *= 2) {
+                for (int dx = -radius; target == null && dx <= radius; dx += radius) {
+                    for (int dz = -radius; target == null && dz <= radius; dz += radius) {
+                        target = surfaceAt(spawn.clone().add(dx, 0.0, dz));
+                    }
+                }
+            }
+        }
+
+        return target;
+    }
+
     private void recover(CustomItemProtection206.Drop drop) {
         Item item = drop.item;
         if (item.isValid() && !item.isDead()) {
@@ -367,24 +422,7 @@ public final class CustomItemProtection206 implements Listener, AutoCloseable {
             }
 
             if (target == null) {
-                target = surfaceAt(item.getLocation());
-            }
-
-            if (target == null) {
-                Location spawn = world.getSpawnLocation();
-                world.getChunkAt(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4);
-                target = safeBelow(spawn, 4);
-                if (target == null) {
-                    target = surfaceAt(spawn);
-                }
-
-                for (int radius = 1; target == null && radius <= 8; radius *= 2) {
-                    for (int dx = -radius; target == null && dx <= radius; dx += radius) {
-                        for (int dz = -radius; target == null && dz <= radius; dz += radius) {
-                            target = surfaceAt(spawn.clone().add(dx, 0.0, dz));
-                        }
-                    }
-                }
+                target = solidGround(item.getLocation());
             }
 
             boolean floating = target == null;

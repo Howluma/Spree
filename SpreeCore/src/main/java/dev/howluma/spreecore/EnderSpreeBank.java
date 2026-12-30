@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.bukkit.Location;
 
 final class EnderSpreeBank {
     private static boolean direct(Object var0, Object var1) {
@@ -90,7 +91,8 @@ final class EnderSpreeBank {
     }
 
     private static Object natural(Object var0, Object var1) {
-        return Season3.call(Season3.call(var0, "getWorld"), "dropItemNaturally", Season3.call(var0, "getLocation"), var1);
+        Location point = CustomItemProtection206.dropPoint((Location)Season3.call(var0, "getLocation"));
+        return Season3.call(Season3.call(var0, "getWorld"), "dropItemNaturally", point, var1);
     }
 
     static List<?> scale(List<?> var0, int var1) {
@@ -124,7 +126,8 @@ final class EnderSpreeBank {
         try {
             for (Object var13 : var5) {
                 Object var14 = natural(var0, var13);
-                if (var14 == null || Boolean.FALSE.equals(Season3.maybe(var14, "isValid"))) {
+                // Not isValid(): in a chunk that is still loading, a real drop is not valid yet.
+                if (var14 == null || Season3.yes(Season3.maybe(var14, "isDead"))) {
                     throw new IllegalStateException("Spree item spawn was rejected");
                 }
 

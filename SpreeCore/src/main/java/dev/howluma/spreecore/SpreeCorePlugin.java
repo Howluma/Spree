@@ -46,7 +46,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         SaveQueue.open();
-        Startup252.trace("Starting SpreeCore initialization (3.101).");
+        Startup252.trace("Starting SpreeCore initialization (3.102).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -540,6 +540,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
             | SpreeGlowPalette.migrate(this.getConfig())
             | BaseDamage352.migrate(this.getConfig())
             | LegendaryUnlocks.migrate(this.getConfig())
+            | SpreeStorage243.migrate(this.getConfig())
             | KillCooldown.migrate(this.getConfig())) {
             this.saveConfig();
         }

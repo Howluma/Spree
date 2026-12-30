@@ -1,5 +1,25 @@
 # Changelog
 
+## SpreeCore 3.102 (2026-12-30)
+
+### Spree dropping from ender chests
+
+- Dying in the void deleted all Spree from the ender chest, because the server deletes items that far down. It now lands on the nearest ground, such as the End island the player fell from, or near the world spawn when there is none close by. Spree and Fate Sigils from the inventory do the same.
+- Dying right after a teleport, while the chunk was still loading, dropped Spree and also kept it in the ender chest, so it was duplicated. It now drops once and leaves the ender chest.
+- Spree that a player was moving with the mouse when they died was deleted. It now drops.
+
+### Crafted Spree only in ender chests
+
+- The "any container" setting is turned off once when this version first starts. /spree craftedstorage any still turns it on again.
+- With the setting off, Crafted Spree already in other containers drops out the next time someone opens them, as before.
+- A bundle or shulker box thrown out of an ender chest no longer takes Spree with it. The Spree lands next to it.
+
+Install: stop the server, back up the JAR and plugins/SpreeCore/config.yml, and replace the SpreeCore JAR. This includes 3.99 to 3.101. The resource pack did not change since 3.81. To go back, use the older JAR and the older config.yml.
+
+Tested on a Purpur 1.21.11 server with simulated players, next to 3.98: 15 ways to die, 13 kinds of container with 7 ways to put an item in, decorated pots, shelves, hoppers and a crafter. If another plugin refuses the dropped item, the Spree stays in the ender chest. Not tried with SMPCore or a real game client.
+
+Files: EnderSpreeBank.java, SpreeStorage243.java, CustomItemProtection206.java, SpreeCorePlugin.java, plus version numbers.
+
 ## SpreeCore 3.101 (2026-12-30)
 
 ### /info for players without op

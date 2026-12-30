@@ -15,8 +15,10 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.Container;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.block.data.Powerable;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -33,6 +35,7 @@ import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -49,6 +52,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class SpreeStorage243 implements Listener {
     /** When true, Crafted Spree may be kept in any container. Regular Spree always follows the ender chest rule. */
     static final String ANYWHERE = "spree.crafted-spree-any-container";
+    private static final String ENDER_ONLY_DONE = "spree.crafted-spree-ender-only-migrated";
     private final SpreeCorePlugin plugin;
     private final CraftedSpree crafted;
     private final Map<UUID, Long> notices = new HashMap<>();
@@ -60,6 +64,17 @@ public final class SpreeStorage243 implements Listener {
 
     public static void install(SpreeCorePlugin var0) {
         Bukkit.getPluginManager().registerEvents(new SpreeStorage243(var0), var0);
+    }
+
+    /** Josh asked on 2026-12-30 for ender chests only. Turns off a saved "any container" setting, once. */
+    static boolean migrate(FileConfiguration config) {
+        if (config.getBoolean(ENDER_ONLY_DONE, false)) {
+            return false;
+        }
+
+        config.set(ANYWHERE, false);
+        config.set(ENDER_ONLY_DONE, true);
+        return true;
     }
 
     private boolean spree(ItemStack var1) {
@@ -231,6 +246,22 @@ public final class SpreeStorage243 implements Listener {
         }
     }
 
+    /** A bundle or shulker box thrown out of an ender chest does not take Spree with it. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void thrown(PlayerDropItemEvent event) {
+        Item item = event.getItemDrop();
+        SpreeStorage243.Clean clean = this.extract(item.getItemStack(), 0, this::restricted);
+        if (!clean.removed().isEmpty()) {
+            item.setItemStack(clean.item());
+            for (ItemStack loose : clean.removed()) {
+                item.getWorld().dropItem(item.getLocation(), loose, drop -> {
+                    drop.setVelocity(item.getVelocity());
+                    drop.setPickupDelay(item.getPickupDelay());
+                });
+            }
+        }
+    }
+
     private SpreeStorage243.Clean extract(ItemStack var1, int var2, Predicate<ItemStack> spree) {
         if (var1 != null && var2 <= 64 && var1.getAmount() > 0) {
             String var3 = var1.getType().name();
@@ -387,6 +418,12 @@ public final class SpreeStorage243 implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void enderSpreeDeath(PlayerDeathEvent var1) {
         EnderSpreeBank.death(this, var1);
+        // The server deletes whatever a player was moving with the mouse when they died.
+        ItemStack held = var1.getEntity().getItemOnCursor();
+        if (!var1.getKeepInventory() && this.carriesSpree(held)) {
+            var1.getDrops().add(held.clone());
+            var1.getEntity().setItemOnCursor(null);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
