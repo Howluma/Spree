@@ -1,5 +1,20 @@
 # Changelog
 
+## SpreeCore 3.101 (2026-12-30)
+
+### /info for players without op
+
+- /info could be missing from the command list of players without op while admins still saw it. The server let any plugin that starts after SpreeCore take the name /info, so an admin-only /info replaced the guide. /help was safe from this, because the server protects a command under its main name.
+- /info is now a command of its own with the same protection. If a plugin still replaces /help or /info, SpreeCore takes it back the next time a player joins or types it.
+- /help and /info stay in every player's command list when another plugin hides commands from that list. If such a plugin also blocks the command itself, it has to be allowed there.
+- Another plugin's own /info still works with its plugin name in front, such as /otherplugin:info.
+
+Install: stop the server, back up the JAR, and replace the SpreeCore JAR. This includes 3.99 and 3.100. The resource pack did not change since 3.81. To go back, use the older JAR.
+
+Tested on a Purpur 1.21.11 server with simulated players, with and without op, next to 3.98. The plugins that took or hid the command were stand-ins. Not tried with SMPCore or a real game client.
+
+Files: SpreeHelp.java, plus version numbers.
+
 ## SpreeCore 3.100 (2026-12-30)
 
 ### Unburdened no longer gives speed

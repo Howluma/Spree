@@ -24,7 +24,10 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.server.ServerLoadEvent;
 
 /**
@@ -58,9 +61,25 @@ final class SpreeHelp extends Command implements Listener {
     private static SpreeHelp active;
     private final SpreeCorePlugin plugin;
     private List<Page> pages = List.of();
+    private boolean loaded;
     private Command original;
     /** Another plugin's /info, if there was one. */
     private Command originalInfo;
+    /**
+     * A command of its own. The server lets a plugin that starts late take any name whose command has another label,
+     * so /info as a second name for "help" was lost to an admin-only /info.
+     */
+    private final Command info = new Command("info", "Read the Spree SMP guide.", "/info [page]", List.of()) {
+        @Override
+        public boolean execute(CommandSender sender, String label, String[] args) {
+            return SpreeHelp.this.execute(sender, label, args);
+        }
+
+        @Override
+        public List<String> tabComplete(CommandSender sender, String alias, String[] args) {
+            return SpreeHelp.this.tabComplete(sender, alias, args);
+        }
+    };
 
     private SpreeHelp(SpreeCorePlugin plugin) {
         super("help", "See the commands you can use.", "/help [page]", List.of());
@@ -80,17 +99,25 @@ final class SpreeHelp extends Command implements Listener {
     }
 
     static void remove() {
-        if (active != null && active.original != null) {
+        if (active != null && active.loaded) {
             Map<String, Command> known = Bukkit.getCommandMap().getKnownCommands();
-            known.put("help", active.original);
-            if (active.originalInfo == null) {
-                known.remove("info");
-            } else {
-                known.put("info", active.originalInfo);
-            }
+            restore(known, "help", active, active.original);
+            restore(known, "info", active.info, active.originalInfo);
         }
 
         active = null;
+    }
+
+    private static void restore(Map<String, Command> known, String name, Command ours, Command before) {
+        if (known.get(name) != ours) {
+            return;
+        }
+
+        if (before == null) {
+            known.remove(name);
+        } else {
+            known.put(name, before);
+        }
     }
 
     private void load() {
@@ -250,13 +277,53 @@ final class SpreeHelp extends Command implements Listener {
             return;
         }
 
+        this.loaded = true;
+        this.claim();
+    }
+
+    /** Takes /help and /info, again if another plugin took one of them since. */
+    private void claim() {
+        if (active != this || !this.loaded || this.owned()) {
+            return;
+        }
+
         Map<String, Command> known = Bukkit.getCommandMap().getKnownCommands();
-        Command current = known.get("help");
-        if (current != this) {
-            this.original = current;
-            known.put("help", this);
-            this.originalInfo = known.put("info", this);
-            Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
+        if (known.get("help") != this) {
+            this.original = known.put("help", this);
+        }
+
+        if (known.get("info") != this.info) {
+            this.originalInfo = known.put("info", this.info);
+        }
+
+        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
+    }
+
+    private boolean owned() {
+        Map<String, Command> known = Bukkit.getCommandMap().getKnownCommands();
+        return known.get("help") == this && known.get("info") == this.info;
+    }
+
+    /** Runs when a player joins or a plugin changes its commands. Both names are open to every player, so both are listed. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void listed(PlayerCommandSendEvent event) {
+        if (active != this || !this.loaded) {
+            return;
+        }
+
+        if (this.owned()) {
+            event.getCommands().addAll(List.of("help", "info"));
+        } else {
+            // The list is being built right now, so the names change one tick later.
+            Bukkit.getScheduler().runTask(this.plugin, this::claim);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void typed(PlayerCommandPreprocessEvent event) {
+        String label = event.getMessage().split(" ", 2)[0];
+        if (label.equalsIgnoreCase("/info") || label.equalsIgnoreCase("/help")) {
+            this.claim();
         }
     }
 
