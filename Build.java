@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.jar.*;
 import javax.tools.*;
 
-/** Build both projects from source using JDK 21. All outputs stay in build/. */
+/** Build SpreeCore from source using JDK 21. All outputs stay in build/. */
 public class Build {
     static final Path OUT = Path.of("build").toAbsolutePath();
     static final Path CACHE = Path.of(".spree-deps").toAbsolutePath();
