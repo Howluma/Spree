@@ -13,13 +13,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
         with:
-          gradle-version: '8.14'
-      - name: Test and compile
-        run: gradle clean test build --no-daemon
+          path: .spree-deps
+          key: spree-deps-${{ hashFiles('Build.java') }}
+      - name: Compile and run checks
+        run: java Build.java --test
       - uses: actions/upload-artifact@v4
         with:
           name: SpreeCore-jar
-          path: build/libs/*.jar
+          path: build/*.jar
           if-no-files-found: error
