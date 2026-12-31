@@ -1,5 +1,29 @@
 # Changelog
 
+## SpreeCore 3.108 (2026-12-31)
+
+### Ability descriptions
+
+- All 91 Perks and Major Upgrades are described in one style, including those outside the current cycle. Perks read "+2% melee damage per copy, up to 5 copies", repeated hits always read "3 melee hits in a row on the same player, each within 12s", and so on.
+- Checked against the code. What the texts now get right: Harpoon hurts when you reel in a hooked enemy, not when the bobber hits. Recovery does not shorten mace smashes or the wait between enchanted golden apples. Combo Breaker's count resets when you take a melee hit. Interruption works with any damage. Lancer does not cover legendary spears. Hits have to be in a row on the same player.
+- Concussive Blow and Breakthrough show "No legendaries" under the text. Forbidden Fruit shows its wait on a Cooldown line like the other abilities.
+- What the abilities do and their numbers did not change.
+
+### Admin settings
+
+- Changing a balance setting or a cooldown updates the description at once, also in menus that players already have open.
+- Enchanted apple time and wait, mace smash cooldown and four Flame Rod settings exist twice: under Settings and in the balance menu. A value saved in the balance menu blocked the other one without a message. Now the newest change counts, for the ability and its description.
+- Mace smash cooldown, enchanted apple time and Sixth Sense time change in whole seconds, because the game already rounded them. The description could show a quarter second that did not exist.
+- Still written by hand: the carry limits for totems and enchanted golden apples in help.yml.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.107. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder.
+
+SpreePractice 1.7.14 needs SpreeCore 3.104, so it does not work with this version.
+
+Tested on a Purpur 1.21.11 server with simulated players: every description in the menus, and open menus after changing balance settings, cooldowns and config settings. The build checks change every balance setting and every cooldown and compare the text. Not tried with a real game client.
+
+Files: AbilityText.java (new), catalog.tsv, SeasonTalentBalance.java, SeasonUI.java, SeasonProgress.java, AbilityBalance.java, SeasonAdmin.java, ConfigEditor.java, Season3.java and CoreChecks.java.
+
 ## SpreeCore 3.107 (2026-12-31)
 
 ### One category for major rewards

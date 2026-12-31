@@ -752,7 +752,7 @@ public final class CoreChecks {
             for (var option : SeasonProgress.OPTIONS.values()) {
                 String text = option.text();
                 if (!text.matches("[^{}\\[\\]|#]+") || text.endsWith(".")) throw new AssertionError(option.id() + ": " + text);
-                check(!option.kind().equals("P") || text.contains("per selection"));
+                check(!option.kind().equals("P") || text.matches(".* per copy, up to \\d+ copies"));
                 for (var field : SeasonTalentBalance.fields(option.id())) {
                     check(SeasonTalentBalance.write(field.id(), field.min()));
                     String low = option.text();
@@ -764,6 +764,26 @@ public final class CoreChecks {
                 check(option.text().equals(text));
             }
             check(SeasonProgress.OPTIONS.get("reflex").text().equals("Your shield blocks immediately when you raise it"));
+            for (var option : SeasonProgress.OPTIONS.values()) {
+                int wait = SeasonUI.defaultCooldown(option);
+                check((wait > 0) == (option.kind().equals("T") && !option.id().equals("aftershock")));
+                if (wait == 0) continue;
+                check(option.text().endsWith("; " + wait + "s cooldown"));
+                SeasonProgress.COOLDOWNS.put(option.id(), wait + 7);
+                check(option.text().endsWith("; " + (wait + 7) + "s cooldown") && SeasonUI.defaultCooldown(option) == wait);
+                check(SeasonUI.effectLines(option).getLast().equals("§7Cooldown: §f" + (wait + 7) + "s"));
+                SeasonProgress.COOLDOWNS.remove(option.id());
+            }
+            check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get("forbidden_fruit")).getLast().equals("§7Cooldown: §f30s"));
+            check(SeasonProgress.OPTIONS.get("interruption").text().contains("give 75% less hunger, saturation, absorption and regeneration time for 4s"));
+            check(SeasonTalentBalance.write("interruption.hunger", 50.0));
+            check(SeasonProgress.OPTIONS.get("interruption").text().contains("give 50% less hunger, 75% less saturation, 75% less absorption and 75% less regeneration time for 4s"));
+            SeasonTalentBalance.forget("interruption.hunger");
+            check(SeasonTalentBalance.value("interruption.hunger") == 75.0);
+            // Whole seconds only, because the game rounds these.
+            check(SeasonTalentBalance.write("mace_wielder.cooldown", 45.4) && SeasonTalentBalance.value("mace_wielder.cooldown") == 45.0);
+            SeasonTalentBalance.forget("mace_wielder.cooldown");
+            for (var id : List.of("concussive_blow", "breakthrough")) check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get(id)).contains("§8No legendaries"));
             check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get("riposte")).getLast().equals("§7Cooldown: §f12s"));
             // Only abilities that count melee hits get the line about which weapons count.
             String melee = "§8No mace, spear, trident, legendary";

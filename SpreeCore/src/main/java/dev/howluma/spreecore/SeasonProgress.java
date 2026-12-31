@@ -142,7 +142,12 @@ public final class SeasonProgress {
 
     public record Option(String kind, String id, String name, String material, String text, String prerequisite, boolean ready) {
         public String text() {
-            return SeasonTalentBalance.description(this.id, this.text);
+            return SeasonUI.withCooldown(this, SeasonTalentBalance.description(this.id, this.text));
+        }
+
+        /** The text as written in the catalog, with the default cooldown and unfilled settings. */
+        String rawText() {
+            return this.text;
         }
     }
 

@@ -273,5 +273,7 @@ public final class AbilityBalance {
             Season3.refresh(var0);
             SeasonMechanics.projectHands(var0);
         }
+
+        AbilityText.changed();
     }
 }

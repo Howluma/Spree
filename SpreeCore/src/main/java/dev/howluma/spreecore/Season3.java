@@ -268,6 +268,7 @@ public final class Season3 {
             Season105.migrateBalance();
             SeasonTalentBalance.load();
             Season77.trimCopies();
+            AbilityText.changed();
             VanillaMenus.migrate();
         }
     }

@@ -145,17 +145,31 @@ final class SeasonUI {
     /** Melee abilities only count hits with swords, axes, tools and fists. See Season3.ordinary. */
     private static final Pattern MELEE = Pattern.compile("(?i)\\bmelee\\b(?! reach)");
 
+    /** Concussive Blow and Breakthrough count ordinary axes and swords only. */
+    private static final Pattern NORMAL_WEAPON = Pattern.compile("\\b(axe|sword) hits\\b");
+
+    /** Puts the cooldown that applies now in place of the default one. */
+    static String withCooldown(SeasonProgress.Option option, String text) {
+        int cooldown = defaultCooldown(option);
+        return cooldown <= 0
+            ? text
+            : COOLDOWN.matcher(text).replaceFirst("; " + SeasonProgress.COOLDOWNS.getOrDefault(option.id(), cooldown) + "s cooldown");
+    }
+
     static List<String> effectLines(SeasonProgress.Option option) {
         String text = option.text();
         List<String> lines = new ArrayList<>();
-        int cooldown = option.kind().equals("T") ? defaultCooldown(option) : 0;
-        lines.addAll(Season3.wrap(cooldown > 0 ? COOLDOWN.matcher(text).replaceFirst("") : text, 34));
+        Matcher cooldown = COOLDOWN.matcher(text);
+        boolean waits = cooldown.find();
+        lines.addAll(Season3.wrap(waits ? text.substring(0, cooldown.start()) : text, 34));
         if (MELEE.matcher(text).find()) {
             lines.add("§8No mace, spear, trident, legendary");
+        } else if (NORMAL_WEAPON.matcher(text).find()) {
+            lines.add("§8No legendaries");
         }
 
-        if (cooldown > 0) {
-            lines.add("§7Cooldown: §f" + SeasonProgress.COOLDOWNS.getOrDefault(option.id(), cooldown) + "s");
+        if (waits) {
+            lines.add("§7Cooldown: §f" + cooldown.group(1) + "s");
         }
 
         return lines;
@@ -166,7 +180,7 @@ final class SeasonUI {
             return 0;
         }
 
-        Matcher var1 = COOLDOWN.matcher(var0.text());
+        Matcher var1 = COOLDOWN.matcher(var0.rawText());
         int cooldown = var1.find() ? Integer.parseInt(var1.group(1)) : 0;
         // The only Talent whose default cooldown can also be set in config.yml.
         return var0.id().equals("escape_artist") && Season3.plugin instanceof org.bukkit.plugin.java.JavaPlugin plugin

@@ -23,7 +23,11 @@ public final class SeasonTalentBalance {
     private static volatile Map<String, Double> values = Map.of();
     private static final Map<UUID, String> speedSources = new HashMap<>();
     private static final Pattern TOKEN = Pattern.compile("\\{(#?)([a-z_.]+)\\}");
-    private static final Pattern CHOICE = Pattern.compile("\\[([a-z_.]+)(?:>=([0-9.]+))?\\?([^|\\]]*)\\|([^\\]]*)\\]");
+    private static final Pattern CHOICE = Pattern.compile("\\[([a-z_.]+(?:=[a-z_.]+)*)(?:>=([0-9.]+))?\\?([^|\\]]*)\\|([^\\]]*)\\]");
+    /** Times that the game rounds to whole seconds, so the menu and the description do too. */
+    private static final java.util.Set<String> WHOLE = java.util.Set.of(
+        "mace_wielder.cooldown", "forbidden_fruit.duration", "sixth_sense.duration"
+    );
     private static final String[] LEVELS = {"0", "I", "II", "III", "IV", "V"};
 
     private static void field(String var0, String var1, double var2, double var4, double var6, double var8, String var10) {
@@ -103,13 +107,25 @@ public final class SeasonTalentBalance {
         }
     }
 
-    static boolean write(String var0, double var1) {
+    /** Drops the saved value of a setting, so its default from config.yml applies. */
+    static void forget(String id) {
+        if (values.containsKey(id)) {
+            save(id, null);
+        }
+    }
+
+    static boolean write(String id, double value) {
+        return save(id, value);
+    }
+
+    /** Null drops the saved value. */
+    private static boolean save(String var0, Double var1) {
         SeasonTalentBalance.Field var3 = FIELDS.get(var0);
         Path var4 = file();
         if (var3 != null && var4 != null) {
             LinkedHashMap<String, Double> var5 = new LinkedHashMap<>(values);
-            double var6 = var3.clamp(var1);
-            if (var6 == AbilityBalance.configDefaultReversed(var3.def(), var0)) {
+            double var6 = var1 == null ? 0.0 : var3.clamp(var1);
+            if (var1 == null || var6 == AbilityBalance.configDefaultReversed(var3.def(), var0)) {
                 var5.remove(var0);
             } else {
                 var5.put(var0, var6);
@@ -155,12 +171,15 @@ public final class SeasonTalentBalance {
      * Fills the numbers of a catalog text with the current balance settings, so a description always shows what applies now.
      * {@code {window}} is this ability's setting with its unit and {@code {demolitionist.cap}} is another ability's.
      * {@code {#hits}} leaves the unit out. {@code [delay?a|b]} is a when the setting is above 0 and b otherwise, and
-     * {@code [step>=0.4?a|b]} compares it with a number.
+     * {@code [step>=0.4?a|b]} compares it with a number. {@code [one=two?a|b]} is a when both settings have the same value.
      */
     static String description(String id, String text) {
         String chosen = CHOICE.matcher(text).replaceAll(match -> {
-            double now = value(settingId(id, match.group(1)));
-            boolean first = match.group(2) == null ? now > 0.0 : now >= Double.parseDouble(match.group(2));
+            String[] names = match.group(1).split("=");
+            double now = value(settingId(id, names[0]));
+            boolean first = names.length > 1
+                ? java.util.Arrays.stream(names).allMatch(name -> value(settingId(id, name)) == now)
+                : match.group(2) == null ? now > 0.0 : now >= Double.parseDouble(match.group(2));
             return Matcher.quoteReplacement(match.group(first ? 3 : 4));
         });
         return TOKEN.matcher(chosen).replaceAll(match -> {
@@ -455,7 +474,7 @@ public final class SeasonTalentBalance {
         field("free_spirit.control", "Airborne control bonus", 100.0, 0.0, 300.0, 1.0, "%");
         field("vital_exchange.hunger", "Hunger restored", 20.0, 0.0, 20.0, 1.0, " points");
         field("vital_exchange.saturation", "Saturation restored", 10.0, 0.0, 20.0, 0.5, " points");
-        field("sixth_sense.duration", "Health display duration", 8.0, 1.0, 60.0, 0.25, "s");
+        field("sixth_sense.duration", "Health display duration", 8.0, 1.0, 60.0, 1.0, "s");
         field("reflex.delay", "Shield raising delay", 0.0, 0.0, 2.0, 0.25, "s");
         field("onslaught.percent", "Critical damage while sprinting", 50.0, 0.0, 100.0, 1.0, "%");
         field("windrunner.percent", "Self wind charge propulsion", 25.0, 0.0, 100.0, 1.0, "%");
@@ -473,12 +492,12 @@ public final class SeasonTalentBalance {
         field("disruptor.defense", "Armor points ignored", 15.0, 0.0, 100.0, 1.0, "%");
         field("bulwark.percent", "Extra absorption protection", 50.0, 0.0, 200.0, 1.0, "%");
         field("mace_wielder.cap", "Damage cap", 7.0, 0.0, 30.0, 0.5, " hearts");
-        field("mace_wielder.cooldown", "Smash cooldown", 60.0, 1.0, 300.0, 0.25, "s");
+        field("mace_wielder.cooldown", "Smash cooldown", 60.0, 1.0, 300.0, 1.0, "s");
         field("tnt_user.falloff", "Damage lost at the blast's edge", 40.0, 0.0, 100.0, 1.0, "%");
         field("demolitionist.cap", "Starting cart damage cap", 6.0, 0.0, 30.0, 0.5, " hearts");
         field("undying.carry", "Base totem carry limit", 1.0, 1.0, 16.0, 1.0, " items");
         field("forbidden_fruit.carry", "Base enchanted apple allowance", 4.0, 1.0, 64.0, 1.0, " items");
-        field("forbidden_fruit.duration", "Apple effect duration", 60.0, 1.0, 300.0, 0.25, "s");
+        field("forbidden_fruit.duration", "Apple effect duration", 60.0, 1.0, 300.0, 1.0, "s");
         field("forbidden_fruit.cooldown", "Wait between apples", 30.0, 1.0, 300.0, 1.0, "s");
         field("attrition.percent", "Extra armor and shield wear", 2.0, 0.0, 20.0, 1.0, "%");
         field("attrition.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
@@ -518,6 +537,10 @@ public final class SeasonTalentBalance {
 
     record Field(String id, String label, double def, double min, double max, double step, String unit) {
         double clamp(double var1) {
+            if (WHOLE.contains(this.id)) {
+                var1 = Math.rint(var1);
+            }
+
             return !Double.isFinite(var1)
                 ? this.def
                 : Math.max(this.min, Math.min(this.max, Math.round(var1 * 1000.0) / 1000.0));

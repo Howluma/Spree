@@ -126,6 +126,7 @@ public final class ConfigEditor {
         }
 
         this.plugin.applySettingChange(path);
+        AbilityText.configSaved(path);
         return new ConfigEditor.Result(true, setting.label() + " = " + format(value));
     }
 

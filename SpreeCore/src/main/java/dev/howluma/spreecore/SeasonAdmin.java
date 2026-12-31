@@ -161,6 +161,7 @@ final class SeasonAdmin {
                     Season3.refresh(var23);
                 }
 
+                AbilityText.changed();
                 Season3.msg(var0, "Updated " + var16.name() + ".");
                 return true;
             }
