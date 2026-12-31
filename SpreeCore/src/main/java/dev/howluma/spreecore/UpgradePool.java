@@ -29,8 +29,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * The rotating pool of Infusions and Talents. Each cycle a fixed number of both is in use. Nobody can choose the others,
- * and their owners choose something else. The next cycle is known from the start of this one, so menus can show what
- * comes and goes. Upgrades that were out the longest go in first.
+ * and their owners choose something else. Most upgrades stay when a cycle ends: only some leave, the ones that were in use
+ * the longest without a break, and those that were out the longest take their places.
  */
 public final class UpgradePool implements Listener {
     static final String PATH = "season3.rotation";
@@ -49,6 +49,10 @@ public final class UpgradePool implements Listener {
     private static Set<String> next = Set.of();
     /** The last cycle in which each upgrade was in use. */
     private static final Map<String, Integer> lastUsed = new TreeMap<>();
+    /** The cycle in which each upgrade that is in use now went in. */
+    private static final Map<String, Integer> since = new TreeMap<>();
+    /** The settings that the next cycle was chosen with. */
+    private static String rule = "";
     /** Read for every ability check, so it is kept ready. */
     private static Set<String> resting = Set.of();
 
@@ -92,7 +96,8 @@ public final class UpgradePool implements Listener {
             // A change to the first cycle applies while that cycle runs, and does not move its end.
             begin(listed, wanted, endsAt);
         } else {
-            Set<String> again = pick(next, lastUsed);
+            Set<String> again = rule.equals(rule()) ? pick(next, lastUsed) : following();
+            rule = rule();
             if (!again.equals(next)) {
                 next = again;
                 write();
@@ -119,6 +124,8 @@ public final class UpgradePool implements Listener {
         active = Set.of();
         next = Set.of();
         lastUsed.clear();
+        since.clear();
+        rule = "";
     }
 
     private static void begin(List<String> listed, String wanted, long until) {
@@ -142,9 +149,12 @@ public final class UpgradePool implements Listener {
     private static void use() {
         for (String id : active) {
             lastUsed.put(id, cycle);
+            since.putIfAbsent(id, cycle);
         }
 
-        next = pick(List.of(), lastUsed);
+        since.keySet().retainAll(active);
+        next = following();
+        rule = rule();
         rest(others(active));
     }
 
@@ -154,6 +164,32 @@ public final class UpgradePool implements Listener {
             "I", Math.max(1, config.getInt(PATH + ".infusions", 15)),
             "T", Math.max(1, config.getInt(PATH + ".talents", 15))
         ));
+    }
+
+    /** How many upgrades of each kind change with a cycle. */
+    private static Map<String, Integer> changes() {
+        int all = Math.max(0, plugin.getConfig().getInt(PATH + ".changes", 10));
+        return Map.of("I", all / 2, "T", all - all / 2);
+    }
+
+    private static String rule() {
+        return changes().get("I") + "," + changes().get("T") + "," + counts();
+    }
+
+    private static Set<String> following() {
+        Set<String> result = new LinkedHashSet<>();
+        counts().forEach((kind, count) -> result.addAll(following(kind, count, changes().get(kind), active, since, lastUsed, ThreadLocalRandom.current())));
+        return Collections.unmodifiableSet(result);
+    }
+
+    /** The cycle after this one. The upgrades that went in last stay, and those that were out the longest join. Ties are random. */
+    static Set<String> following(String kind, int count, int changes, Set<String> active, Map<String, Integer> since, Map<String, Integer> used, RandomGenerator random) {
+        List<String> stay = new ArrayList<>(active.stream()
+            .filter(id -> SeasonProgress.OPTIONS.containsKey(id) && SeasonProgress.OPTIONS.get(id).kind().equals(kind) && SeasonProgress.enabled(SeasonProgress.OPTIONS.get(id)))
+            .toList());
+        Collections.shuffle(stay, random);
+        stay.sort(Comparator.comparingInt((String id) -> since.getOrDefault(id, 0)).reversed());
+        return pick(kind, count, stay.stream().limit(Math.max(0, count - changes)).toList(), used, random);
     }
 
     private static Set<String> pick(Collection<String> wanted, Map<String, Integer> used) {
@@ -247,19 +283,6 @@ public final class UpgradePool implements Listener {
     /** Whether this upgrade works and can be chosen now. */
     static boolean offered(String id) {
         return !resting().contains(id);
-    }
-
-    /** When this upgrade comes back or leaves, for menus. Empty when nothing changes for it in the next cycle. */
-    static String line(String id) {
-        if (!running) {
-            return "";
-        }
-
-        if (resting().contains(id)) {
-            return next.contains(id) ? "§7Works again in §f" + remaining() : "§8Not in the next cycle";
-        }
-
-        return active.contains(id) && !next.contains(id) ? "§6Turns off in §f" + remaining() : "";
     }
 
     static String remaining() {
@@ -363,6 +386,10 @@ public final class UpgradePool implements Listener {
         return names(ids.stream().filter(id -> SeasonProgress.OPTIONS.containsKey(id) && SeasonProgress.OPTIONS.get(id).kind().equals(kind)).sorted().toList());
     }
 
+    private static List<String> without(Set<String> ids, Set<String> others) {
+        return ids.stream().filter(id -> !others.contains(id)).sorted().toList();
+    }
+
     static List<String> status() {
         if (!running) {
             return List.of("The upgrade pool does not rotate. Turn on " + PATH + ".enabled in the settings.");
@@ -372,8 +399,8 @@ public final class UpgradePool implements Listener {
             "§eCycle " + cycle + "§7, changes in §f" + remaining(),
             "§dPassive upgrades now: §f" + names(active, "I"),
             "§dCombat upgrades now: §f" + names(active, "T"),
-            "§7Passive upgrades next: §f" + names(next, "I"),
-            "§7Combat upgrades next: §f" + names(next, "T")
+            "§cLeaving next: §f" + names(without(active, next)),
+            "§aJoining next: §f" + names(without(next, active))
         );
     }
 
@@ -406,6 +433,12 @@ public final class UpgradePool implements Listener {
                     lastUsed.put(entry.substring(0, split), Integer.parseInt(entry.substring(split + 1)));
                 }
 
+                for (String entry : list(saved, "since")) {
+                    int split = entry.indexOf(':');
+                    since.put(entry.substring(0, split), Integer.parseInt(entry.substring(split + 1)));
+                }
+
+                rule = saved.getProperty("rule", "");
                 active = Collections.unmodifiableSet(new LinkedHashSet<>(list(saved, "active")));
                 next = Collections.unmodifiableSet(new LinkedHashSet<>(list(saved, "next")));
                 first = saved.getProperty("first", "");
@@ -433,6 +466,8 @@ public final class UpgradePool implements Listener {
         saved.setProperty("active", String.join(",", active));
         saved.setProperty("next", String.join(",", next));
         saved.setProperty("last-used", String.join(",", lastUsed.entrySet().stream().map(entry -> entry.getKey() + ":" + entry.getValue()).toList()));
+        saved.setProperty("since", String.join(",", since.entrySet().stream().map(entry -> entry.getKey() + ":" + entry.getValue()).toList()));
+        saved.setProperty("rule", rule);
         SaveQueue.write(file, out -> saved.store(out, "Upgrade rotation. Use /spreeadmin rotation to change it."), reason -> Season3.saveFailed("the upgrade rotation", reason));
     }
 }

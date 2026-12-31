@@ -1,5 +1,19 @@
 # Changelog
 
+## SpreeCore 3.109 (2026-12-31)
+
+### Most upgrades stay each cycle
+
+- When a cycle ends after 7 days, 20 of the 30 rotating upgrades stay and 10 change. Before, all 30 changed.
+- The 10 that leave are the ones that have been in use the longest without a break, 5 passive and 5 combat upgrades. The ones that were out the longest take their places. Ties are random. Nothing stays longer than 3 cycles in a row, and nothing is out for more than 5.
+- The next cycle is chosen again when the server starts with this version. The current cycle and its end do not change.
+- New setting season3.rotation.changes (10): how many change with each cycle, also under Settings in the admin menu.
+- Menus no longer say when an upgrade turns off or works again. /spree says "New upgrades join in" instead. Players whose own upgrade leaves still get one chat message a day before.
+- /spreeadmin rotation lists what is leaving and joining next.
+- /help: Your Build says that about 10 upgrades change each week.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.108. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder.
+
 ## SpreeCore 3.108 (2026-12-31)
 
 ### Ability descriptions

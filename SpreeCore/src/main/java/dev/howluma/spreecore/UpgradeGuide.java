@@ -15,7 +15,7 @@ final class UpgradeGuide {
     }
 
     private static String status(String id, Set<String> active) {
-        return active.contains(id) ? "Active in your build" : UpgradePool.offered(id) ? "" : "Inactive in this rotation";
+        return active.contains(id) ? "Active in your build" : UpgradePool.offered(id) ? "" : "Inactive in this cycle";
     }
 
     /** Seven upgrades to a row, one column in from the left. Pages hold five rows. */
@@ -57,7 +57,7 @@ final class UpgradeGuide {
         Set<String> active = Season3.state(player).active(Season3.levelOf(player));
         for (int index = page * 35; index < Math.min(options.size(), (page + 1) * 35); index++) {
             String id = options.get(index).id();
-            Season3.slot(menu, slot(index - page * 35), Season3.option(id, status(id, active), 1, UpgradePool.line(id)), null);
+            Season3.slot(menu, slot(index - page * 35), Season3.option(id, status(id, active), 1), null);
         }
 
         // The other categories sit left of the back button.

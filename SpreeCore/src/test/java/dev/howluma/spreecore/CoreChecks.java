@@ -111,18 +111,28 @@ public final class CoreChecks {
             for (int seed = 0; seed < 50; seed++) {
                 var random = new Random(seed);
                 var used = new HashMap<String, Integer>();
+                var since = new HashMap<String, Integer>();
                 var active = UpgradePool.pick(kind, 15, first, Map.of(), random);
                 check(new HashSet<>(first).containsAll(active));
-                for (int cycle = 1; cycle <= 12; cycle++) {
+                for (int cycle = 1; cycle <= 20; cycle++) {
                     check(active.size() == 15);
-                    for (String id : active) used.put(id, cycle);
-                    var next = UpgradePool.pick(kind, 15, List.of(), used, random);
-                    // Nothing goes in while something that was out longer stays out, so nothing misses more than two cycles.
-                    int newest = next.stream().mapToInt(id -> used.getOrDefault(id, 0)).max().orElseThrow();
-                    for (String id : all) check(next.contains(id) || used.getOrDefault(id, 0) >= newest);
-                    for (String id : all) check(cycle < 3 || used.getOrDefault(id, 0) >= cycle - 2);
+                    for (String id : active) { used.put(id, cycle); since.putIfAbsent(id, cycle); }
+                    since.keySet().retainAll(active);
+                    var next = UpgradePool.following(kind, 15, 5, active, since, used, random);
+                    // 10 of 15 stay. The oldest leave, so nothing is in use for more than three cycles.
+                    check(next.size() == 15 && next.stream().filter(active::contains).count() == 10);
+                    for (String id : active) check(cycle - since.get(id) < 3);
+                    // Nothing joins while something that was out longer stays out.
+                    var joined = next.stream().filter(id -> !since.containsKey(id)).toList();
+                    int newest = joined.stream().mapToInt(id -> used.getOrDefault(id, 0)).max().orElseThrow();
+                    for (String id : all) check(next.contains(id) || active.contains(id) || used.getOrDefault(id, 0) >= newest);
+                    for (String id : all) check(cycle < 8 || used.getOrDefault(id, 0) >= cycle - 5);
                     active = next;
                 }
+
+                for (String id : active) used.put(id, 21);
+                check(UpgradePool.following(kind, 15, 0, active, since, used, random).equals(active));
+                check(UpgradePool.following(kind, 15, 99, active, since, used, random).stream().noneMatch(active::contains));
             }
         }
         check(UpgradePool.pick("I", 3, List.of("power", "nothing", "riposte", "weaver"), Map.of(), new Random(1)).contains("weaver"));

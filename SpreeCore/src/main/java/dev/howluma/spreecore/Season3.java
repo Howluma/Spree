@@ -1578,7 +1578,7 @@ public final class Season3 {
                 )
             );
             if (UpgradePool.running()) {
-                var8.add("§7Upgrade pool changes in: §f" + UpgradePool.remaining());
+                var8.add("§7New upgrades join in: §f" + UpgradePool.remaining());
             }
 
             if (CleanCommands.frozen()) {
@@ -1722,7 +1722,6 @@ public final class Season3 {
                         var18 = (var4.contains(var16) ? "Active" : "Inactive") + " | Spree " + var24;
                     }
 
-                    String poolLine = UpgradePool.line(var16);
                     String swapLine = UpgradeSwap.buildLine(var2, var3, var16);
                     slot(
                         var9,
@@ -1731,8 +1730,7 @@ public final class Season3 {
                             var16,
                             var18,
                             var19,
-                            swapLine.isEmpty() ? var4.contains(var16) ? TalentStatus.menuLine(var0, var16) : "" : swapLine,
-                            poolLine
+                            swapLine.isEmpty() ? var4.contains(var16) ? TalentStatus.menuLine(var0, var16) : "" : swapLine
                         ),
                         swapLine.isEmpty() ? null : () -> UpgradeSwap.open(var0, var16, var8)
                     );
@@ -1810,7 +1808,7 @@ public final class Season3 {
 
                 for (int var10 = 0; var10 < var7.size(); var10++) {
                     String var11 = (String)var7.get(var10);
-                    slot(var8, (Integer)var9.get(var10), option(var11, "Click to select", 1, UpgradePool.line(var11)), () -> {
+                    slot(var8, (Integer)var9.get(var10), option(var11, "Click to select", 1), () -> {
                         if (!var4 && SeasonLaunch.majorLocked(var3)) {
                             msg(var0, SeasonLaunch.majorLockedText());
                         } else if (!var5.choose(var1, var2, levelOf(var0), var3, var11)) {
