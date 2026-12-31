@@ -363,23 +363,4 @@ public final class BloodButcherFeedback {
         }
     }
 
-    public static void crimsonHit(Object var0) {
-        LegendaryFx216.entity(var0, "crimson_thread");
-
-        try {
-            Object var1 = world(var0);
-            Object var2 = location(var0);
-            double var3 = coordinate(var2, "getX");
-            double var5 = coordinate(var2, "getY");
-            double var7 = coordinate(var2, "getZ");
-            sound(var1, var2, "ENTITY_PLAYER_ATTACK_STRONG", 1.2F, 0.64F);
-            dust(var1, at(var1, var3, var5 + 1.0, var7), 20, 0.48, 206, 18, 51, 1.25F);
-            particle(var1, at(var1, var3, var5 + 1.0, var7), "DAMAGE_INDICATOR", 9, 0.35, 0.35, 0.35);
-            if (isPlayer(var0)) {
-                action(var0, "&4&lCRIMSON CLEAVE! &c-4 true hearts");
-            }
-        } catch (Exception var9) {
-            warn("crimson cleave victim", var9);
-        }
-    }
 }

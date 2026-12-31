@@ -1,5 +1,59 @@
 # Changelog
 
+## SpreeCore 3.105 (2026-12-31)
+
+### Upgrades take turns
+
+- 15 Infusions and 15 Talents are in use each cycle. A cycle lasts 7 days. All 30 Infusions and 34 Talents stay in the plugin. The ones that sat out go in first.
+- The first cycle starts with this update. Infusions: Fleetfoot, Regeneration, Overflow, Resolve, Flowstate, Replenishment, Windrunner, Onslaught, Executioner, Sunder, Sixth Sense, Reflex, Weaver, Invigorated, Mastery. Talents: Combo Breaker, Bloodlust, Momentum, Riposte, Second Wind, Iron Will, Escape Artist, Interruption, Armorer, Lancer, Shield Bash, Concussive Blow, Pursuit, Gust Chain, Rearm.
+- When an upgrade leaves the cycle, its owner picks 1 of 3 new ones of the same kind. The old upgrade comes back when it is in the cycle again, and the replacement goes. A Fate Sigil used on that slot ends the wait for the old one.
+- Players are warned a day before. Menus show when an upgrade leaves or works again. The next cycle is already known, so /spreeadmin rotation shows both.
+- Settings in season3.rotation: enabled, days (7), infusions (15), talents (15), first-cycle, and replacement. "permanent" does not give the old upgrade back, "none" only turns it off until it is back. Changes to first-cycle apply while the first cycle runs, after /spreeadmin reload.
+- /spreeadmin rotation next starts the next cycle now. /spreeadmin rotation restart starts again with the first one.
+- The rotation is off while SpreePractice is installed.
+
+### 0 Spree is a Privilege
+
+- The upgrade at 0 Spree can only be a Privilege, also after a reroll or a lost upgrade. The menu goes straight to the 3 options.
+- Players who already have an Infusion or Talent there keep it until it is lost, rerolled or leaves the cycle. Privileges can still be picked at the other major levels.
+
+### Perks: 9 stay
+
+- Power, Dexterity, Vitality, Fortitude, Leech, Restoration, Agility, Stability and Attrition, up to 5 of each (settings such as power.max).
+- Removed: Reach, Piercing, Explosive Power, Recovery, Alchemist, Scale, Swiftness, Consumption, Guard Recovery, Velocity, Capacity, Impact, Fieldcraft, Resilience, Blast Guard, Endurance, Efficiency, Preservation, Insight, Quickload and Precision.
+- Players who had a removed Perk, or more than 5 of one, choose again in /spree. Stacks that Capacity enlarged go back to the normal size, and nothing is lost.
+
+### Privileges: 6 stay
+
+- Mace Wielder, TNT User, Demolitionist, Netherite Specialist, Undying and Forbidden Fruit. Players who had a removed one choose again.
+- Tidewalker, Lancer, Shield Bash and Gust Chain are Talents now, and players who have one keep it.
+- Lancer gives every spear you use Lunge III, with a 15s cooldown and no enchantment needed. Without Lancer, no spear lunges. The enchanting table no longer offers Lunge. Setting: lancer.level.
+- TNT has no damage cap. It still gets weaker toward the edge of the blast (tnt_user.falloff, 40%). TNT minecarts keep their 6 heart cap.
+- Banned for everyone: tipped arrows, Turtle Master potions and Punch. The table no longer offers Punch.
+- Everyone can craft shulker boxes.
+- Spear hits stay capped at 3 hearts for everyone. This and the armor wear per hit are now in combat.spear in config.yml. Numbers that were changed in the balance menu move along.
+
+### Vanilla menu background
+
+- Spree's menus use Minecraft's normal menu background instead of the blue one. The icons are the same. This covers the Spree menu, upgrade choices, Your Build, All Upgrades, the admin and settings menus, and `/legendary`, which also loses its blue and black glass panes.
+- The names that were drawn on the blue background are gone with it. Hovering an icon still shows its name and description.
+- Setting: `season3.custom-menu-backgrounds`, now false. In game: Spree Admin, Settings, Display & Feedback, "Custom Menu Backgrounds". A saved `true` is turned off once, and other saved settings are kept.
+- The resource pack does not change for this. Keep it installed, because the icons come from it.
+
+### Other
+
+- /help: the kit, Your Build and Banned Items pages follow the new rules. Pages of a help.yml that were edited by hand are kept.
+- Achievements: the ones for removed upgrades are gone, and Untouchable now asks for 3 active movement upgrades.
+- Removed the code of the old upgrades.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.104. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder, because saved upgrades change when the server starts.
+
+SpreePractice 1.7.14 needs SpreeCore 3.104, so it does not work with this version.
+
+Tested on a Purpur 1.21.11 server with simulated players: loading 3.104 data, four cycle changes, replacements, Lunge with three kinds of spears, TNT, bans, crafting, menus, balance, legendary healing, launch and help. Not tried with a real game client.
+
+Files: UpgradePool.java, Season105.java, SpearCap.java and VanillaMenus.java (new), RicochetIgnition.java, ArrowDurationFix.java, CapacitySync.java and PotionDurationMath.java (removed), SeasonProgress.java, Season3.java, SeasonMechanics.java, Season11Fix.java, CombatExtensions.java, EnchantTable.java, PrivilegeRules.java, DeathPenalty.java, UpgradeSwap.java, config.yml, help.yml, catalog.tsv, achievements.json and others.
+
 ## SpreeCore 3.104 (2026-12-30)
 
 ### See who took items from a container

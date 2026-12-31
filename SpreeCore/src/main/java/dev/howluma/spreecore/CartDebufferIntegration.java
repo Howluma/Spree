@@ -96,7 +96,7 @@ public final class CartDebufferIntegration implements Listener {
                 double through = blocked ? CombatExtensions.cartBreach(var1) : 1.0;
                 if (var9 != null && through > 0.0) {
                     double var10 = var3 instanceof Player var12
-                        ? CombatExtensions.cartCap(SpreeUi20.cartCap(var0, var12), var1)
+                        ? SpreeUi20.cartCap(var0, var12)
                         : Double.POSITIVE_INFINITY;
                     boolean var13 = var2.getBoolean("combat.tnt-minecart.debuffer.entity-damage.enabled", true)
                         && (
@@ -118,7 +118,6 @@ public final class CartDebufferIntegration implements Listener {
                             double var18 = var1.getDamage();
                             double var20 = var3 instanceof Player ? var10 : Double.NaN;
                             double var22 = compute(var2, var17, var18, var16, var15, var20, var3);
-                            var22 = SeasonMechanics.cartBonus(var1, var22);
                             boolean var24 = var3 instanceof Player var25
                                 && var2.getBoolean("combat.tnt-minecart.debuffer.settings.shield-block.enabled", true)
                                 && var25.isBlocking()

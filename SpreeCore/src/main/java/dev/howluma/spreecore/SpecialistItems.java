@@ -59,16 +59,6 @@ public final class SpecialistItems implements Listener {
             && stack.getItemMeta().getPersistentDataContainer().has(this.marker, PersistentDataType.BYTE);
     }
 
-    public boolean matchesLegendary(ItemStack item, LegendaryType legendary) {
-        return LegendaryCopperBridge.legacyMatches(item, legendary)
-            ? true
-            : legendary != null
-                && (
-                    legendary.material == item.getType()
-                        || this.isTemporary(item) && legendary.material == original(item.getType())
-                );
-    }
-
     private ItemStack normalize(ItemStack item, boolean privileged) {
         if (item != null && !item.getType().isAir()) {
             Material target = privileged ? promoted(item.getType()) : original(item.getType());

@@ -132,9 +132,7 @@ final class GoldenAppleWeakness implements Listener {
             boolean regeneration = effect.getType().equals(PotionEffectType.REGENERATION);
             if (regeneration || effect.getType().equals(PotionEffectType.ABSORPTION)) {
                 event.setCancelled(true);
-                // Alchemist only extends effects that come straight from food, so its bonus is added here.
-                int ticks = effect.getDuration()
-                    + PotionDurationMath.extraTicks(effect.getDuration(), Season3.perkBonus(player, PerkType.ALCHEMY));
+                int ticks = effect.getDuration();
                 if (!regeneration) {
                     absorb(player, effect.withDuration(ticks), share("absorption"));
                 } else if (scaled(ticks, share("regeneration")) > 0) {

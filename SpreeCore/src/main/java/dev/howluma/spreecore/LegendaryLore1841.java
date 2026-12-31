@@ -1,7 +1,6 @@
 package dev.howluma.spreecore;
 
 import dev.howluma.spreecore.expansion.UnifiedLegendaryLore;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,20 +16,6 @@ public final class LegendaryLore1841 {
 
     private static String fmt(double var0) {
         return var0 == Math.rint(var0) ? Long.toString((long)var0) : String.format(Locale.ROOT, "%.1f", var0);
-    }
-
-    private static String typeId(Object var0) {
-        if (var0 == null) {
-            return "";
-        }
-
-        try {
-            Field var1 = var0.getClass().getField("id");
-            var1.setAccessible(true);
-            return String.valueOf(var1.get(var0)).toLowerCase(Locale.ROOT);
-        } catch (ReflectiveOperationException var2) {
-            return String.valueOf(var0).toLowerCase(Locale.ROOT).replace("_", "");
-        }
     }
 
     private static Object config(Object var0) {
@@ -114,26 +99,8 @@ public final class LegendaryLore1841 {
         return fmt(var0 * 100.0) + "%";
     }
 
-    private static List<String> forItemLegacy(Object var0, int var1, Object var2) {
-        return byId(typeId(var0), config(var2), false);
-    }
-
     public static List<String> replaceMigratedLore(List<String> var0, Object var1, int var2, Object var3) {
         return UnifiedLegendaryLore.renderOrOriginal(var0, var1, var2, false, var3);
-    }
-
-    private static List<String> replaceCreatedLoreLegacy(List<String> var0, Object var1, Object var2, boolean var3) {
-        Object var4 = null;
-
-        try {
-            Field var5 = var1.getClass().getDeclaredField("plugin");
-            var5.setAccessible(true);
-            var4 = var5.get(var1);
-        } catch (ReflectiveOperationException | RuntimeException var6) {
-        }
-
-        List var7 = byId(typeId(var2), config(var4), var3);
-        return var7 == null ? var0 : var7;
     }
 
     private static List<String> byId(String var0, Object var1, boolean var2) {
@@ -240,14 +207,6 @@ public final class LegendaryLore1841 {
         }
 
         return var27;
-    }
-
-    public static List forItemOriginal1853(Object var0, int var1, Object var2) {
-        return UnifiedLegendaryLore.render(var0, var1, false, var2);
-    }
-
-    public static List replaceCreatedLoreOriginal1853(List var0, Object var1, Object var2, boolean var3) {
-        return UnifiedLegendaryLore.renderOrOriginal(var0, var2, 0, var3, var1);
     }
 
     public static List replaceCreatedLore(List var0, Object var1, Object var2, boolean var3) {

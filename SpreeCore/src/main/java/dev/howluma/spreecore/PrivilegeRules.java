@@ -50,7 +50,7 @@ public final class PrivilegeRules implements Listener {
     private void warn(Player p, String message) {
         long now = System.currentTimeMillis();
         if (now - this.warnings.getOrDefault(p.getUniqueId(), 0L) > 2500L) {
-            Text.action(p, "&c" + message + " &7(/spree > Progression)");
+            Text.action(p, "&c" + message + (message.endsWith("banned.") ? "" : " &7(/spree > Progression)"));
             this.warnings.put(p.getUniqueId(), now);
         }
     }
@@ -80,10 +80,9 @@ public final class PrivilegeRules implements Listener {
                 || this.owns(p, "netherite_specialist")
                 || e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR) {
                 if ((item.getType() == Material.SPLASH_POTION || item.getType() == Material.LINGERING_POTION)
-                    && this.turtle(item)
-                    && !this.owns(p, "turtle_master")) {
+                    && this.turtle(item)) {
                     e.setCancelled(true);
-                    this.warn(p, "Turtle Master Privilege required.");
+                    this.warn(p, "Turtle Master potions are banned.");
                 }
             } else {
                 e.setCancelled(true);
@@ -115,14 +114,13 @@ public final class PrivilegeRules implements Listener {
     public void throwTurtle(ProjectileLaunchEvent e) {
         if (e.getEntity() instanceof ThrownPotion potion
             && potion.getShooter() instanceof Player p
-            && this.turtle(potion.getItem())
-            && !this.owns(p, "turtle_master")) {
+            && this.turtle(potion.getItem())) {
             e.setCancelled(true);
-            this.warn(p, "Turtle Master Privilege required.");
+            this.warn(p, "Turtle Master potions are banned.");
         }
     }
 
-    /** Heavy Draw: the arrow carries a copy of the bow with the Punch level its shooter may use. The bow is not changed. */
+    /** Punch is banned: the arrow carries a copy of the bow without it. The bow is not changed. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void punch(EntityShootBowEvent e) {
         ItemStack bow = e.getBow();
@@ -131,17 +129,10 @@ public final class PrivilegeRules implements Listener {
             && bow != null
             && bow.getType() == Material.BOW
             && this.plugin.legendaries().type(bow) == null) {
-            int level = bow.getEnchantmentLevel(Enchantment.PUNCH);
-            int allowed = this.owns(p, "heavy_draw") ? Math.min(level, AbilityBalance.intValue("heavy_draw.level")) : 0;
-            if (level != allowed) {
+            if (bow.getEnchantmentLevel(Enchantment.PUNCH) > 0) {
                 ItemStack weapon = bow.clone();
-                if (allowed == 0) {
-                    weapon.removeEnchantment(Enchantment.PUNCH);
-                    this.warn(p, "Punch requires the Heavy Draw privilege.");
-                } else {
-                    weapon.addUnsafeEnchantment(Enchantment.PUNCH, allowed);
-                }
-
+                weapon.removeEnchantment(Enchantment.PUNCH);
+                this.warn(p, "Punch is banned.");
                 arrow.setWeapon(weapon);
             }
         }
@@ -159,9 +150,9 @@ public final class PrivilegeRules implements Listener {
     public void consume(PlayerItemConsumeEvent e) {
         Player p = e.getPlayer();
         ItemStack item = e.getItem();
-        if (this.turtle(item) && !this.owns(p, "turtle_master")) {
+        if (this.turtle(item)) {
             e.setCancelled(true);
-            this.warn(p, "Turtle Master Privilege required.");
+            this.warn(p, "Turtle Master potions are banned.");
         } else if (item.getType() == Material.ENCHANTED_GOLDEN_APPLE) {
             if (!this.owns(p, "forbidden_fruit")) {
                 e.setCancelled(true);
@@ -279,11 +270,8 @@ public final class PrivilegeRules implements Listener {
                     Material.ENCHANTED_GOLDEN_APPLE,
                     this.owns(p, "forbidden_fruit") ? this.setting("max-enchanted-apples", 4) : Integer.MAX_VALUE
                 );
-                int extra = this.plugin.progression().hasTalent(p, "expanded_reserves")
-                    ? this.plugin.getConfig().getInt("talents.expanded-reserves.extra-items", 64)
-                    : 0;
-                this.cap(p, Material.WIND_CHARGE, this.setting("max-wind-charges", 64) + extra);
-                this.cap(p, Material.EXPERIENCE_BOTTLE, this.setting("max-experience-bottles", 64) + extra);
+                this.cap(p, Material.WIND_CHARGE, this.setting("max-wind-charges", 64));
+                this.cap(p, Material.EXPERIENCE_BOTTLE, this.setting("max-experience-bottles", 64));
                 this.plugin.specialistItems().sync(p);
             }
         }
@@ -306,12 +294,6 @@ public final class PrivilegeRules implements Listener {
                     if (room > 0) {
                         ItemStack portion = stack.clone();
                         portion.setAmount(room);
-                        // The raised stack size lets these join the stack the player already carries.
-                        ItemStack larger = this.plugin.capacity().season3Adjusted(portion, CapacitySync.bonus(p));
-                        if (larger != null) {
-                            portion = larger;
-                        }
-
                         Map<Integer, ItemStack> leftovers = p.getInventory().addItem(portion);
                         int notTaken = leftovers.values().stream().mapToInt(ItemStack::getAmount).sum();
                         int taken = room - notTaken;

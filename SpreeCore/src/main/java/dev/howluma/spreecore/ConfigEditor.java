@@ -121,6 +121,10 @@ public final class ConfigEditor {
 
         this.plugin.getConfig().set(path, value);
         this.plugin.saveConfig();
+        if (path.startsWith(UpgradePool.PATH + ".")) {
+            UpgradePool.configure();
+        }
+
         this.plugin.applySettingChange(path);
         return new ConfigEditor.Result(true, setting.label() + " = " + format(value));
     }
@@ -140,6 +144,15 @@ public final class ConfigEditor {
 
         if (path.equals("wandering-traders.spawn-rate-multiplier") && value instanceof Number rate) {
             return between(rate.doubleValue(), 0.1, 10.0);
+        }
+
+        if (path.equals(UpgradePool.PATH + ".days") && value instanceof Number days) {
+            return between(days.doubleValue(), 1.0, 60.0);
+        }
+
+        // A player can own 6 majors, and each selection shows 3 others.
+        if ((path.equals(UpgradePool.PATH + ".infusions") || path.equals(UpgradePool.PATH + ".talents")) && value instanceof Number count) {
+            return between(count.doubleValue(), 9.0, 50.0);
         }
 
         if (path.startsWith("launch.") && value instanceof Number launch) {
@@ -235,7 +248,7 @@ public final class ConfigEditor {
                 }
 
                 if (path.endsWith(".per-copy")) {
-                    return between(perkNumber.doubleValue(), 0.0, path.equals("perks.capacity.per-copy") ? 16.0 : 0.1);
+                    return between(perkNumber.doubleValue(), 0.0, 0.1);
                 }
             }
 
@@ -435,16 +448,13 @@ public final class ConfigEditor {
                 case "iron-will" -> Material.IRON_CHESTPLATE;
                 case "field-medic" -> Material.GLISTERING_MELON_SLICE;
                 case "golden-aegis" -> Material.GOLDEN_APPLE;
-                case "scavenger" -> Material.WIND_CHARGE;
                 case "battle-sense" -> Material.SPYGLASS;
                 case "acrobat" -> Material.FEATHER;
                 case "trailblazer" -> Material.LEATHER_BOOTS;
                 case "windrunner" -> Material.WIND_CHARGE;
                 case "escape-artist" -> Material.SHEARS;
-                case "expanded-reserves" -> Material.EXPERIENCE_BOTTLE;
                 case "quick-hands" -> Material.HONEY_BOTTLE;
                 case "streak-insurance" -> Material.HEART_OF_THE_SEA;
-                case "defense" -> Material.DIAMOND_CHESTPLATE;
                 default -> Material.ENCHANTED_BOOK;
             };
         } else if (id.equals("privileges")) {
@@ -523,8 +533,5 @@ public final class ConfigEditor {
             return this.shown(config.get(this.path, this.defaultValue));
         }
 
-        public String defaultText() {
-            return this.shown(this.defaultValue);
-        }
     }
 }

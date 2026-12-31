@@ -1,7 +1,5 @@
 package dev.howluma.spreecore;
 
-import java.util.ArrayList;
-import java.util.List;
 
 final class WebEscapeMath {
     private WebEscapeMath() {
@@ -27,24 +25,6 @@ final class WebEscapeMath {
         } else {
             return false;
         }
-    }
-
-    static List<int[]> candidateOffsets(int maxRadius) {
-        List<int[]> cells = new ArrayList<>();
-
-        for (int radius = 1; radius <= Math.min(5, Math.max(0, maxRadius)); radius++) {
-            for (int dy : new int[]{0, 1, -1}) {
-                for (int dx = -radius; dx <= radius; dx++) {
-                    for (int dz = -radius; dz <= radius; dz++) {
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) == radius) {
-                            cells.add(new int[]{dx, dy, dz});
-                        }
-                    }
-                }
-            }
-        }
-
-        return cells;
     }
 
     @FunctionalInterface

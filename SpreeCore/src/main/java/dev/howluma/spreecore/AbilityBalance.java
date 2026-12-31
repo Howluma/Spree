@@ -11,25 +11,17 @@ public final class AbilityBalance {
 
     public static double perCopy(String id) {
         return switch (id) {
-            case "capacity" -> v("capacity.items");
-            case "reach" -> v("reach.blocks");
-            case "fieldcraft" -> v("fieldcraft.blocks");
             case "vitality" -> v("vitality.hearts") * 2.0;
-            case "guard_recovery" -> v("guard_recovery.seconds");
-            case "agility", "alchemy", "attrition", "blast_guard", "consumption", "dexterity", "efficiency",
-                "endurance", "explosive_power", "fortitude", "impact", "insight", "leech", "piercing", "power", "precision",
-                "preservation", "quickload", "recovery", "resilience", "restoration", "stability", "swiftness", "velocity" ->
+            case "agility", "attrition", "dexterity", "fortitude", "leech", "power", "restoration", "stability" ->
                 v(id + ".percent") / 100.0;
             default -> 0.0;
         };
     }
 
-    /** The most copies of this perk that count, for perks that have a limit. */
+    /** The most copies of this perk that a player can have. */
     public static int maxCopies(String id) {
-        return switch (id) {
-            case "guard_recovery", "leech", "scale" -> intValue(id + ".max");
-            default -> Integer.MAX_VALUE;
-        };
+        SeasonProgress.Option perk = SeasonProgress.OPTIONS.get(id);
+        return perk != null && perk.kind().equals("P") ? intValue(id + ".max") : Integer.MAX_VALUE;
     }
 
     public static double v(String var0) {
@@ -116,28 +108,16 @@ public final class AbilityBalance {
         return Math.max(1, (int)Math.round(v(var0) * 20.0));
     }
 
-    public static double resurrectionHealth(double var0) {
-        return Math.min(var0, Math.max(1.0, var0 * v("resurrection.percent") / 100.0));
-    }
-
-    public static List<?> retainedEffects(List<?> var0) {
-        return intValue("resurrection.retain") == 1 ? var0 : List.of();
-    }
-
     public static int intValue(String var0) {
         return (int)Math.round(v(var0));
     }
 
     public static int carryLimit(Object player, Object material) {
-        boolean reserves = Season3.has(player, "expanded_reserves");
-        int extra = (int)Math.round(AbilityBalance.perCopy("capacity") * (double)Season3.copies(player, "capacity"));
         return switch (Season3.str(material)) {
-            case "TNT" -> 128 + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.tnt") : 0);
-            case "COBWEB" -> 64 + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.webs") : 0);
-            case "EXPERIENCE_BOTTLE" -> 64 + extra;
-            case "TOTEM_OF_UNDYING" -> AbilityBalance.intValue("undying.carry") + (reserves && Season3.has(player, "undying") ? AbilityBalance.intValue("expanded_reserves.totems") : 0);
-            case "TIPPED_ARROW" -> AbilityBalance.intValue("toxicologist.carry") + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.arrows") : 0);
-            case "ENCHANTED_GOLDEN_APPLE" -> AbilityBalance.intValue("forbidden_fruit.carry") + extra + (reserves ? AbilityBalance.intValue("expanded_reserves.apples") : 0);
+            case "TNT" -> 128;
+            case "COBWEB", "EXPERIENCE_BOTTLE" -> 64;
+            case "TOTEM_OF_UNDYING" -> AbilityBalance.intValue("undying.carry");
+            case "ENCHANTED_GOLDEN_APPLE" -> AbilityBalance.intValue("forbidden_fruit.carry");
             default -> -1;
         };
     }
@@ -170,7 +150,8 @@ public final class AbilityBalance {
         return var1;
     }
 
-    public static Object rebuildNetherite(Object var0, boolean var1) {
+    /** Takes off the damage that Netherite Specialist and Ancient Edge used to add to items. */
+    public static Object rebuildNetherite(Object var0) {
         if (var0 == null) {
             return var0;
         }
@@ -189,18 +170,7 @@ public final class AbilityBalance {
             .filter(var0x -> "spreecore:netherite_specialist_damage".equals(Season27Netherite.key(var0x)))
             .findFirst()
             .orElse(null);
-        double var8 = v("ancient_edge.damage");
-        var1 = var1 && var8 > 0.0 && Season27Netherite.netherite(var2) && !Season27Netherite.legendary(var0);
-        if (var6
-            || (var1 || var7 != null)
-                && (
-                    !var1
-                        || var7 == null
-                        || !(
-                            Math.abs(Season3.num(Season27Netherite.call(Season27Netherite.mod(var7), "getAmount")) - var8)
-                                < 1.0E-8
-                        )
-                )) {
+        if (var6 || var7 != null) {
             Object var10 = Season3.stat("io.papermc.paper.datacomponent.item.ItemAttributeModifiers", "itemAttributes");
 
             for (Object var11 : var5) {
@@ -215,26 +185,10 @@ public final class AbilityBalance {
                 }
             }
 
-            if (var1) {
-                Season27Netherite.call(
-                    var10,
-                    "addModifier",
-                    Season27Netherite.attribute(),
-                    Season27Netherite.modifier(
-                        Season27Netherite.namespaced("spreecore:netherite_specialist_damage"),
-                        var8,
-                        Season27Netherite.op(),
-                        Season27Netherite.group()
-                    ),
-                    Season27Netherite.group(),
-                    Season3.stat("io.papermc.paper.datacomponent.item.attribute.AttributeModifierDisplay", "reset")
-                );
-            }
-
             Object var15 = Season27Netherite.call(var10, "build");
             Object var16 = Season27Netherite.call(var0, "clone");
-            boolean var13 = !var1 && Season27Netherite.entries(var15).equals(Season27Netherite.defaults(var3));
-            if (!var1 && !var13 && var2.startsWith("DIAMOND_")) {
+            boolean var13 = Season27Netherite.entries(var15).equals(Season27Netherite.defaults(var3));
+            if (!var13 && var2.startsWith("DIAMOND_")) {
                 var13 = Season27Netherite.entries(var15)
                     .equals(Season27Netherite.defaults(SeasonMechanics.mat("NETHERITE_" + var2.substring(8))));
             }
@@ -265,12 +219,6 @@ public final class AbilityBalance {
 
     public static double tdc(String var0, double var1) {
         return var0.equals("windrunner.velocity-multiplier") ? 1.0 + v("windrunner.percent") / 100.0 : var1;
-    }
-
-    public static int rapid(int var0, Object var1) {
-        return Season3.has(var1, "rapid_impact")
-            ? Math.max(1, (int)Math.round(var0 * (1.0 - v("rapid_impact.percent") / 100.0)))
-            : var0;
     }
 
     public static String projectionKey(String var0) {

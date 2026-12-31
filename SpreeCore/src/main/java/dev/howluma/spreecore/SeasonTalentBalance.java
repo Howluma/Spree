@@ -153,7 +153,7 @@ public final class SeasonTalentBalance {
 
     /**
      * Fills the numbers of a catalog text with the current balance settings, so a description always shows what applies now.
-     * {@code {window}} is this ability's setting with its unit and {@code {lancer.cooldown}} is another ability's.
+     * {@code {window}} is this ability's setting with its unit and {@code {demolitionist.cap}} is another ability's.
      * {@code {#hits}} leaves the unit out. {@code [delay?a|b]} is a when the setting is above 0 and b otherwise, and
      * {@code [step>=0.4?a|b]} compares it with a number.
      */
@@ -421,32 +421,21 @@ public final class SeasonTalentBalance {
         field("seismic_landing.radius", "Shockwave radius", 4.0, 1.0, 8.0, 0.5, " blocks");
         field("seismic_landing.damage", "Maximum raw damage", 2.5, 0.5, 10.0, 0.5, " hearts");
         field("agility.percent", "Movement speed", 2.0, 0.0, 100.0, 1.0, "%");
+        field("agility.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("power.percent", "Melee damage", 2.0, 0.0, 100.0, 1.0, "%");
+        field("power.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("fortitude.percent", "Incoming damage reduction", 2.0, 0.0, 20.0, 1.0, "%");
+        field("fortitude.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("dexterity.percent", "Attack speed", 3.0, 0.0, 100.0, 1.0, "%");
+        field("dexterity.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("stability.percent", "Knockback resistance", 4.0, 0.0, 20.0, 1.0, "%");
+        field("stability.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("restoration.percent", "Healing received", 5.0, 0.0, 100.0, 1.0, "%");
-        field("endurance.percent", "Exhaustion reduction", 5.0, 0.0, 20.0, 1.0, "%");
-        field("efficiency.percent", "Mining speed", 5.0, 0.0, 100.0, 1.0, "%");
-        field("preservation.percent", "Durability preservation", 5.0, 0.0, 20.0, 1.0, "%");
-        field("insight.percent", "Experience gained", 5.0, 0.0, 100.0, 1.0, "%");
-        field("alchemy.percent", "Beneficial potion duration", 5.0, 0.0, 100.0, 1.0, "%");
+        field("restoration.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("leech.percent", "Damage returned as health", 6.0, 0.0, 100.0, 1.0, "%");
-        field("leech.max", "Most copies that count", 5.0, 1.0, 15.0, 1.0, "");
-        field("piercing.percent", "Extra melee damage to absorption", 10.0, 0.0, 100.0, 1.0, "%");
-        field("explosive_power.percent", "Explosion damage", 5.0, 0.0, 100.0, 1.0, "%");
-        field("recovery.percent", "Talent cooldown reduction", 7.0, 0.0, 20.0, 1.0, "%");
-        field("scale.percent", "Player scale reduction", 6.0, 0.0, 20.0, 1.0, "%");
-        field("scale.max", "Most copies that count", 3.0, 1.0, 15.0, 1.0, "");
-        field("swiftness.percent", "Sneaking and land-crawling speed", 8.0, 0.0, 100.0, 1.0, "%");
-        field("consumption.percent", "Eating/drinking speed", 5.0, 0.0, 100.0, 1.0, "%");
-        field("guard_recovery.seconds", "Shield stun reduction", 0.5, 0.0, 5.0, 0.05, "s");
-        field("guard_recovery.max", "Most copies that count", 2.0, 1.0, 15.0, 1.0, "");
-        field("velocity.percent", "Projectile velocity", 4.0, 0.0, 100.0, 1.0, "%");
-        field("impact.percent", "Melee knockback", 3.0, 0.0, 100.0, 1.0, "%");
+        field("leech.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("vitality.hearts", "Maximum health", 0.5, 0.0, 5.0, 0.5, " hearts");
-        field("reach.blocks", "Melee reach", 0.05, 0.0, 0.3, 0.01, " blocks");
-        field("capacity.items", "Stack and carry allowance", 2.0, 0.0, 32.0, 1.0, " items");
+        field("vitality.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("fleetfoot.level", "Speed level", 1.0, 1.0, 5.0, 1.0, "");
         field("invigorated.level", "Haste level", 1.0, 1.0, 5.0, 1.0, "");
         field("regeneration.level", "Regeneration level", 1.0, 1.0, 5.0, 1.0, "");
@@ -475,8 +464,6 @@ public final class SeasonTalentBalance {
         field("flame_rod.ignitions", "Maximum TNT ignitions per bobber cast", 1.0, 1.0, 16.0, 1.0, "");
         field("flame_rod.tolerance", "Bobber collision tolerance", 0.5, 0.05, 0.7, 0.05, " blocks");
         field("flame_rod.players", "Ignite enemy players", 1.0, 0.0, 1.0, 1.0, " (1=yes)");
-        field("resurrection.percent", "Maximum health restored on pop", 100.0, 0.0, 100.0, 1.0, "%");
-        field("resurrection.retain", "Retain beneficial potion effects", 1.0, 0.0, 1.0, 1.0, " (1=yes)");
         field("executioner.percent", "Bonus melee damage", 25.0, 0.0, 200.0, 1.0, "%");
         field("executioner.threshold", "Target health threshold", 50.0, 0.0, 100.0, 1.0, "%");
         field("sunder.duration", "Extra shield stun", 1.0, 0.0, 10.0, 0.25, "s");
@@ -487,59 +474,28 @@ public final class SeasonTalentBalance {
         field("bulwark.percent", "Extra absorption protection", 50.0, 0.0, 200.0, 1.0, "%");
         field("mace_wielder.cap", "Damage cap", 7.0, 0.0, 30.0, 0.5, " hearts");
         field("mace_wielder.cooldown", "Smash cooldown", 60.0, 1.0, 300.0, 0.25, "s");
-        field("heavy_impact.percent", "Ordinary mace damage retained", 65.0, 0.0, 100.0, 1.0, "%");
-        field("rapid_impact.percent", "Smash cooldown reduction", 50.0, 0.0, 95.0, 1.0, "%");
-        field("tnt_user.cap", "Damage cap", 9.0, 0.0, 30.0, 0.5, " hearts");
-        field("unrestrained.falloff", "Damage lost at the blast's edge", 40.0, 0.0, 100.0, 1.0, "%");
-        field("ricochet.percent", "Bounce speed retained", 75.0, 0.0, 150.0, 1.0, "%");
+        field("tnt_user.falloff", "Damage lost at the blast's edge", 40.0, 0.0, 100.0, 1.0, "%");
         field("demolitionist.cap", "Starting cart damage cap", 6.0, 0.0, 30.0, 0.5, " hearts");
-        field("overload.percent", "Outer explosion damage bonus", 25.0, 0.0, 200.0, 1.0, "%");
-        field("spear_mastery.cap", "Default spear cap", 3.0, 0.5, 20.0, 0.25, " hearts");
-        field("spear_mastery.wear", "Armor wear per spear hit", 1.0, 1.0, 20.0, 1.0, " durability");
-        field("ancient_edge.damage", "Extra weapon damage", 0.5, 0.0, 5.0, 0.1, " damage");
-        field("heavy_draw.level", "Highest Punch level", 1.0, 1.0, 5.0, 1.0, "");
         field("undying.carry", "Base totem carry limit", 1.0, 1.0, 16.0, 1.0, " items");
         field("forbidden_fruit.carry", "Base enchanted apple allowance", 4.0, 1.0, 64.0, 1.0, " items");
         field("forbidden_fruit.duration", "Apple effect duration", 60.0, 1.0, 300.0, 0.25, "s");
         field("forbidden_fruit.cooldown", "Wait between apples", 30.0, 1.0, 300.0, 1.0, "s");
-        field("ambrosia.duration", "Apple effect duration", 120.0, 1.0, 300.0, 0.25, "s");
-        field("lancer.cooldown", "Lunge cooldown", 15.0, 1.0, 120.0, 0.25, "s");
-        field("vanguard.cooldown", "Lunge cooldown", 7.5, 1.0, 120.0, 0.25, "s");
-        field("toxicologist.duration", "Tipped arrow duration", 5.0, 1.0, 60.0, 0.25, "s");
-        field("toxicologist.carry", "Carry limit per tipped arrow type", 16.0, 1.0, 512.0, 1.0, " items");
-        field("potency.duration", "Tipped arrow duration", 10.0, 1.0, 60.0, 0.25, "s");
-        field("expanded_reserves.tnt", "Extra TNT", 64.0, 0.0, 512.0, 1.0, " items");
-        field("expanded_reserves.webs", "Extra cobwebs", 64.0, 0.0, 512.0, 1.0, " items");
-        field("expanded_reserves.arrows", "Extra tipped arrows of each type", 16.0, 0.0, 512.0, 1.0, " items");
-        field("expanded_reserves.totems", "Extra totems", 1.0, 0.0, 16.0, 1.0, " items");
-        field("expanded_reserves.apples", "Extra enchanted apples", 2.0, 0.0, 32.0, 1.0, " items");
-        field("tidewalker.cooldown", "Riptide cooldown", 30.0, 1.0, 300.0, 0.25, "s");
-        field("fieldcraft.blocks", "Block interaction reach", 0.1, 0.0, 0.5, 0.01, " blocks");
-        field("resilience.percent", "Harmful potion duration reduction", 5.0, 0.0, 30.0, 1.0, "%");
-        field("blast_guard.percent", "Explosion damage reduction", 4.0, 0.0, 30.0, 1.0, "%");
         field("attrition.percent", "Extra armor and shield wear", 2.0, 0.0, 20.0, 1.0, "%");
-        field("quickload.percent", "Bow and crossbow charge time reduction", 4.0, 0.0, 20.0, 1.0, "%");
-        field("precision.percent", "Additional ordinary melee critical damage", 4.0, 0.0, 30.0, 1.0, "%");
+        field("attrition.max", "Most copies", 5.0, 2.0, 15.0, 1.0, "");
         field("airburst.stun", "Enemy shield disable", 2.0, 0.25, 10.0, 0.25, "s");
         field("webbreaker.launch", "Minimum upward velocity", 0.95, 0.1, 2.0, 0.05, " blocks/tick");
         field("webbreaker.clearance", "Web clearance above player", 1.5, 0.0, 4.0, 0.25, " blocks");
-        field("ballistic_demolition.cap", "Flaming projectile minecart damage cap", 8.0, 0.0, 30.0, 0.5, " hearts");
+        field("lancer.level", "Lunge level", 3.0, 1.0, 3.0, 1.0, "");
         field("shield_bash.distance", "Dash distance", 3.5, 0.5, 8.0, 0.25, " blocks");
         field("shield_bash.speed", "Forward speed", 0.9, 0.2, 2.0, 0.05, " blocks/tick");
         field("shield_bash.damage", "Raw damage per enemy", 1.5, 0.0, 10.0, 0.5, " hearts");
         field("shield_bash.slow", "Movement reduction", 50.0, 0.0, 95.0, 1.0, "%");
         field("shield_bash.jump", "Jump strength reduction", 100.0, 0.0, 100.0, 1.0, "%");
         field("shield_bash.duration", "Debuff duration", 3.0, 0.25, 10.0, 0.25, "s");
-        field("shield_bash.cooldown", "Ability cooldown", 12.0, 1.0, 300.0, 0.25, "s");
         field("gust_chain.window", "Second throw window", 3.0, 0.25, 10.0, 0.25, "s");
         field("gust_chain.strength", "Directed launch impulse", 1.1, 0.1, 3.0, 0.05, " blocks/tick");
         field("gust_chain.max_speed", "Safety speed cap", 3.5, 0.5, 8.0, 0.25, " blocks/tick");
-        field("gust_chain.cooldown", "Ability cooldown", 12.0, 1.0, 300.0, 0.25, "s");
         FIELDS.remove("airburst.fuse");
-        field("ricochet.ground_restitution", "Ground impact rebound", 60.0, 0.0, 100.0, 1.0, "%");
-        field("ricochet.ground_momentum", "Forward momentum lift", 20.0, 0.0, 50.0, 1.0, "%");
-        field("ricochet.ground_retention", "Minimum ground speed retained", 88.0, 0.0, 100.0, 1.0, "%");
-        field("ricochet.ground_cap", "Maximum custom upward speed", 0.48, 0.1, 0.85, 0.01, "");
     }
 
     record Field(String id, String label, double def, double min, double max, double step, String unit) {

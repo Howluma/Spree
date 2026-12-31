@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.logging.Logger;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -20,7 +21,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class Season77 {
     /** Perks replaced in 3.77 and 3.78. Their owners get those selections back. */
     static final Set<String> REPLACED = Set.of("featherweight", "springstep", "deflection", "marksman");
-    private static final List<String> LIMITED = List.of("scale", "guard_recovery", "leech");
     private static final String DONE = "migrations.balance-377";
     /** Settings that 3.77 gives a new value. A value saved in the menu would hide it. */
     private static final Set<String> CHANGED = Set.of(
@@ -62,7 +62,7 @@ final class Season77 {
     /** Copies above a perk's limit do nothing, so their owners get those selections back. */
     static boolean trim(SeasonProgress.State state) {
         boolean changed = false;
-        for (String perk : LIMITED) {
+        for (String perk : new TreeSet<>(state.perks.values())) {
             int left = AbilityBalance.maxCopies(perk);
             for (Map.Entry<Integer, String> entry : new ArrayList<>(state.perks.entrySet())) {
                 if (perk.equals(entry.getValue()) && --left < 0) {
@@ -70,6 +70,10 @@ final class Season77 {
                     changed = true;
                 }
             }
+        }
+
+        if (changed) {
+            Season105.dropEmptyRerolls(state);
         }
 
         return changed;

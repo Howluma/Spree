@@ -36,7 +36,8 @@ public final class CleanCommands {
             "reload",
             "locator",
             "bloodsbane",
-            "craftedstorage"
+            "craftedstorage",
+            "rotation"
         )
     );
     static final String USAGE = "/spree [build|claim|rebirth|top|withdraw [amount|all]|hud]";
@@ -479,6 +480,8 @@ public final class CleanCommands {
                     var6 = List.of("on", "15m", "30m", "1h", "off", "status");
                 } else if (Set.of("locator", "bloodsbane").contains(var5)) {
                     var6 = List.of("on", "off");
+                } else if (var5.equals("rotation")) {
+                    var6 = List.of("status", "next", "restart");
                 } else if (var5.equals("craftedstorage")) {
                     var6 = List.of("any", "ender", "status");
                 }

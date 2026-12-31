@@ -1,9 +1,7 @@
 package dev.howluma.spreecore;
 
-import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import dev.howluma.spreecore.expansion.LegendaryExpansion;
 import io.papermc.paper.event.entity.EntityAttemptSmashAttackEvent;
-import io.papermc.paper.event.player.PlayerShieldDisableEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
-import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -37,20 +34,15 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.Event.Result;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
-import org.bukkit.event.inventory.CraftItemEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
-import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.Recipe;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.BoundingBox;
@@ -58,9 +50,6 @@ import org.bukkit.util.Vector;
 
 public final class TalentEffects implements Listener {
     private final SpreeCorePlugin plugin;
-    private final Map<UUID, TalentEffects.Combo> combos = new HashMap<>();
-    private final Map<UUID, Integer> bloodlust = new HashMap<>();
-    private final Map<UUID, Long> jumpBlocked = new HashMap<>();
     private final Map<UUID, TalentEffects.Sense> sensed = new HashMap<>();
     private final Map<UUID, TalentEffects.SmashAttempt> acceptedSmashes = new HashMap<>();
     private final Map<UUID, Integer> lastSmashFx = new HashMap<>();
@@ -101,30 +90,10 @@ public final class TalentEffects implements Listener {
 
     private void start(Player p, String key, int seconds) {
         seconds = SeasonTalentBalance.legacyCooldown(key, seconds);
-        if (key.equals("escape_artist")) {
-            seconds = (int)Math.round(seconds * Season3.recovery(p));
-        }
-
         int bounded = Math.max(0, Math.min(3600, seconds));
         this.plugin.data().get(p).talentCooldowns.put(key, System.currentTimeMillis() + bounded * 1000L);
         this.plugin.data().dirty();
         this.plugin.talentFeedback().activated(p, key, bounded);
-    }
-
-    private boolean defensiveAvailable(Player p, String key) {
-        return this.available(p, key) && this.available(p, "defensive_shared");
-    }
-
-    private void startDefense(Player p, String key, int seconds) {
-        this.plugin
-            .data()
-            .get(p)
-            .talentCooldowns
-            .put(
-                "defensive_shared",
-                System.currentTimeMillis() + 1000L * Math.max(0, this.ti("defense.shared-cooldown-seconds", 10))
-            );
-        this.start(p, key, seconds);
     }
 
     private boolean apply(Player p, PotionEffectType type, int amplifier, int seconds) {
@@ -200,61 +169,6 @@ public final class TalentEffects implements Listener {
         return world.isChunkLoaded(x >> 4, z >> 4)
             && world.getBlockAt(x, y, z).getType().isSolid()
             && this.clearBody(player, location, false);
-    }
-
-    private boolean routeClear(Player player, Location from, Location to) {
-        if (!from.getWorld().equals(to.getWorld())) {
-            return false;
-        }
-
-        double distance = from.distance(to);
-        int steps = Math.max(1, (int)Math.ceil(distance * 5.0));
-
-        for (int i = 1; i <= steps; i++) {
-            double alpha = (double)i / steps;
-            Location step = from.clone()
-                .add((to.getX() - from.getX()) * alpha, (to.getY() - from.getY()) * alpha, (to.getZ() - from.getZ()) * alpha);
-            if (!this.clearBody(player, step, true)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private Location escapeDestination(Player player) {
-        Location current = player.getLocation();
-        Location previous = this.lastWebSafe.get(player.getUniqueId());
-        if (previous != null
-            && previous.getWorld().equals(current.getWorld())
-            && previous.distanceSquared(current) <= 36.0
-            && this.safeLanding(player, previous)
-            && this.routeClear(player, current, previous)) {
-            Location back = previous.clone();
-            back.setYaw(current.getYaw());
-            back.setPitch(current.getPitch());
-            return back;
-        }
-
-        int bx = current.getBlockX();
-        int by = current.getBlockY();
-        int bz = current.getBlockZ();
-
-        for (int[] offset : WebEscapeMath.candidateOffsets(5)) {
-            Location candidate = new Location(
-                current.getWorld(),
-                bx + offset[0] + 0.5,
-                by + offset[1],
-                bz + offset[2] + 0.5,
-                current.getYaw(),
-                current.getPitch()
-            );
-            if (this.safeLanding(player, candidate) && this.routeClear(player, current, candidate)) {
-                return candidate;
-            }
-        }
-
-        return null;
     }
 
     private void queueEscape(Player player) {
@@ -383,14 +297,14 @@ public final class TalentEffects implements Listener {
                 Attribute.JUMP_STRENGTH,
                 this.jumpKey,
                 Operation.MULTIPLY_SCALAR_1,
-                this.has(p, "acrobat") ? this.td("acrobat.jump-bonus-fraction", 0.1) : 0.0
+                0.0
             );
             this.modifier(
                 p,
                 Attribute.STEP_HEIGHT,
                 this.stepKey,
                 Operation.ADD_NUMBER,
-                this.has(p, "trailblazer") ? this.td("trailblazer.step-height-addition", 0.4) : 0.0
+                0.0
             );
             this.plugin.quickHands().refresh(p);
             if (this.plugin.progression().hasPrivilege(p, "mace_wielder") && p.getCooldown(Material.MACE) == 0) {
@@ -401,7 +315,6 @@ public final class TalentEffects implements Listener {
 
     public void clear(Player p) {
         Recovery251.features_clearPlayer(p);
-        GoldenAegisFix.clear(p);
         SpreeUi20.clearViewer(p);
 
         for (Entry<NamespacedKey, Attribute> pair : Map.of(
@@ -418,7 +331,6 @@ public final class TalentEffects implements Listener {
         }
 
         this.comboClear(p.getUniqueId());
-        this.jumpBlocked.remove(p.getUniqueId());
         this.sensed.remove(p.getUniqueId());
         this.insuranceOnRespawn.remove(p.getUniqueId());
         this.lastWebSafe.remove(p.getUniqueId());
@@ -430,12 +342,6 @@ public final class TalentEffects implements Listener {
     }
 
     private void comboClear(UUID id) {
-        this.combos.remove(id);
-        this.bloodlust.remove(id);
-    }
-
-    public void clearCombatCombo(Player player) {
-        this.comboClear(player.getUniqueId());
     }
 
     public void shutdown() {
@@ -571,12 +477,7 @@ public final class TalentEffects implements Listener {
                     long timestamp = System.currentTimeMillis();
                     if (timers.getOrDefault("mace_smash", 0L) <= timestamp
                         && this.lastSmashFx.getOrDefault(attacker.getUniqueId(), Integer.MIN_VALUE) != tick) {
-                        int base = this.plugin.getConfig().getInt("combat.mace.slam-cooldown-seconds", 60);
-                        int mastery = this.plugin.getConfig().getInt("combat.mace.mastery-slam-cooldown-seconds", 30);
-                        int seconds = Math.max(0, Math.min(3600, this.has(attacker, "mace_mastery") ? mastery : base));
-                        seconds = SeasonMechanics.aftershockSeconds(
-                            AbilityBalance.rapid(AbilityBalance.intValue("mace_wielder.cooldown"), attacker), attacker
-                        );
+                        int seconds = SeasonMechanics.aftershockSeconds(AbilityBalance.intValue("mace_wielder.cooldown"), attacker);
                         this.lastSmashFx.put(attacker.getUniqueId(), tick);
                         this.acceptedSmashes.remove(attacker.getUniqueId());
                         if (seconds > 0) {
@@ -595,133 +496,11 @@ public final class TalentEffects implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void combat(EntityDamageByEntityEvent e) {
-        if (!(e.getDamage() <= 0.0) && e.getEntity() instanceof Player victim) {
-            Player attacker = credited(e);
-            if (attacker != null && !attacker.equals(victim)) {
-                if (this.has(attacker, "executioner")
-                    && victim.getHealth() < maxHealth(victim) * this.td("executioner.health-threshold-fraction", 0.5)) {
-                    e.setDamage(e.getDamage() * (1.0 + this.td("executioner.bonus-damage-fraction", 0.1)));
-                    if (e.getFinalDamage() > 0.0) {
-                        this.plugin.talentFeedback().passive(attacker, "executioner");
-                    }
-                }
-
-                if (e.getDamager() instanceof Player
-                    && e.getCause() == DamageCause.ENTITY_ATTACK
-                    && this.has(attacker, "combo_breaker")) {
-                    TalentEffects.Combo previous = this.combos.get(attacker.getUniqueId());
-                    int threshold = Math.max(1, this.ti("combo-breaker.hits-required", 3));
-                    if (previous != null
-                        && previous.victim().equals(victim.getUniqueId())
-                        && System.currentTimeMillis() - previous.lastHit()
-                            <= this.ti("combo-breaker.window-seconds", 5) * 1000L
-                        && previous.hits() >= threshold) {
-                        e.setDamage(e.getDamage() * (1.0 + this.td("combo-breaker.bonus-damage-fraction", 0.1)));
-                        if (e.getFinalDamage() > 0.0 && previous.hits() == threshold) {
-                            this.plugin.talentFeedback().passive(attacker, "combo_breaker");
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private boolean actualShieldBlock(EntityDamageByEntityEvent e, Player defender, Player attacker) {
-        if (defender.isBlocking() && e.getCause() == DamageCause.ENTITY_ATTACK) {
-            try {
-                if (e.isApplicable(DamageModifier.BLOCKING)) {
-                    return e.getDamage(DamageModifier.BLOCKING) < -0.01;
-                }
-            } catch (UnsupportedOperationException | IllegalArgumentException var6) {
-            }
-
-            if (!(e.getFinalDamage() > 0.001) && !(e.getDamage() <= 0.0)) {
-                Vector toward = attacker.getLocation().toVector().subtract(defender.getLocation().toVector()).setY(0);
-                Vector facing = defender.getLocation().getDirection().setY(0);
-                return toward.lengthSquared() > 0.001
-                    && facing.lengthSquared() > 0.001
-                    && facing.normalize().dot(toward.normalize()) > 0.25;
-            } else {
-                return false;
-            }
-        } else {
-            return false;
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void shieldDisable(PlayerShieldDisableEvent e) {
-        if (e.getDamager() instanceof Player attacker
-            && axe(attacker.getInventory().getItemInMainHand().getType())
-            && this.has(attacker, "sunder")
-            && this.available(attacker, "sunder")) {
-            int extra = Math.max(0, this.ti("sunder.extra-shield-disable-ticks", 30));
-            if (extra > 0) {
-                e.setCooldown(Math.min(72000, e.getCooldown() + extra));
-                this.start(attacker, "sunder", this.ti("sunder.cooldown-seconds", 45));
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void blockedShield(EntityDamageByEntityEvent e) {
-        if (e.getEntity() instanceof Player defender
-            && e.getDamager() instanceof Player attacker
-            && !defender.equals(attacker)
-            && this.has(defender, "riposte")
-            && this.actualShieldBlock(e, defender, attacker)
-            && this.available(defender, "riposte")) {
-            int length = Math.max(1, this.ti("riposte.duration-seconds", 2));
-            boolean slow = this.apply(attacker, PotionEffectType.SLOWNESS, 1, length);
-            this.jumpBlocked.put(attacker.getUniqueId(), System.currentTimeMillis() + length * 1000L);
-            this.start(defender, "riposte", this.ti("riposte.cooldown-seconds", 45));
-        }
-    }
-
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void landedHit(EntityDamageByEntityEvent e) {
         if (!(e.getFinalDamage() <= 0.0) && e.getEntity() instanceof Player victim) {
             Player attacker = credited(e);
             if (attacker != null && !attacker.equals(victim)) {
-                this.combos.remove(victim.getUniqueId());
-                boolean melee = e.getDamager() instanceof Player && e.getCause() == DamageCause.ENTITY_ATTACK;
-                if (melee) {
-                    if (this.has(attacker, "combo_breaker")) {
-                        long now = System.currentTimeMillis();
-                        TalentEffects.Combo previous = this.combos.get(attacker.getUniqueId());
-                        int hits = previous != null
-                                && previous.victim().equals(victim.getUniqueId())
-                                && now - previous.lastHit() <= this.ti("combo-breaker.window-seconds", 5) * 1000L
-                            ? previous.hits()
-                            : 0;
-                        this.combos.put(attacker.getUniqueId(), new TalentEffects.Combo(victim.getUniqueId(), hits + 1, now));
-                    }
-
-                    if (this.has(attacker, "concussive_blow")
-                        && this.available(attacker, "concussive")
-                        && this.apply(
-                            victim, PotionEffectType.MINING_FATIGUE, 1, this.ti("concussive-blow.duration-seconds", 5)
-                        )) {
-                        this.start(attacker, "concussive", this.ti("concussive-blow.cooldown-seconds", 45));
-                    }
-
-                    if (this.has(attacker, "bloodlust") && attacker.getCooledAttackStrength(0.0F) >= 0.9) {
-                        int needed = Math.max(1, this.ti("bloodlust.hits-required", 5));
-                        int count = Math.min(needed, this.bloodlust.getOrDefault(attacker.getUniqueId(), 0) + 1);
-                        if (count >= needed
-                            && this.available(attacker, "bloodlust_heal")
-                            && attacker.getHealth() < maxHealth(attacker) - 0.01) {
-                            this.heal(attacker, this.td("bloodlust.heal-hearts", 1.0));
-                            this.start(attacker, "bloodlust_heal", this.ti("bloodlust.cooldown-seconds", 15));
-                            count = 0;
-                        }
-
-                        this.bloodlust.put(attacker.getUniqueId(), count);
-                    }
-                }
-
                 if (this.has(attacker, "battle_sense")) {
                     TalentEffects.Sense previous = this.sensed.get(attacker.getUniqueId());
                     long now = System.currentTimeMillis();
@@ -739,43 +518,6 @@ public final class TalentEffects implements Listener {
                     SpreeUi20.markSense(this.plugin, attacker, victim, now, this.ti("battle-sense.duration-seconds", 8));
                 }
 
-                if (this.has(attacker, "scavenger")
-                    && this.available(attacker, "scavenger")
-                    && ThreadLocalRandom.current().nextDouble() < this.td("scavenger.chance", 0.15)) {
-                    int cap = SpreeUpdate206.scavengerCap(
-                        this.plugin.getConfig().getInt("privileges.max-wind-charges", 64)
-                            + (this.has(attacker, "expanded_reserves") ? this.ti("expanded-reserves.extra-items", 64) : 0),
-                        attacker
-                    );
-                    int held = 0;
-                    int free = 0;
-
-                    for (ItemStack item : attacker.getInventory().getStorageContents()) {
-                        if (item != null && !item.getType().isAir()) {
-                            if (item.getType() == Material.WIND_CHARGE) {
-                                held += item.getAmount();
-                                free += Math.max(0, item.getMaxStackSize() - item.getAmount());
-                            }
-                        } else {
-                            free += 64;
-                        }
-                    }
-
-                    ItemStack offhand = attacker.getInventory().getItemInOffHand();
-                    if (offhand.getType() == Material.WIND_CHARGE) {
-                        held += offhand.getAmount();
-                    }
-
-                    int amount = Math.min(this.ti("scavenger.wind-charges", 4), Math.min(Math.max(0, cap - held), free));
-                    if (amount > 0) {
-                        Map<Integer, ItemStack> overflow = attacker.getInventory()
-                            .addItem(new ItemStack(Material.WIND_CHARGE, amount));
-                        int delivered = amount - overflow.values().stream().mapToInt(ItemStack::getAmount).sum();
-                        if (delivered > 0) {
-                            this.start(attacker, "scavenger", this.ti("scavenger.cooldown-seconds", 90));
-                        }
-                    }
-                }
             }
         }
     }
@@ -784,27 +526,6 @@ public final class TalentEffects implements Listener {
     public void damage(EntityDamageEvent e) {
         if (!CartDebufferIntegration.shouldDeferDefense(this.plugin, e)) {
             if (e.getEntity() instanceof Player p && !(e.getFinalDamage() <= 0.0)) {
-                if (e.getCause() == DamageCause.FALL && this.has(p, "acrobat")) {
-                    double factor = Math.max(0.0, Math.min(1.0, this.td("acrobat.fall-damage-multiplier", 0.6)));
-                    if (factor < 1.0) {
-                        e.setDamage(e.getDamage() * factor);
-                        this.plugin.talentFeedback().passive(p, "acrobat");
-                    }
-                }
-
-                if (this.has(p, "second_wind")
-                    && p.getHealth() - e.getFinalDamage()
-                        <= maxHealth(p) * this.td("second-wind.health-threshold-fraction", 0.3)
-                    && this.defensiveAvailable(p, "second_wind")
-                    && this.apply(p, PotionEffectType.ABSORPTION, 0, this.ti("second-wind.duration-seconds", 8))) {
-                    this.startDefense(p, "second_wind", this.ti("second-wind.cooldown-seconds", 90));
-                } else if (this.has(p, "iron_will")
-                    && e.getFinalDamage() >= this.td("iron-will.trigger-hearts", 3.0) * 2.0
-                    && this.defensiveAvailable(p, "iron_will")
-                    && this.apply(p, PotionEffectType.RESISTANCE, 0, this.ti("iron-will.duration-seconds", 5))) {
-                    this.startDefense(p, "iron_will", this.ti("iron-will.cooldown-seconds", 75));
-                }
-
                 if (this.has(p, "escape_artist")
                     && this.available(p, "escape_artist")
                     && (p.hasPotionEffect(PotionEffectType.SLOWNESS) || this.touchesWeb(p, p.getLocation()))) {
@@ -814,37 +535,8 @@ public final class TalentEffects implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void noJump(PlayerJumpEvent e) {
-        if (System.currentTimeMillis() < this.jumpBlocked.getOrDefault(e.getPlayer().getUniqueId(), 0L)) {
-            e.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void goldenApple(PlayerItemConsumeEvent e) {
-        GoldenAegisFix.onConsume(e);
-        Player p = e.getPlayer();
-        if (e.getItem().getType() == Material.GOLDEN_APPLE && this.has(p, "golden_aegis") && this.available(p, "golden_aegis")) {
-            Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                if (p.isOnline() && !p.isDead() && this.has(p, "golden_aegis") && this.available(p, "golden_aegis")) {
-                    double before = p.getAbsorptionAmount();
-                    double added = Math.max(0, this.ti("golden-aegis.extra-absorption-hearts", 2) * 2);
-                    double after = Math.max(before, Math.min(4.0 + added, before + added));
-                    if (after > before + 0.01 && GoldenAegisFix.grant(p, after)) {
-                        this.start(p, "golden_aegis", this.ti("golden-aegis.cooldown-seconds", 45));
-                    }
-                }
-            }, 2L);
-        }
-    }
-
     public void onEligibleKill(Player var1) {
         Season3.eligibleKill(var1);
-    }
-
-    public int protectedDeath(Player var1, int var2, int var3) {
-        return var3;
     }
 
     @EventHandler
@@ -889,7 +581,6 @@ public final class TalentEffects implements Listener {
     }
 
     public void tick() {
-        GoldenAegisFix.tick(this.plugin);
         long now = System.currentTimeMillis();
 
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -921,64 +612,8 @@ public final class TalentEffects implements Listener {
         ShulkerTalent206.register(this.plugin);
     }
 
-    private boolean blacksmithRecipe(Recipe var1) {
-        return ShulkerTalent206.isRecipe(var1);
-    }
-
-    @EventHandler
-    public void prepared(PrepareItemCraftEvent e) {
-        if (this.blacksmithRecipe(e.getRecipe())) {
-            if (!(e.getView().getPlayer() instanceof Player p && this.has(p, "blacksmith"))) {
-                e.getInventory().setResult(new ItemStack(Material.AIR));
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void crafted(CraftItemEvent e) {
-        if (this.blacksmithRecipe(e.getRecipe())) {
-            if (!(e.getWhoClicked() instanceof Player p && this.has(p, "blacksmith"))) {
-                e.setCancelled(true);
-                if (e.getWhoClicked() instanceof Player p) {
-                    Text.action(p, "&cShulker Crafter Talent required.");
-                }
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void craftedFeedback(CraftItemEvent e) {
-        if (this.blacksmithRecipe(e.getRecipe())
-            && e.getWhoClicked() instanceof Player p
-            && this.has(p, "blacksmith")
-            && e.getCurrentItem() != null
-            && !e.getCurrentItem().getType().isAir()) {
-            this.plugin.talentFeedback().passive(p, "blacksmith");
-        }
-    }
-
     public void damageAfterCart1867(EntityDamageEvent e) {
         if (e.getEntity() instanceof Player p && !(e.getFinalDamage() <= 0.0)) {
-            if (e.getCause() == DamageCause.FALL && this.has(p, "acrobat")) {
-                double factor = Math.max(0.0, Math.min(1.0, this.td("acrobat.fall-damage-multiplier", 0.6)));
-                if (factor < 1.0) {
-                    e.setDamage(e.getDamage() * factor);
-                    this.plugin.talentFeedback().passive(p, "acrobat");
-                }
-            }
-
-            if (this.has(p, "second_wind")
-                && p.getHealth() - e.getFinalDamage() <= maxHealth(p) * this.td("second-wind.health-threshold-fraction", 0.3)
-                && this.defensiveAvailable(p, "second_wind")
-                && this.apply(p, PotionEffectType.ABSORPTION, 0, this.ti("second-wind.duration-seconds", 8))) {
-                this.startDefense(p, "second_wind", this.ti("second-wind.cooldown-seconds", 90));
-            } else if (this.has(p, "iron_will")
-                && e.getFinalDamage() >= this.td("iron-will.trigger-hearts", 3.0) * 2.0
-                && this.defensiveAvailable(p, "iron_will")
-                && this.apply(p, PotionEffectType.RESISTANCE, 0, this.ti("iron-will.duration-seconds", 5))) {
-                this.startDefense(p, "iron_will", this.ti("iron-will.cooldown-seconds", 75));
-            }
-
             if (this.has(p, "escape_artist")
                 && this.available(p, "escape_artist")
                 && (p.hasPotionEffect(PotionEffectType.SLOWNESS) || this.touchesWeb(p, p.getLocation()))) {
@@ -987,12 +622,27 @@ public final class TalentEffects implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void goldenAegisAbsorptionChange(EntityPotionEffectEvent var1) {
-        GoldenAegisFix.onEffect(var1);
-    }
+    private boolean actualShieldBlock(EntityDamageByEntityEvent e, Player defender, Player attacker) {
+        if (defender.isBlocking() && e.getCause() == DamageCause.ENTITY_ATTACK) {
+            try {
+                if (e.isApplicable(DamageModifier.BLOCKING)) {
+                    return e.getDamage(DamageModifier.BLOCKING) < -0.01;
+                }
+            } catch (UnsupportedOperationException | IllegalArgumentException var6) {
+            }
 
-    private record Combo(UUID victim, int hits, long lastHit) {
+            if (!(e.getFinalDamage() > 0.001) && !(e.getDamage() <= 0.0)) {
+                Vector toward = attacker.getLocation().toVector().subtract(defender.getLocation().toVector()).setY(0);
+                Vector facing = defender.getLocation().getDirection().setY(0);
+                return toward.lengthSquared() > 0.001
+                    && facing.lengthSquared() > 0.001
+                    && facing.normalize().dot(toward.normalize()) > 0.25;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
     }
 
     private record Sense(UUID target, long expires) {

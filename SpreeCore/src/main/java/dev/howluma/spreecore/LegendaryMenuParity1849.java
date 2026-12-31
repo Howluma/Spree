@@ -97,11 +97,4 @@ public final class LegendaryMenuParity1849 {
         }
     }
 
-    public static void normalizeHeld(Object var0, Object var1) {
-        try {
-            normalizeOne(var0, call(call(var1, "getInventory"), "getItemInMainHand"));
-        } catch (Throwable var3) {
-            warn("normalize held", var3);
-        }
-    }
 }

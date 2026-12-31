@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ThreadLocalRandom;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public final class ProgressionManager {
@@ -90,76 +89,6 @@ public final class ProgressionManager {
         return used;
     }
 
-    public List<ProgressionCatalog.Option> availableOptions(
-        Player player, ProgressionCatalog.Kind kind, int level, boolean replacing
-    ) {
-        return optionsFor(kind, this.chosen(this.profile(player), kind), level, replacing);
-    }
-
-    static List<ProgressionCatalog.Option> optionsFor(
-        ProgressionCatalog.Kind kind, Map<Integer, String> assigned, int level, boolean replacing
-    ) {
-        if (kind == ProgressionCatalog.Kind.PERK) {
-            return List.of();
-        }
-
-        Set<String> taken = new HashSet<>();
-
-        for (Entry<Integer, String> e : assigned.entrySet()) {
-            if (e.getKey() != level) {
-                taken.add(e.getValue());
-            }
-        }
-
-        String own = assigned.get(level);
-        return ProgressionCatalog.options(kind)
-            .stream()
-            .filter(
-                o -> !replacing || kind != ProgressionCatalog.Kind.PRIVILEGE && kind != ProgressionCatalog.Kind.INFUSION
-                    ? !taken.contains(o.id()) && !o.id().equals(own)
-                    : !o.id().equals(own)
-            )
-            .toList();
-    }
-
-    static ProgressionManager.Reselection planReselection(Map<Integer, String> choices, int level, String replacement) {
-        String current = choices.get(level);
-        if (current != null && replacement != null && !current.equals(replacement)) {
-            int found = -1;
-
-            for (Entry<Integer, String> entry : choices.entrySet()) {
-                if (entry.getKey() != level && replacement.equals(entry.getValue())) {
-                    found = entry.getKey();
-                    break;
-                }
-            }
-
-            return new ProgressionManager.Reselection(current, found);
-        } else {
-            return null;
-        }
-    }
-
-    static void applyReselection(
-        Map<Integer, String> choices, int level, String replacement, ProgressionManager.Reselection plan
-    ) {
-        if (plan.swapLevel() >= 0) {
-            choices.put(plan.swapLevel(), plan.displacedId());
-        }
-
-        choices.put(level, replacement);
-    }
-
-    public int assignedMilestone(Player player, ProgressionCatalog.Kind kind, String id) {
-        for (Entry<Integer, String> entry : this.chosen(this.profile(player), kind).entrySet()) {
-            if (id.equals(entry.getValue())) {
-                return entry.getKey();
-            }
-        }
-
-        return -1;
-    }
-
     private List<String> buildTalentOffers(PlayerDataStore.Profile p, int level, String old) {
         Set<String> excluded = this.pickedExcept(p, ProgressionCatalog.Kind.TALENT, level);
         if (old != null) {
@@ -200,46 +129,8 @@ public final class ProgressionManager {
         return (ProgressionManager.Result)Season3.adminUnavailable();
     }
 
-    public static boolean validAdminChoice(ProgressionCatalog.Kind kind, int level, int maximum, String optionId) {
-        if (kind != null && level <= maximum && ProgressionCatalog.milestone(kind, level)) {
-            return switch (kind) {
-                case TALENT -> ProgressionCatalog.find(kind, optionId) != null;
-                case PERK -> PerkType.fromId(optionId) != null;
-                default -> false;
-            };
-        } else {
-            return false;
-        }
-    }
-
     public ProgressionManager.Result adminSet(UUID var1, ProgressionCatalog.Kind var2, int var3, String var4) {
         return (ProgressionManager.Result)Season3.adminUnavailable();
-    }
-
-    public ProgressionManager.Result adminClearTalent(UUID var1, int var2) {
-        return (ProgressionManager.Result)Season3.adminUnavailable();
-    }
-
-    public ProgressionManager.Result adminAutoRollPerk(UUID var1, int var2) {
-        return (ProgressionManager.Result)Season3.adminUnavailable();
-    }
-
-    private void refreshAdminTarget(UUID target) {
-        Player online = Bukkit.getPlayer(target);
-        if (online != null && !online.isDead()) {
-            this.plugin.streaks().update(online);
-        }
-    }
-
-    public ProgressionManager.Result rerollTalent(Player var1, int var2) {
-        return (ProgressionManager.Result)Season3.adminUnavailable();
-    }
-
-    public ProgressionManager.Result rerollPerks(Player var1) {
-        return (ProgressionManager.Result)Season3.adminUnavailable();
-    }
-
-    record Reselection(String displacedId, int swapLevel) {
     }
 
     public record Result(boolean ok, String message) {

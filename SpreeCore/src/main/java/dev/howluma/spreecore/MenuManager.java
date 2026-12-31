@@ -30,9 +30,10 @@ public final class MenuManager implements Listener {
 
     private Inventory create(MenuManager.Holder h, int rows, String title) {
         h.inv = Bukkit.createInventory(h, rows * 9, Text.c(title));
+        boolean blue = this.plugin.getConfig().getBoolean(VanillaMenus.SETTING, false);
 
         for (int slot = 0; slot < h.inv.getSize(); slot++) {
-            if (rows != 6 || slot >= 45) {
+            if (blue && (rows != 6 || slot >= 45)) {
                 h.inv
                     .setItem(
                         slot,
@@ -64,33 +65,6 @@ public final class MenuManager implements Listener {
 
         item.setItemMeta(meta);
         return item;
-    }
-
-    private void foot(Inventory inv, int page, int maximum, String back) {
-        inv.setItem(45, this.icon(Material.ARROW, "&9Previous Page", "&7Page " + (page + 1) + " of " + (maximum + 1)));
-        inv.setItem(
-            48,
-            this.icon(
-                Material.BOOK,
-                "&fHelp",
-                "&7Left click: increase number / toggle",
-                "&7Right click: decrease number",
-                "&7Shift + Left: enter exact value in chat",
-                "&7Shift + Right: restore default",
-                "&7Text settings: click to edit in chat"
-            )
-        );
-        inv.setItem(49, this.icon(Material.ARROW, back));
-        inv.setItem(50, this.icon(Material.CLOCK, "&9Page " + (page + 1) + " / " + (maximum + 1)));
-        inv.setItem(53, this.icon(Material.ARROW, "&9Next Page"));
-    }
-
-    public void openMain(Player var1) {
-        Season3.open(var1);
-    }
-
-    public void openAdmin(Player var1) {
-        CleanCommands.adminMenu(var1);
     }
 
     public void openLegendary(Player var1) {

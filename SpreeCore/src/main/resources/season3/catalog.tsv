@@ -1,33 +1,33 @@
-P	vitality	Vitality	GOLD_NUGGET	+{hearts} of maximum health per selection		1
-P	power	Power	IRON_INGOT	+{percent} melee damage per selection		1
-P	fortitude	Fortitude	IRON_INGOT	{percent} less damage taken per selection		1
-P	agility	Agility	IRON_INGOT	+{percent} movement speed per selection		1
-P	dexterity	Dexterity	IRON_INGOT	+{percent} attack speed per selection		1
-P	restoration	Restoration	GHAST_TEAR	+{percent} healing received per selection		1
-P	stability	Stability	IRON_INGOT	+{percent} knockback resistance per selection		1
-P	endurance	Endurance	PAPER	{percent} less exhaustion per selection		1
-P	efficiency	Efficiency	IRON_INGOT	+{percent} mining speed per selection		1
-P	preservation	Preservation	IRON_INGOT	{percent} less durability loss per selection		1
-P	insight	Insight	AMETHYST_SHARD	+{percent} experience gained per selection		1
-P	reach	Reach	STICK	+{blocks} of melee reach per selection		1
+P	vitality	Vitality	GOLD_NUGGET	+{hearts} of maximum health per selection; up to {#max} copies		1
+P	power	Power	IRON_INGOT	+{percent} melee damage per selection; up to {#max} copies		1
+P	fortitude	Fortitude	IRON_INGOT	{percent} less damage taken per selection; up to {#max} copies		1
+P	agility	Agility	IRON_INGOT	+{percent} movement speed per selection; up to {#max} copies		1
+P	dexterity	Dexterity	IRON_INGOT	+{percent} attack speed per selection; up to {#max} copies		1
+P	restoration	Restoration	GHAST_TEAR	+{percent} healing received per selection; up to {#max} copies		1
+P	stability	Stability	IRON_INGOT	+{percent} knockback resistance per selection; up to {#max} copies		1
+-	endurance					
+-	efficiency					
+-	preservation					
+-	insight					
+-	reach					
 P	leech	Leech	GHAST_TEAR	Melee, projectile and explosion damage to players heals you for {percent} of it per selection; up to {#max} copies		1
-P	piercing	Piercing	FLINT	Melee hits deal {percent} more damage to absorption hearts per selection		1
-P	explosive_power	Explosive Power	GUNPOWDER	+{percent} explosion damage to other players per selection		1
-P	recovery	Recovery	CLOCK	{percent} shorter Talent cooldowns per selection		1
-P	alchemy	Alchemist	PAPER	+{percent} beneficial potion duration per selection		1
-P	scale	Scale	PAPER	{percent} smaller size per selection; up to {#max} copies		1
-P	swiftness	Swiftness	FEATHER	+{percent} sneaking and crawling speed per selection		1
-P	consumption	Consumption	PRISMARINE_CRYSTALS	+{percent} eating and drinking speed per selection		1
-P	guard_recovery	Guard Recovery	IRON_INGOT	{seconds} shorter shield disables on you per selection; up to {#max} copies		1
-P	velocity	Velocity	FEATHER	+{percent} projectile speed per selection, including bobbers		1
-P	capacity	Capacity	CHEST	+{#items} stack size and carry limit per selection; shift-right-click to transfer		1
-P	impact	Impact	PAPER	+{percent} melee knockback per selection		1
-P	fieldcraft	Fieldcraft	BRICK	+{blocks} of block reach per selection		1
-P	resilience	Resilience	GHAST_TEAR	{percent} shorter harmful effects per selection; excludes Weaving and instant effects		1
-P	blast_guard	Blast Guard	GUNPOWDER	{percent} less explosion damage taken per selection		1
-P	attrition	Attrition	IRON_INGOT	{percent} more durability damage to enemy shields and armor per selection		1
-P	quickload	Quickload	STRING	{percent} shorter bow and crossbow loading time per selection		1
-P	precision	Precision	FLINT	+{percent} melee critical damage per selection		1
+-	piercing					
+-	explosive_power					
+-	recovery					
+-	alchemy					
+-	scale					
+-	swiftness					
+-	consumption					
+-	guard_recovery					
+-	velocity					
+-	capacity					
+-	impact					
+-	fieldcraft					
+-	resilience					
+-	blast_guard					
+P	attrition	Attrition	IRON_INGOT	{percent} more durability damage to enemy shields and armor per selection; up to {#max} copies		1
+-	quickload					
+-	precision					
 I	fleetfoot	Fleetfoot	IRON_INGOT	Permanent Speed {level}		1
 I	invigorated	Invigorated	IRON_INGOT	Permanent Haste {level}		1
 I	regeneration	Regeneration	GHAST_TEAR	Permanent Regeneration {level}		1
@@ -89,32 +89,32 @@ T	webbreaker	Webbreaker	STRING	Using a wind charge on yourself in a cobweb clear
 T	siphon	Siphon	PAPER	{#hits} fully charged melee hits on the same player, each within {window}, steal up to {#amount} saturation points; 20s cooldown		1
 T	seismic_landing	Seismic Landing	PAPER	Landing after a fall of {fall} or more knocks back visible enemies within {radius} and deals up to {damage}, less with distance; 16s cooldown		1
 V	mace_wielder	Mace Wielder	IRON_INGOT	Unlock maces with a damage cap of {cap} and a smash cooldown of {cooldown}		1
-V	heavy_impact	Heavy Impact	PAPER	Remove the mace damage cap, but mace hits deal {percent} of their damage	mace_wielder	1
-V	rapid_impact	Rapid Impact	CLOCK	Mace smash cooldown is {percent} shorter	mace_wielder	1
-V	tnt_user	TNT User	GUNPOWDER	Unlock TNT with a damage cap of {cap}		1
-V	unrestrained	Unrestrained	GUNPOWDER	Remove your TNT damage cap. Players take less further from the center, up to {falloff} less at the edge	tnt_user	1
-V	ricochet	Ricochet	GUNPOWDER	Sneak-right-click TNT with flint and steel to make it hop and bounce off walls at {percent} speed until it explodes	tnt_user	1
+-	heavy_impact					
+-	rapid_impact					
+V	tnt_user	TNT User	GUNPOWDER	Unlock TNT. Players take less further from the center, up to {falloff} less at the edge		1
+-	unrestrained					
+-	ricochet					
 V	demolitionist	Demolitionist	GUNPOWDER	Unlock TNT minecarts with a damage cap of {cap}		1
-V	overload	Overload	GUNPOWDER	Your cart blasts deal {percent} more damage beyond 1.1 blocks from the center	demolitionist	1
-V	spear_mastery	Spear Mastery	IRON_INGOT	Remove the spear damage cap of {cap}		1
+-	overload					
+-	spear_mastery					
 V	netherite_specialist	Netherite Specialist	NETHERITE_INGOT	Unlock netherite weapons and tools. Diamond ones you carry become netherite		1
-V	ancient_edge	Ancient Edge	NETHERITE_INGOT	Your netherite weapons have +{#damage} attack damage	netherite_specialist	1
-V	eternal_arsenal	Eternal Arsenal	IRON_INGOT	Your tools, weapons and shields never lose durability	netherite_specialist	1
+-	ancient_edge					
+-	eternal_arsenal					
 V	undying	Undying	GOLD_INGOT	Unlock Totems of Undying in your hand; carry limit of {#carry}		1
-V	deaths_defiance	Death's Defiance	GOLD_INGOT	Totems also work from anywhere in your inventory	undying	1
-V	resurrection	Resurrection	GOLD_INGOT	Totems restore {percent} of your maximum health[retain? and keep your beneficial effects|]	undying	1
-V	turtle_master	Turtle Master	PRISMARINE_CRYSTALS	Unlock Turtle Master potions		1
-V	living_fortress	Living Fortress	PRISMARINE_CRYSTALS	Turtle Master potions no longer slow you	turtle_master	1
+-	deaths_defiance					
+-	resurrection					
+-	turtle_master					
+-	living_fortress					
 V	forbidden_fruit	Forbidden Fruit	GOLD_NUGGET	Unlock enchanted golden apples; carry limit of {#carry}. Effects last up to {duration}; {cooldown} cooldown		1
-V	ambrosia	Ambrosia	GOLD_NUGGET	Enchanted golden apple effects, except Regeneration, last up to {duration} instead of {forbidden_fruit.duration}	forbidden_fruit	1
-V	lancer	Lancer	IRON_INGOT	Unlock Lunge on spears, without sneaking; {cooldown} cooldown		1
-V	vanguard	Vanguard	IRON_INGOT	Lunge cooldown is {cooldown} instead of {lancer.cooldown}	lancer	1
-V	toxicologist	Toxicologist	PAPER	Unlock tipped arrows; effects last {duration}; carry limit of {#carry} per type		1
-V	potency	Potency	PAPER	Tipped arrow effects last {duration} instead of {toxicologist.duration}	toxicologist	1
-V	shulker_crafter	Shulker Crafter	PAPER	Unlock crafting shulker boxes: a chest with a diamond block on each of its 4 sides		1
-V	heavy_draw	Heavy Draw	STRING	Unlock Punch on bows, up to level {level}		1
-V	expanded_reserves	Expanded Reserves	CHEST	Carry +{#tnt} TNT, +{#webs} cobwebs, +{#arrows} of each tipped arrow, +{#apples} enchanted golden apples and +{#totems} totem[totems>=2?s|]		1
-V	tidewalker	Tidewalker	PRISMARINE_SHARD	Unlock Riptide; {cooldown} cooldown		1
-V	ballistic_demolition	Ballistic Demolition	GUNPOWDER	TNT minecarts set off by your flaming arrows have a damage cap of {cap} instead of {demolitionist.cap}	demolitionist	1
-V	shield_bash	Shield Bash	IRON_INGOT	Left-click or swap hands while sneaking and blocking to dash {distance}. Enemies you cross take {damage}, and for {duration} are {slow} slower and [jump>=100?cannot jump|jump {jump} lower]; {cooldown} cooldown		1
-V	gust_chain	Gust Chain	FEATHER	Sneak-throw a wind charge, then throw another within {window} to launch opposite your aim and reset your fall distance; {cooldown} cooldown		1
+-	ambrosia					
+T	lancer	Lancer	IRON_INGOT	All your spears have Lunge {level}; 15s cooldown		1
+-	vanguard					
+-	toxicologist					
+-	potency					
+-	shulker_crafter					
+-	heavy_draw					
+-	expanded_reserves					
+T	tidewalker	Tidewalker	PRISMARINE_SHARD	Unlock Riptide; 30s cooldown		1
+-	ballistic_demolition					
+T	shield_bash	Shield Bash	IRON_INGOT	Left-click or swap hands while sneaking and blocking to dash {distance}. Enemies you cross take {damage}, and for {duration} are {slow} slower and [jump>=100?cannot jump|jump {jump} lower]; 12s cooldown		1
+T	gust_chain	Gust Chain	FEATHER	Sneak-throw a wind charge, then throw another within {window} to launch opposite your aim and reset your fall distance; 12s cooldown		1

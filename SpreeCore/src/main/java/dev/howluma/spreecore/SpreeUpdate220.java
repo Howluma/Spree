@@ -13,8 +13,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.block.TNTPrimeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -74,16 +72,8 @@ public final class SpreeUpdate220 implements Listener {
         }
     }
 
-    public static String migrateChoice(ProgressionCatalog.Kind var0, String var1) {
-        return var0 == ProgressionCatalog.Kind.PRIVILEGE && "last_stand".equals(var1) ? "tnt_user" : var1;
-    }
-
     public static boolean isTnt(ItemStack var0) {
         return var0 != null && var0.getType() == Material.TNT && var0.getAmount() > 0;
-    }
-
-    public static boolean totemAllowed(PlayerDataStore.Profile var0) {
-        return Season3.profileTotem(var0);
     }
 
     public static boolean isCrafted(ItemStack var0) {
@@ -162,12 +152,6 @@ public final class SpreeUpdate220 implements Listener {
     }
 
     private void warn(Player var1) {
-    }
-
-    public void placeTnt(BlockPlaceEvent var1) {
-    }
-
-    public void primeTnt(TNTPrimeEvent var1) {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

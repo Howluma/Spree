@@ -107,22 +107,12 @@ public final class EventManager implements Listener {
         return this.bloodsBane;
     }
 
-    public boolean locatorEnabled() {
-        return this.locator;
-    }
-
     public boolean isJuggernaut(Player var1) {
         return false;
     }
 
     public UUID juggernaut() {
         return this.juggernaut;
-    }
-
-    public int timedSecondsRemaining() {
-        return this.timed == EventManager.Timed.NONE
-            ? 0
-            : (int)Math.max(0L, (this.timedEnds - System.currentTimeMillis() + 999L) / 1000L);
     }
 
     public boolean freezeActive() {
@@ -184,20 +174,6 @@ public final class EventManager implements Listener {
         return false;
     }
 
-    private void stopCompasses() {
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            this.stripCompasses(p);
-            Location old = this.previousCompassTargets.get(p.getUniqueId());
-            if (old != null && old.getWorld() != null && p.getWorld().equals(old.getWorld())) {
-                p.setCompassTarget(old);
-            }
-        }
-
-        this.previousCompassTargets.clear();
-        this.huntTargets.clear();
-        this.juggernaut = null;
-    }
-
     private boolean eventCompass(ItemStack item) {
         if (item == null || item.getType() != Material.COMPASS || !item.hasItemMeta()) {
             return false;
@@ -246,13 +222,6 @@ public final class EventManager implements Listener {
         Bukkit.broadcastMessage(Text.c("&4&lBLOOD'S BANE &7auto-award " + (value ? "&aON" : "&cOFF")));
         this.persist();
         this.plugin.legendaries().syncBloodsBane();
-    }
-
-    public void setTimed(EventManager.Timed var1) {
-    }
-
-    public int timedKillBonus() {
-        return 0;
     }
 
     public double cooldownMultiplier(Player var1) {

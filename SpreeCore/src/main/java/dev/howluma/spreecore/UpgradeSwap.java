@@ -42,6 +42,7 @@ final class UpgradeSwap {
             .stream()
             .filter(entry -> entry.getKey() <= level)
             .filter(entry -> SeasonProgress.OPTIONS.containsKey(entry.getValue()))
+            .filter(entry -> !privilegeOnly(entry.getKey(), incoming))
             .filter(entry -> !entry.getValue().equals(incoming) && seen.add(entry.getValue()))
             .map(Map.Entry::getKey)
             .sorted()
@@ -58,6 +59,14 @@ final class UpgradeSwap {
 
         if (!SeasonProgress.enabled(SeasonProgress.OPTIONS.get(incoming))) {
             return "Disabled on this server";
+        }
+
+        if (!UpgradePool.offered(incoming)) {
+            return "Resting in this rotation";
+        }
+
+        if (privilegeOnly(to, incoming)) {
+            return "Only Privileges at 0 Spree";
         }
 
         if (perk(incoming)) {
@@ -98,6 +107,16 @@ final class UpgradeSwap {
         String major = state.majors.get(from);
         state.majors.put(from, state.majors.get(to));
         state.majors.put(to, major);
+        String waiting = state.parked.remove(from);
+        String other = state.parked.remove(to);
+        if (waiting != null) {
+            state.parked.put(to, waiting);
+        }
+
+        if (other != null) {
+            state.parked.put(from, other);
+        }
+
         for (int slot : new int[]{from, to}) {
             state.kinds.put(slot, SeasonProgress.OPTIONS.get(state.majors.get(slot)).kind());
         }
@@ -105,6 +124,12 @@ final class UpgradeSwap {
 
     private static java.util.TreeMap<Integer, String> slots(SeasonProgress.State state, String id) {
         return perk(id) ? state.perks : state.majors;
+    }
+
+    /** The upgrade at 0 Spree is always a Privilege. */
+    private static boolean privilegeOnly(int slot, String incoming) {
+        SeasonProgress.Option option = SeasonProgress.OPTIONS.get(incoming);
+        return slot == 0 && option != null && Set.of("I", "T").contains(option.kind());
     }
 
     private static boolean perk(String id) {

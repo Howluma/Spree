@@ -24,21 +24,6 @@ public final class LegendaryMultiplicity1850 {
         return var2.get(var0);
     }
 
-    public static boolean isForgeBusy(Object var0) {
-        if (var0 == null) {
-            return true;
-        }
-
-        try {
-            long var1 = ((Number)field(var0, "endsAt")).longValue();
-            boolean var3 = Boolean.TRUE.equals(field(var0, "pending"));
-            return var1 > 0L || var3;
-        } catch (Throwable var4) {
-            warn("forge busy check", var4);
-            return true;
-        }
-    }
-
     public static boolean allowBane(Object var0, Object var1, Object var2) {
         if (var0 != null && var1 != null && var2 != null) {
             try {

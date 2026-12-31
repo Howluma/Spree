@@ -3,7 +3,6 @@ package dev.howluma.spreecore;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -121,16 +120,6 @@ public final class LegendaryCopperBridge {
 
     private static boolean legacyMaterialMatches(Object var0, String var1) {
         return LegendaryIdentity.canonical(var0, var1);
-    }
-
-    public static boolean legacyMatches(Object var0, Object var1) {
-        if (var0 != null && var1 != null) {
-            String var2 = String.valueOf(var1).toLowerCase(Locale.ROOT);
-            String var3 = pdcId(var0);
-            return var2.equals(var3) && legacyMaterialMatches(var0, var2);
-        } else {
-            return false;
-        }
     }
 
     public static void decorateMeta(Object var0, String var1) {
@@ -493,48 +482,6 @@ public final class LegendaryCopperBridge {
         } catch (ReflectiveOperationException var23) {
             warn("replace wither", var23);
             return true;
-        }
-    }
-
-    public static boolean handleOffhand(Object var0, Object var1) {
-        try {
-            Object var2 = call0(var1, "getHand");
-            if (!"OFF_HAND".equals(String.valueOf(var2))) {
-                return false;
-            }
-
-            Object var3 = call0(var1, "getAction");
-            if (!"RIGHT_CLICK_AIR".equals(String.valueOf(var3)) && !"RIGHT_CLICK_BLOCK".equals(String.valueOf(var3))) {
-                return false;
-            }
-
-            Object var4 = call0(var1, "getPlayer");
-            if (!(Boolean)call0(var4, "isSneaking")) {
-                return false;
-            }
-
-            Field var5 = var0.getClass().getDeclaredField("plugin");
-            var5.setAccessible(true);
-            Object var6 = call0(var5.get(var0), "getConfig");
-            if (!(Boolean)call(var6, "getBoolean", new Class[]{String.class, boolean.class}, "legendary.enabled", true)) {
-                return false;
-            }
-
-            Object var7 = call0(call0(var4, "getInventory"), "getItemInOffHand");
-            if (!"butcherer".equals(pdcId(var7))) {
-                return false;
-            }
-
-            call(var1, "setCancelled", new Class[]{boolean.class}, true);
-            Class var8 = cls("dev.howluma.spreecore.LegendaryType");
-            Object var9 = var8.getField("BUTCHERER").get(null);
-            Method var10 = var0.getClass().getDeclaredMethod("activateButcherer", cls("org.bukkit.entity.Player"), var8);
-            var10.setAccessible(true);
-            SpreeReflectionFix.invoke(var10, var0, new Object[]{var4, var9});
-            return true;
-        } catch (ReflectiveOperationException var11) {
-            warn("offhand Blood Butcher active", var11);
-            return false;
         }
     }
 

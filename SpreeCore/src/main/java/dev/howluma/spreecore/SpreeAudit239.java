@@ -5,7 +5,6 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,13 +67,6 @@ public final class SpreeAudit239 {
         );
     }
 
-    public static void awardEvent(StreakManager var0, Player var1, int var2, Player var3, String var4) {
-        scoped(
-            new SpreeAudit239.Source(var4, "victim=" + who(var3) + " requested_reward=" + var2),
-            () -> var0.addStreak(var1, var2)
-        );
-    }
-
     public static void deathSet(StreakManager var0, UUID var1, int var2, boolean var3, Player var4) {
         scoped(
             new SpreeAudit239.Source(var4 == null ? "ENVIRONMENTAL_DEATH" : "PLAYER_DEATH", "killer=" + who(var4)),
@@ -86,13 +78,6 @@ public final class SpreeAudit239 {
         scoped(
             new SpreeAudit239.Source("ADMIN_EDIT", "actor=" + actor(var3) + " requested_value=" + var2),
             () -> var0.adminOverrideStreak(var1, var2)
-        );
-    }
-
-    public static void adminNormalSet(StreakManager var0, UUID var1, int var2, boolean var3, CommandSender var4) {
-        scoped(
-            new SpreeAudit239.Source("ADMIN_EDIT", "actor=" + actor(var4) + " requested_value=" + var2),
-            () -> var0.setStreak(var1, var2, var3)
         );
     }
 

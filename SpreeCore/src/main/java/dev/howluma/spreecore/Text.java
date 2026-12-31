@@ -45,10 +45,6 @@ public final class Text {
         sender.sendMessage(c(message));
     }
 
-    public static String formatStreak(int streak, String recoveryLabel) {
-        return streak < 0 ? c(recoveryLabel) : Integer.toString(streak);
-    }
-
     public static String time(long millis) {
         long secs = Math.max(0L, (millis + 999L) / 1000L);
         return String.format(Locale.ROOT, "%d:%02d", secs / 60L, secs % 60L);

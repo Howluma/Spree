@@ -48,10 +48,6 @@ final class DeathSafety221 {
         }
     }
 
-    static int enforceLoss(int var0, int var1) {
-        return Season3.loss(var0);
-    }
-
     static void apply(StreakManager var0, SpreeCorePlugin var1, Player var2, Player var3, int var4) {
         if (var1.events() == null || !var1.events().freezeActive()) {
             int var5 = Season3.loss(var4);

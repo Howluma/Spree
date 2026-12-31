@@ -36,11 +36,6 @@ final class Season27Netherite {
         return netherite(var0) || var0.startsWith("DIAMOND_") && tool(var0);
     }
 
-    /** Netherite is unchanged by the unlock itself; Ancient Edge adds damage. */
-    static boolean sharpened(Object var0) {
-        return Season3.has(var0, "ancient_edge");
-    }
-
     static boolean legendary(Object var0) {
         return Season3.maybe(call(Season3.plugin, "legendaries"), "type", var0) != null;
     }
@@ -94,11 +89,6 @@ final class Season27Netherite {
         );
     }
 
-    static Object namespaced(String var0) {
-        String[] var1 = var0.split(":", 2);
-        return Season3.newObj("org.bukkit.NamespacedKey", new Class[]{String.class, String.class}, var1[0], var1[1]);
-    }
-
     static boolean base(Object var0) {
         return "minecraft:base_attack_damage".equals(key(var0))
             && Objects.equals(attribute(), call(var0, "attribute"))
@@ -124,14 +114,14 @@ final class Season27Netherite {
         return entries(call(var0, "getDefaultData", componentType()));
     }
 
-    static Object rebuild(Object var0, boolean var1) {
-        return AbilityBalance.rebuildNetherite(var0, var1);
+    static Object rebuild(Object var0) {
+        return AbilityBalance.rebuildNetherite(var0);
     }
 
-    static void slot(Object var0, int var1, boolean var2) {
+    static void slot(Object var0, int var1) {
         Object var3 = call(var0, "getInventory");
         Object var4 = call(var3, "getItem", var1);
-        Object var5 = rebuild(var4, var2);
+        Object var5 = rebuild(var4);
         if (var4 != var5) {
             call(var3, "setItem", var1, var5);
         }
@@ -142,13 +132,12 @@ final class Season27Netherite {
             UUID var1 = Season3.uuid(var0);
             if (busy.add(var1)) {
                 try {
-                    boolean var2 = sharpened(var0);
                     Object var3 = call(var0, "getInventory");
                     Object[] var4 = (Object[])call(var3, "getContents");
 
                     for (int var5 = 0; var5 < var4.length; var5++) {
                         if (var4[var5] != null && relevant(Season3.material(var4[var5]))) {
-                            Object var6 = rebuild(var4[var5], var2);
+                            Object var6 = rebuild(var4[var5]);
                             if (var6 != var4[var5]) {
                                 call(var3, "setItem", var5, var6);
                             }
@@ -171,7 +160,7 @@ final class Season27Netherite {
             if (var1 != null && relevant(Season3.material(var1))) {
                 Season3.guard(
                     "netherite held item",
-                    () -> slot(var0, Season3.integer(call(call(var0, "getInventory"), "getHeldItemSlot")), sharpened(var0))
+                    () -> slot(var0, Season3.integer(call(call(var0, "getInventory"), "getHeldItemSlot")))
                 );
             }
         }
@@ -188,7 +177,7 @@ final class Season27Netherite {
             Object[] var1 = (Object[])call(var0, "getContents");
 
             for (int var2 = 0; var2 < var1.length; var2++) {
-                Object var3 = rebuild(var1[var2], false);
+                Object var3 = rebuild(var1[var2]);
                 if (var3 != var1[var2]) {
                     call(var0, "setItem", var2, var3);
                 }
@@ -207,7 +196,7 @@ final class Season27Netherite {
 
     static void heldEvent(Object var0) {
         Object var1 = call(var0, "getPlayer");
-        slot(var1, Season3.integer(call(var0, "getNewSlot")), sharpened(var1));
+        slot(var1, Season3.integer(call(var0, "getNewSlot")));
     }
 
     static void slotEvent(Object var0) {
@@ -234,7 +223,7 @@ final class Season27Netherite {
     static void drop(Object var0) {
         Object var1 = call(var0, "getItemDrop");
         Object var2 = call(var1, "getItemStack");
-        Object var3 = rebuild(var2, false);
+        Object var3 = rebuild(var2);
         if (var2 != var3) {
             call(var1, "setItemStack", var3);
         }
@@ -245,7 +234,7 @@ final class Season27Netherite {
 
         for (int var2 = 0; var2 < var1.size(); var2++) {
             Object var3 = var1.get(var2);
-            Object var4 = rebuild(var3, false);
+            Object var4 = rebuild(var3);
             if (var3 != var4) {
                 var1.set(var2, var4);
             }

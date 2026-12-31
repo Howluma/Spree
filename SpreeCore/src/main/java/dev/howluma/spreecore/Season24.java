@@ -60,7 +60,4 @@ public final class Season24 {
         return Set.of("inherit", "rebirthcount", "rebirth").contains(var0) ? "removed" : var0;
     }
 
-    static String playerAction(String var0) {
-        return "rebirth".equals(var0) ? "removed" : var0;
-    }
 }

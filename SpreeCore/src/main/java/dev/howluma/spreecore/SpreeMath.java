@@ -34,18 +34,6 @@ public final class SpreeMath {
         return 20.0;
     }
 
-    public static boolean canUseMace(int streak, int requiredLevel) {
-        return streak >= Math.max(1, requiredLevel);
-    }
-
-    public static int withdrawRemaining(int streak, int amount) {
-        if (streak > 0 && amount > 0 && amount <= streak) {
-            return streak - amount;
-        } else {
-            throw new IllegalArgumentException("Invalid Spree withdrawal.");
-        }
-    }
-
     public static int applyKill(int current, int gain, int cap) {
         return (int)Math.min(Math.max(0, cap), Math.max(0L, current) + Math.max(0L, gain));
     }

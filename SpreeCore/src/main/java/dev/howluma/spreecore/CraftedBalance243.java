@@ -19,11 +19,6 @@ public final class CraftedBalance243 {
         return 0;
     }
 
-    public static void beforeAssign(PlayerDataStore.Profile var0, int var1, String var2) {
-        var0.craftedBalance = 0;
-        var0.lastCraftedLoss = 0;
-    }
-
     public static void load(PlayerDataStore.Profile var0, ConfigurationSection var1, File var2) {
         var0.craftedBalance = 0;
         var0.lastCraftedLoss = 0;

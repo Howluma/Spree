@@ -158,10 +158,6 @@ public final class UnifiedLegendaryLore {
         return var0.replace('&', '§');
     }
 
-    private static String plainColor(String var0) {
-        return var0.replaceAll("(?i)§[0-9a-fk-or]", "");
-    }
-
     private static String tabulate(String var0) {
         return color(var0);
     }
@@ -306,29 +302,6 @@ public final class UnifiedLegendaryLore {
     public static List<String> renderOrOriginal(List<String> var0, Object var1, int var2, boolean var3, Object var4) {
         List var5 = render(var1, var2, var3, var4);
         return var5 == null ? var0 : var5;
-    }
-
-    public static List<String> fromLegacy(List<String> var0) {
-        if (var0 == null) {
-            return null;
-        }
-
-        String var1 = "";
-
-        for (String var3 : var0) {
-            if (var3 != null && var3.toUpperCase(Locale.ROOT).contains("LEGENDARY")) {
-                var1 = plainColor(var3).toLowerCase(Locale.ROOT);
-                break;
-            }
-        }
-
-        for (UnifiedLegendaryLore.Weapon var5 : CATALOG.values()) {
-            if (var1.contains(var5.title.toLowerCase(Locale.ROOT))) {
-                return render(var5.id, 0, false, null);
-            }
-        }
-
-        return var0;
     }
 
     public static boolean refreshItem(Object var0, int var1, Object var2) {

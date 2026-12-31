@@ -166,7 +166,7 @@ public final class PracticeBuilds {
 
     public static String menuTitle(Plugin var0, Player var1, String var2, int var3, List<String> var4) {
         require(var0);
-        boolean var5 = SeasonUI.packed(var1) && core().getConfig().getBoolean("season3.custom-menu-backgrounds", true);
+        boolean var5 = SeasonUI.packed(var1) && core().getConfig().getBoolean(VanillaMenus.SETTING, false);
         boolean var6 = var4.size() == 3;
         return SeasonUI.title((var5 && var6 ? SeasonUI.choiceLabels(var4) : "") + var2, var3, var6 ? "roll" : "", var5);
     }

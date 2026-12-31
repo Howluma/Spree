@@ -46,7 +46,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         SaveQueue.open();
-        Startup252.trace("Starting SpreeCore initialization (3.104).");
+        Startup252.trace("Starting SpreeCore initialization (3.105).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -211,6 +211,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         Onslaught.install(this);
         SpreeLore.install(this);
         SeasonLaunch.install(this);
+        UpgradePool.install(this);
         WanderingTraders.install(this);
         VillagerProtection.install(this);
         HappyGhastClaims.install(this);
@@ -262,6 +263,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
 
         PublicLegendaryCatalog.tick(this);
         Season3.heartbeat();
+        UpgradePool.tick();
     }
 
     private void scheduleConfigurableTasks() {
@@ -509,7 +511,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
             }
         }
 
-        if (path.startsWith("privileges.") || path.equals("talents.expanded-reserves.extra-items")) {
+        if (path.startsWith("privileges.")) {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 this.privilegeRules.enforce(player);
             }
@@ -553,6 +555,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         this.reloadConfig();
         this.migrateLegacySettings();
         Season3.configure();
+        UpgradePool.configure();
         this.scheduleConfigurableTasks();
         this.forges.registerRecipes();
         this.fate.registerRecipe();

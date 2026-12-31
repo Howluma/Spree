@@ -239,7 +239,7 @@ public final class TalentStatus implements Listener {
 
     static void concussed(Object target, int ticks) {
         if (target instanceof Player victim) {
-            // Resilience may have shortened the potions, so read what the player really has.
+            // Read what the player really has.
             int real = Math.max(left(victim, PotionEffectType.SLOWNESS, ticks), left(victim, PotionEffectType.WEAKNESS, ticks));
             begin(
                 victim, "concussed", "CONCUSSED", "Slowed and weakened", "Concussion wore off", BossBar.Color.PURPLE, real,

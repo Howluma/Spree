@@ -43,23 +43,6 @@ public final class MaceShort245 implements Listener {
         }
     }
 
-    static boolean shortFall(double var0) {
-        return Double.isFinite(var0) && var0 > 1.5 && var0 <= 8.0;
-    }
-
-    static double referenceRaw(double var0) {
-        if (var0 <= 2.0) {
-            return 36.0 + 16.0 * Math.max(0.0, var0 - 1.5);
-        } else {
-            return var0 <= 4.0 ? 44.0 + 4.0 * (var0 - 2.0) : 52.0 + 2.0 * (Math.min(8.0, var0) - 4.0);
-        }
-    }
-
-    static double boostedRaw(double var0, double var2, double var4, double var6) {
-        double var8 = referenceRaw(var4) * Math.max(0.0, Math.min(1.0, var2)) / 0.75;
-        return var0 + Math.max(0.0, var8 - var0) * var6;
-    }
-
     static double modifier(EntityDamageByEntityEvent var0, DamageModifier var1) {
         return var0.isApplicable(var1) ? var0.getDamage(var1) : 0.0;
     }

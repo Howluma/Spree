@@ -173,7 +173,6 @@ public final class Season17Admin {
         Season3.ironUntil.remove(var0);
         Season3.tenacityUntil.remove(var0);
         Season3.riposteUntil.remove(var0);
-        Season3.failsafeUntil.remove(var0);
         Season3.secondUntil.remove(var0);
         Season3.secondExtra.remove(var0);
         Season3.combos.keySet().removeIf(var1 -> var1.startsWith(var0 + ":"));

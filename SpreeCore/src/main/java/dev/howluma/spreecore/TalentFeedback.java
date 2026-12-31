@@ -1,12 +1,9 @@
 package dev.howluma.spreecore;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.Map.Entry;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -29,7 +26,7 @@ public final class TalentFeedback implements Listener {
             case "mace_mastery" -> "mace_smash";
             case "concussive_blow" -> "concussive";
             case "bloodlust" -> "bloodlust_heal";
-            case "riposte", "sunder", "second_wind", "iron_will", "field_medic", "golden_aegis", "scavenger", "escape_artist", "streak_insurance" -> talent;
+            case "riposte", "sunder", "second_wind", "iron_will", "field_medic", "escape_artist", "streak_insurance" -> talent;
             default -> null;
         };
     }
@@ -41,18 +38,6 @@ public final class TalentFeedback implements Listener {
     private boolean enabled(String key) {
         return this.plugin.getConfig().getBoolean("talents.feedback.enabled", true)
             && this.plugin.getConfig().getBoolean("talents.feedback." + key, true);
-    }
-
-    public String cooldownLore(Player player, String talentId) {
-        String key = cooldownKey(talentId);
-        if (key == null) {
-            return "&bAlways active &8(passive)";
-        }
-
-        long now = System.currentTimeMillis();
-        long until = this.plugin.data().get(player).talentCooldowns.getOrDefault(key, 0L);
-        long remaining = secondsLeft(until, now);
-        return remaining == 0L ? "&aREADY &8| activates automatically" : "&eCooldown: &f" + format(remaining);
     }
 
     public static String format(long seconds) {
@@ -90,34 +75,6 @@ public final class TalentFeedback implements Listener {
         };
     }
 
-    public String[] statusLines(Player player) {
-        PlayerDataStore.Profile profile = this.plugin.data().get(player);
-        List<String> out = new ArrayList<>();
-        profile.talentChoices
-            .entrySet()
-            .stream()
-            .filter(e -> e.getKey() <= SpreeMath.benefitLevel(profile.streak))
-            .sorted(Entry.comparingByKey())
-            .forEach(e -> {
-                ProgressionCatalog.Option option = ProgressionCatalog.find(ProgressionCatalog.Kind.TALENT, e.getValue());
-                if (option != null) {
-                    out.add("&9Level " + e.getKey() + " &f" + option.name() + " &8- " + this.cooldownLore(player, option.id()));
-                }
-            });
-        if (this.plugin.progression().hasPrivilege(player, "mace_wielder")
-            && !this.plugin.progression().hasTalent(player, "mace_mastery")) {
-            long until = profile.talentCooldowns.getOrDefault("mace_smash", 0L);
-            long seconds = secondsLeft(until, System.currentTimeMillis());
-            out.add(
-                "&9Mace Slam &8- "
-                    + (seconds == 0L ? "&aREADY" : "&e" + format(seconds) + " remaining")
-                    + " &8| normal mace hits still work"
-            );
-        }
-
-        return out.isEmpty() ? new String[]{"&8No currently active Talents."} : out.toArray(String[]::new);
-    }
-
     private static Sound sound(String id) {
         return switch (id) {
             case "concussive_blow" -> Sound.BLOCK_ANVIL_LAND;
@@ -126,8 +83,6 @@ public final class TalentFeedback implements Listener {
             case "second_wind", "field_medic", "bloodlust" -> Sound.ENTITY_PLAYER_LEVELUP;
             case "iron_will" -> Sound.BLOCK_ANVIL_USE;
             case "escape_artist", "windrunner", "acrobat" -> Sound.ENTITY_ENDER_DRAGON_FLAP;
-            case "golden_aegis" -> Sound.BLOCK_ENCHANTMENT_TABLE_USE;
-            case "scavenger" -> Sound.ENTITY_ITEM_PICKUP;
             case "combo_breaker", "executioner" -> Sound.ENTITY_PLAYER_ATTACK_CRIT;
             case "battle_sense" -> Sound.BLOCK_AMETHYST_BLOCK_CHIME;
             case "streak_insurance" -> Sound.BLOCK_BEACON_ACTIVATE;
@@ -141,9 +96,9 @@ public final class TalentFeedback implements Listener {
         return switch (id) {
             case "concussive_blow", "sunder", "riposte", "combo_breaker" -> Particle.CRIT;
             case "second_wind", "field_medic", "bloodlust" -> Particle.HEART;
-            case "iron_will", "golden_aegis" -> Particle.ENCHANT;
+            case "iron_will" -> Particle.ENCHANT;
             case "escape_artist", "windrunner", "acrobat" -> Particle.CLOUD;
-            case "scavenger", "blacksmith" -> Particle.HAPPY_VILLAGER;
+            case "blacksmith" -> Particle.HAPPY_VILLAGER;
             case "streak_insurance" -> Particle.TOTEM_OF_UNDYING;
             case "executioner" -> Particle.DAMAGE_INDICATOR;
             case "flame_rod" -> Particle.FLAME;

@@ -42,7 +42,4 @@ public final class PerkMath {
         return possible.isEmpty() ? null : possible.get(random.nextInt(possible.size()));
     }
 
-    public static double fractionalPart(double credit) {
-        return Double.isFinite(credit) && !(credit < 0.0) ? Math.max(0.0, credit - Math.floor(credit + 1.0E-9)) : 0.0;
-    }
 }

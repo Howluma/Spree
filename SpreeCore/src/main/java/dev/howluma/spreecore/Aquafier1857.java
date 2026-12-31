@@ -697,21 +697,6 @@ public final class Aquafier1857 implements Listener {
         }
     }
 
-    private static int loreInt(Object var0, String var1, int var2) {
-        return var0 instanceof FileConfiguration var3 ? var3.getInt("legendary.weapons.aquafier." + var1, var2) : var2;
-    }
-
-    private static double loreDouble(Object var0, String var1, double var2) {
-        double var4 = var0 instanceof FileConfiguration var6
-            ? var6.getDouble("legendary.weapons.aquafier." + var1, var2)
-            : var2;
-        return Double.isFinite(var4) ? var4 : var2;
-    }
-
-    private static boolean loreBool(Object var0, String var1, boolean var2) {
-        return var0 instanceof FileConfiguration var3 ? var3.getBoolean("legendary.weapons.aquafier." + var1, var2) : var2;
-    }
-
     private static void add(List<String> var0, String... var1) {
         for (String var5 : var1) {
             var0.add(LegendaryNamePalette.loreLine(var5));

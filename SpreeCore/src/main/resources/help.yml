@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 14
+version: 15
 pages:
 - title: Commands
   sections:
@@ -85,8 +85,6 @@ pages:
     - 'Wind charges: &fno limit'
     - 'Totems: &f1&7, with &aUndying'
     - 'Enchanted golden apples: &f4&7, with &aForbidden Fruit'
-    - 'Tipped arrows: &f16 of each type&7, with &aToxicologist'
-    note: Some upgrades raise these limits.
 - title: How Spree Works
   sections:
   - title: GAINING AND LOSING
@@ -112,20 +110,20 @@ pages:
   - title: CHOOSING UPGRADES
     lines:
     - 'Every Spree you gain: pick &f1 of 3 &bPerks'
-    - 'At &f0, 3, 6, 9, 12 and 15&7: pick a &fmajor &7upgrade'
-    - 'Majors are &dInfusions&7, &6Talents &7or &aPrivileges'
+    - 'At &f0&7: 1 of 3 &aPrivileges&7. At &f3, 6, 9, 12, 15&7: any type'
   - title: WHAT THEY ARE
     lines:
-    - '&bPerks &7are small stat boosts that stack'
+    - '&bPerks &7are small stat boosts, up to &f5 &7of each'
     - '&dInfusions &7are passive effects that are always on'
     - '&6Talents &7are combat abilities, most with a cooldown'
-    - '&aPrivileges &7unlock and improve powerful gear'
+    - '&aPrivileges &7unlock powerful gear'
     button: {command: /spree upgrades, text: Click to browse all upgrades}
   - title: CHANGING YOUR BUILD
     lines:
     - 'Lost Spree turns its upgrades &foff&7. Regain it to use them'
     - 'Die &ftwice without a kill&7: &fhalf your upgrades &7are lost'
-    - 'Swap a saved upgrade for an active one in &f/spree build'
+    - 'Only &f15 &dInfusions &7and &f15 &6Talents &7work each cycle'
+    - 'If yours leaves, pick &f1 of 3 &7others until it is back'
     - 'A &fFate Sigil &7rerolls up to 3 Perks or 1 major'
 - title: Banned Items
   sections:
@@ -137,15 +135,14 @@ pages:
     - 'Netherite weapons and tools &8» &aNetherite Specialist'
     - 'Totems of Undying &8» &aUndying'
     - 'Enchanted golden apples &8» &aForbidden Fruit'
-    - 'Turtle Master potions &8» &aTurtle Master'
-    - 'Tipped arrows &8» &aToxicologist'
-    - 'Lunge on spears &8» &aLancer'
-    - 'Riptide on tridents &8» &aTidewalker'
-    - 'Punch on bows &8» &aHeavy Draw'
-    - 'Crafting shulker boxes &8» &aShulker Crafter'
+  - title: BANNED WITHOUT THE TALENT
+    lines:
+    - 'Lunge on spears &8» &6Lancer'
+    - 'Riptide on tridents &8» &6Tidewalker'
   - title: ALWAYS BANNED
     lines:
     - 'Netherite armor, crystal PvP and bed bombs'
+    - 'Turtle Master potions, tipped arrows and Punch'
     - 'Stealing. &fShift + right-click &7a chest to see who did'
 - title: Special Items
   sections:

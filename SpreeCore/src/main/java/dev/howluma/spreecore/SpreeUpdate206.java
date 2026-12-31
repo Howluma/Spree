@@ -1,16 +1,12 @@
 package dev.howluma.spreecore;
 
-import dev.howluma.spreecore.rules.InventoryController;
 import dev.howluma.spreecore.rules.SpreeRulesModule;
-import dev.howluma.spreecore.rules.CarryPolicy;
 import dev.howluma.spreecore.trades.TradeManagerSync207;
 import java.io.IOException;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
-import org.bukkit.inventory.ItemStack;
 
 public final class SpreeUpdate206 {
     private static SpreeUpdate206 active;
@@ -72,34 +68,6 @@ public final class SpreeUpdate206 {
 
     public static boolean ownsCarryLimit(Material var0) {
         return Season3.ownsCarry(var0);
-    }
-
-    public static int scavengerCap(int oldCap, Player player) {
-        if (active != null && active.rules != null) {
-            InventoryController controller = active.rules.controller();
-            if (controller.bypass(player)) {
-                return Integer.MAX_VALUE;
-            }
-
-            long total = controller.counts(player).getOrDefault(new CarryPolicy.Kind(Material.WIND_CHARGE, ""), 0L);
-            int limit = active.rules.policy().limits().get(Material.WIND_CHARGE);
-            long directlyHeld = 0L;
-
-            for (ItemStack item : player.getInventory().getStorageContents()) {
-                if (item != null && item.getType() == Material.WIND_CHARGE) {
-                    directlyHeld += item.getAmount();
-                }
-            }
-
-            ItemStack offhand = player.getInventory().getItemInOffHand();
-            if (offhand.getType() == Material.WIND_CHARGE) {
-                directlyHeld += offhand.getAmount();
-            }
-
-            return (int)Math.min(2147483647L, directlyHeld + Math.max(0L, limit - total));
-        } else {
-            return Math.min(oldCap, 128);
-        }
     }
 
     public static SpreeRulesModule rules() {

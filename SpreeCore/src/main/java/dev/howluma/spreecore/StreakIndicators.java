@@ -226,10 +226,6 @@ public final class StreakIndicators implements Listener {
         return StreakDisplay202.visibleScoreboards();
     }
 
-    private String teamId(UUID uuid) {
-        return "spc_" + uuid.toString().replace("-", "").substring(0, 12);
-    }
-
     private void updateTag(Scoreboard var1, Player var2) {
         StreakDisplay202.team(
             this,

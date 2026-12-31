@@ -19,6 +19,7 @@ final class SeasonSettings {
                         "combat.mace.slam-cooldown-seconds",
                         "combat.mace.cooldown-overlay",
                         "combat.mace.impact-",
+                        "combat.spear.",
                         "combat.tnt.enabled",
                         "combat.tnt-minecart.enabled",
                         "combat.tnt-minecart.debuffer.settings.shield-block.",
@@ -42,6 +43,8 @@ final class SeasonSettings {
             "BOOK",
             List.of(
                 "spree.anti-farm.",
+                "season3.rotation.",
+                "season3.upgrade-swaps.",
                 "spree.death-penalty.",
                 "spree.withdrawal.",
                 "spree.crafted-spree-any-container",
@@ -65,7 +68,8 @@ final class SeasonSettings {
                 "combat-feedback.",
                 "talents.feedback.",
                 "general.actionbar-interval-ticks",
-                "season3."
+                "season3.custom-menu-backgrounds",
+                "season3.force-menu-backgrounds"
             )
         ),
         new SeasonSettings.Group(
@@ -147,6 +151,8 @@ final class SeasonSettings {
                 return name(var1[2]) + " | " + var2;
             } else if (var0.startsWith("combat.mace.")) {
                 return "Mace | " + var2;
+            } else if (var0.startsWith("season3.rotation.")) {
+                return "Upgrade Rotation | " + var2;
             } else if (var0.startsWith("container-history.")) {
                 return "Container History | " + var2;
             } else if (var0.startsWith("enchanting.")) {

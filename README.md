@@ -1,6 +1,6 @@
-# SpreeCore 3.104
+# SpreeCore 3.105
 
-The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.104.
+The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.105.
 
 The Java files were recovered from the 3.57 plugin JAR by decompiling it, then repaired and developed further. [RECOVERY.md](RECOVERY.md) has the details.
 
@@ -43,7 +43,7 @@ For an offline build, you can point the script to an existing local Purpur 1.21.
 java Build.java --test --server "C:\Minecraft\Purpur"
 ```
 
-Output goes to `build/SpreeCore-3.104-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
+Output goes to `build/SpreeCore-3.105-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
 
 Player data, server settings, datapacks, SpreePractice and the texture pack are not in this repository.
 
@@ -55,17 +55,21 @@ Core classes are under `SpreeCore/src/main/java/dev/howluma/spreecore/`.
 | --- | --- |
 | Core startup and registrations | `SpreeCorePlugin.java`, `Season3.java` |
 | Spree levels, rolls, prerequisites and saved state | `SeasonProgress.java`, `SpreeMath.java`, `Season3.java` |
-| 120 build options | `SpreeCore/src/main/resources/season3/catalog.tsv` |
-| 64 achievements and eight header nodes | `SpreeAchievements.java`, `SpreeCore/src/main/resources/season3/achievements.json` |
+| Upgrades (kind - marks a removed one) | `SpreeCore/src/main/resources/season3/catalog.tsv` |
+| 61 achievements and eight header nodes | `SpreeAchievements.java`, `SpreeCore/src/main/resources/season3/achievements.json` |
 | Menus and balance | `SeasonUI.java`, `SeasonAdmin.java`, `SeasonSettings.java`, `SeasonTalentBalance.java`, `AbilityBalance.java` |
 | Talent cooldown display and negative effect bars | `TalentStatus.java`, `TalentFeedback.java`, `SpreeUi20.java` |
 | Saving in the background, spreading checks over ticks, cached method lookups | `SaveQueue.java`, `TickSpread.java`, `MethodCache.java` |
 | Onslaught | `Onslaught.java` |
-| Leech, Bloodlust and Piercing | `CombatExtensions.lifesteal`, `Season3.bloodlust`, `CombatExtensions.piercing` |
+| Leech and Bloodlust | `CombatExtensions.lifesteal`, `Season3.bloodlust` |
 | Saved data changes for the 3.77 balance, limits on perk copies | `Season77.java`, `AbilityBalance.maxCopies` |
-| Armor wear per spear hit | `SpearArmorWear.java`, setting `spear_mastery.wear` |
+| Spear damage cap, armor wear per spear hit | `SpearCap.java`, `SpearArmorWear.java`, `combat.spear` in config.yml |
+| Lancer: Lunge on every spear | `Season11Fix.wrapLunge` |
+| Upgrade cycles and replacements | `UpgradePool.java`, `season3.rotation` in config.yml |
+| Upgrades removed in 3.105, moved settings | `Season105.java` |
+| Vanilla menu background | `VanillaMenus.java` |
 | Global death sounds | `DeathSounds.java`, `combat-feedback.global-death` in `config.yml` |
-| Carry limits, tipped arrows by type | `rules/CarryPolicy.java`, `AbilityBalance.carryLimit` |
+| Carry limits | `rules/CarryPolicy.java`, `AbilityBalance.carryLimit` |
 | Opening day: spawn protection, /start, grace | `SeasonLaunch.java` |
 | Spree, Crafted Spree and Fate Sigil descriptions | `SpreeItemText.java` |
 | Legendary weapon descriptions | `expansion/UnifiedLegendaryLore.java` |

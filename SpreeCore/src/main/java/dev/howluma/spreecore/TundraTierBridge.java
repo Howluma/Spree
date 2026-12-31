@@ -318,37 +318,6 @@ public final class TundraTierBridge {
         }
     }
 
-    static boolean canHitPlayerLegacy(Object var0, Object var1) throws ReflectiveOperationException {
-        if (var0 != var1 && !uuid(var0).equals(uuid(var1))) {
-            Object var2 = call(var0, "getWorld");
-            if (!Boolean.TRUE.equals(call(var2, "getPVP"))) {
-                return false;
-            }
-
-            if (!var2.equals(call(var1, "getWorld"))) {
-                return false;
-            }
-
-            if ("SPECTATOR".equals(String.valueOf(call(var1, "getGameMode")))) {
-                return false;
-            }
-
-            if (Boolean.TRUE.equals(call(var1, "isInvulnerable"))) {
-                return false;
-            }
-
-            Object var3 = call(var0, "getScoreboard");
-            String var4 = String.valueOf(call(var0, "getName"));
-            String var5 = String.valueOf(call(var1, "getName"));
-            Object var6 = call(var3, "getEntryTeam", var4);
-            return var6 == null
-                || !Boolean.TRUE.equals(call(var6, "hasEntry", var5))
-                || Boolean.TRUE.equals(call(var6, "allowFriendlyFire"));
-        } else {
-            return false;
-        }
-    }
-
     static void applyFreezeLegacy(Object var0, Object var1, long var2) throws ReflectiveOperationException {
         if (cls("org.bukkit.entity.Player").isInstance(var1)) {
             Map<UUID, Long> var4 = (Map)field(var0, "frozen");

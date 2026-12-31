@@ -56,7 +56,6 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
             caps.put(Material.WIND_CHARGE, config.getInt("item-rules.limits.WIND_CHARGE", 128));
             caps.put(Material.TNT, Math.max(config.getInt("item-rules.limits.TNT", 128), 0));
             caps.put(Material.EXPERIENCE_BOTTLE, config.getInt("item-rules.limits.EXPERIENCE_BOTTLE", 64));
-            caps.put(Material.TIPPED_ARROW, config.getInt("item-rules.limits.TIPPED_ARROW", 16));
             CarryPolicy nextPolicy = new CarryPolicy(caps, config.getBoolean("item-rules.count-contained-items", true));
             ItemNormalizer nextNormalizer = new ItemNormalizer(seconds * 20, invisibility * 20, minimum, target);
             InventoryController nextController = new InventoryController(
@@ -126,10 +125,6 @@ public final class SpreeRulesModule implements TabExecutor, AutoCloseable {
 
     public int sharpnessTarget() {
         return this.sharpnessTarget;
-    }
-
-    public boolean isClosed() {
-        return this.closed;
     }
 
     @Override

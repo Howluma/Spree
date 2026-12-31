@@ -6,16 +6,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.Map.Entry;
-import java.util.concurrent.ThreadLocalRandom;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.UseEffects;
+import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -33,8 +31,6 @@ final class SeasonMechanics {
     static final Map<UUID, Boolean> grounded = new HashMap<>();
     static final Map<UUID, Double> satLast = new HashMap<>();
     static final Map<UUID, Integer> cleansedAt = new HashMap<>();
-    static final Map<UUID, Integer> turtleTick = new HashMap<>();
-    static final Map<UUID, SeasonMechanics.Bounce> bounces = new HashMap<>();
     static final Map<UUID, Object> priorHotbar = new HashMap<>();
     static final Map<UUID, Double> indirect = new HashMap<>();
     static Object task;
@@ -250,10 +246,6 @@ final class SeasonMechanics {
         Season3.reg("player.PlayerFishEvent", "HIGHEST", true, SeasonMechanics::fish);
         Season3.reg("player.PlayerItemConsumeEvent", "MONITOR", true, SeasonMechanics::consumeItem);
         Season3.reg("entity.PotionSplashEvent", "HIGHEST", true, SeasonMechanics::potionSplash);
-        Season3.reg("player.PlayerItemConsumeEvent", "MONITOR", true, SeasonMechanics::turtleDrink);
-        Season3.reg("entity.PotionSplashEvent", "MONITOR", true, SeasonMechanics::turtleSplash);
-        Season3.reg("entity.AreaEffectCloudApplyEvent", "MONITOR", true, SeasonMechanics::turtleCloud);
-        Season3.reg("entity.EntityPotionEffectEvent", "LOWEST", true, SeasonMechanics::fortress);
         Season3.reg("player.PlayerItemHeldEvent", "MONITOR", true, SeasonMechanics::swap);
         Season3.reg(
             "player.PlayerRiptideEvent",
@@ -331,7 +323,6 @@ final class SeasonMechanics {
             Season3.guard("mechanics cleanup", () -> cleanup(var1));
         }
 
-        bounces.clear();
     }
 
     static void cleanup(Object var0) {
@@ -342,7 +333,6 @@ final class SeasonMechanics {
             UUID var1 = Season3.uuid(var0);
             tntWarnings.remove(var1);
             cleansedAt.remove(var1);
-            turtleTick.remove(var1);
             uses.remove(var1);
             propulsion.remove(var1);
             GoldenAppleWeakness.clear(var1);
@@ -381,23 +371,6 @@ final class SeasonMechanics {
             crosswind.values().removeIf(Map::isEmpty);
             attackedAt.values().removeIf(var2 -> var2 + 10000L < var0);
             GoldenAppleWeakness.prune(var0);
-        }
-
-        Iterator var4 = bounces.entrySet().iterator();
-
-        while (var4.hasNext()) {
-            Entry var5 = (Entry)var4.next();
-            if (!bounce((SeasonMechanics.Bounce)var5.getValue())) {
-                var4.remove();
-            } else {
-                var5.setValue(
-                    new SeasonMechanics.Bounce(
-                        ((SeasonMechanics.Bounce)var5.getValue()).tnt,
-                        velocity(((SeasonMechanics.Bounce)var5.getValue()).tnt),
-                        ((SeasonMechanics.Bounce)var5.getValue()).until
-                    )
-                );
-            }
         }
 
         Season11Fix.prune();
@@ -532,19 +505,6 @@ final class SeasonMechanics {
         Object var2 = Season3.call(var0, "getEntity");
         Object var3 = cloneOf(Season3.call(var0, "getKnockback"));
         String var4 = Season3.str(Season3.call(var0, "getCause"));
-        if (Season3.player(var1)
-            && Season3.ordinary(var1, Season3.held(var1))
-            && Set.of("ENTITY_ATTACK", "SWEEP_ATTACK", "ATTACK").contains(var4)) {
-            int var5 = Season3.copies(var1, "impact");
-            if (var5 > 0) {
-                Season3.call(
-                    var0,
-                    "setKnockback",
-                    Season3.call(var3, "multiply", 1.0 + SeasonTalentBalance.d("impact.percent", 0.01, 0.0) * var5)
-                );
-            }
-        }
-
         if (isWind(var1)) {
             Object var6 = owner(var1);
             if (!Season3.player(var6) || !Season3.player(var2)) {
@@ -717,11 +677,6 @@ final class SeasonMechanics {
                 }
             }
 
-            Season11Fix.explosionDamage(var0);
-            if (isTnt(var3) && Season3.player(var2) && !Season3.has(var2, "unrestrained")) {
-                Season3.cap(var0, SeasonTalentBalance.d("tnt_user.cap", 2.0, 0.0));
-            }
-
             if (isCart(var3)
                 && Season3.player(var2)
                 && !Season3.has(var2, "demolitionist")
@@ -818,25 +773,11 @@ final class SeasonMechanics {
         Object[] var3 = (Object[])Season3.call(var2, "getArmorContents");
 
         for (Object var7 : var3) {
-            if (var7 != null && armor(var7) && maxDur(var7) > 0) {
-                int var8 = 0;
-                double var9 = Math.pow(
-                    SeasonTalentBalance.d("preservation.percent", -0.01, 1.0), Season3.copies(var0, "preservation")
-                );
-
-                for (int var11 = 0; var11 < var1; var11++) {
-                    if (ThreadLocalRandom.current().nextDouble() < var9) {
-                        var8++;
-                    }
-                }
-
-                if (var8 > 0) {
-                    Object var12 = Season3.call(var7, "getItemMeta");
-                    if (Season3.state(var0).cooldowns.getOrDefault("failsafe_" + Season3.material(var7), 0L) <= now()) {
-                        Season3.call(var12, "setDamage", Math.min(maxDur(var7) - 1, damage(var7) + var8));
-                        Season3.call(var7, "setItemMeta", var12);
-                    }
-                }
+            if (var7 != null && armor(var7) && maxDur(var7) > 0
+                && Season3.state(var0).cooldowns.getOrDefault("failsafe_" + Season3.material(var7), 0L) <= now()) {
+                Object var12 = Season3.call(var7, "getItemMeta");
+                Season3.call(var12, "setDamage", Math.min(maxDur(var7) - 1, damage(var7) + var1));
+                Season3.call(var7, "setItemMeta", var12);
             }
         }
 
@@ -1043,36 +984,8 @@ final class SeasonMechanics {
                 }
 
                 if (!var6.isEmpty() || Season3.material(var4).equals("TIPPED_ARROW")) {
-                    if (!Season3.has(var1, "toxicologist")) {
-                        Season3.call(var0, "setCancelled", true);
-                        Season3.msg(var1, "Tipped arrows require Toxicologist.");
-                    } else {
-                        Season3.call(var2, "setBasePotionType", (Object) null);
-                        Season3.call(var2, "clearCustomEffects");
-
-                        for (Object var9 : var6) {
-                            Object var10 = Season3.call(var9, "getType");
-                            boolean var11 = Season3.yes(Season3.maybe(var10, "isInstant"));
-                            Object var12 = Season3.newObj(
-                                "org.bukkit.potion.PotionEffect",
-                                new Class[]{Season3.type("org.bukkit.potion.PotionEffectType"), int.class, int.class},
-                                var10,
-                                var11
-                                    ? 1
-                                    : (
-                                        Season3.has(var1, "potency")
-                                            ? ArrowDurationFix.duration(
-                                                SeasonTalentBalance.i("potency.duration", 20.0, 0.0), var2
-                                            )
-                                            : ArrowDurationFix.duration(
-                                                SeasonTalentBalance.i("toxicologist.duration", 20.0, 0.0), var2
-                                            )
-                                    ),
-                                Season3.integer(Season3.call(var9, "getAmplifier"))
-                            );
-                            Season3.call(var2, "addCustomEffect", var12, true);
-                        }
-                    }
+                    Season3.call(var0, "setCancelled", true);
+                    Season3.msg(var1, "Tipped arrows are banned.");
                 }
             }
         }
@@ -1139,20 +1052,8 @@ final class SeasonMechanics {
             Object var2 = owner(var1);
             if (Season3.player(var2)) {
                 tagEntity(var1, "owner", Season3.uuid(var2).toString());
-                if (Season3.has(var2, "ricochet") && Season3.yes(Season3.call(var2, "isSneaking"))) {
-                    bounces.put(Season3.uuid(var1), new SeasonMechanics.Bounce(var1, velocity(var1), tick + 200));
-                }
             }
         }
-    }
-
-    static boolean bounce(SeasonMechanics.Bounce var0) {
-        return Season11Fix.bounce(var0.tnt(), var0.velocity(), var0.until());
-    }
-
-    static boolean solidNear(Object var0, double var1, double var3) {
-        Object var5 = Season3.call(cloneOf(var0), "add", var1, 0.35, var3);
-        return Season3.yes(Season3.call(Season3.call(Season3.call(var5, "getBlock"), "getType"), "isSolid"));
     }
 
     static void projectileHit(Object var0) {
@@ -1274,80 +1175,8 @@ final class SeasonMechanics {
         }
     }
 
-    /** Turtle Master is the only potion that gives both Slowness and Resistance. */
-    static boolean turtle(Object effects) {
-        boolean slowness = false;
-        boolean resistance = false;
-        if (effects instanceof Collection<?> list) {
-            for (Object effect : list) {
-                String key = Season3.str(Season3.call(Season3.call(effect, "getType"), "getKey"));
-                slowness |= key.equals("minecraft:slowness");
-                resistance |= key.equals("minecraft:resistance");
-            }
-        }
-
-        return slowness && resistance;
-    }
-
-    private static void turtleTaken(Object player) {
-        if (Season3.player(player) && Season3.has(player, "living_fortress")) {
-            turtleTick.put(Season3.uuid(player), Season3.integer(Season3.stat("org.bukkit.Bukkit", "getCurrentTick")));
-        }
-    }
-
-    static void turtleDrink(Object event) {
-        Object item = Season3.call(event, "getItem");
-        if (PrivilegeLock206.isTurtleMaster((ItemStack)item)) {
-            turtleTaken(Season3.call(event, "getPlayer"));
-        }
-    }
-
-    static void turtleSplash(Object event) {
-        if (turtle(Season3.call(Season3.call(event, "getPotion"), "getEffects"))) {
-            ((Collection<?>)Season3.call(event, "getAffectedEntities")).forEach(SeasonMechanics::turtleTaken);
-        }
-    }
-
-    static void turtleCloud(Object event) {
-        Object cloud = Season3.call(event, "getEntity");
-        Object base = Season3.maybe(cloud, "getBasePotionType");
-        if (turtle(Season3.maybe(base, "getPotionEffects")) || turtle(Season3.maybe(cloud, "getCustomEffects"))) {
-            ((Collection<?>)Season3.call(event, "getAffectedEntities")).forEach(SeasonMechanics::turtleTaken);
-        }
-    }
-
-    /** Living Fortress: the Slowness of a Turtle Master potion never reaches the player. */
-    static void fortress(Object var0) {
-        Object var1 = Season3.call(var0, "getEntity");
-        Object var2 = Season3.maybe(var0, "getNewEffect");
-        if (Season3.player(var1)
-            && var2 != null
-            && turtleTick.getOrDefault(Season3.uuid(var1), -1)
-                == Season3.integer(Season3.stat("org.bukkit.Bukkit", "getCurrentTick"))
-            && Season3.str(Season3.call(Season3.call(var2, "getType"), "getKey")).equals("minecraft:slowness")
-            && Set.of("POTION_DRINK", "POTION_SPLASH", "AREA_EFFECT_CLOUD")
-                .contains(Season3.str(Season3.call(var0, "getCause")))
-            && Season3.has(var1, "living_fortress")) {
-            Season3.call(var0, "setCancelled", true);
-        }
-    }
-
     static void swap(Object var0) {
         Season15Fix.swap(var0);
-    }
-
-    static void restoreCharge(Object var0, Object var1, double var2) {
-        try {
-            Field var4 = findField(var1.getClass(), "attackStrengthTicker");
-            var4.setAccessible(true);
-            int var5 = var4.getInt(var1);
-            double var6 = Season3.attribute(var0, "ATTACK_SPEED");
-            if (var6 > 0.0 && var5 <= 2) {
-                var4.setInt(var1, Math.max(var5, (int)Math.floor(var2 * 20.0 / var6)));
-            }
-        } catch (ReflectiveOperationException var8) {
-            Season3.warn("Versatility native recharge", var8);
-        }
     }
 
     static Field findField(Class<?> var0, String var1) throws NoSuchFieldException {
@@ -1639,41 +1468,10 @@ final class SeasonMechanics {
                 )
             );
             int var1 = AbilityBalance.intValue("mace_wielder.cooldown");
-            if (Season3.has(var0, "rapid_impact")) {
-                var1 = Math.max(1, AbilityBalance.rapid(var1, var0));
-            }
-
             Map<String, Long> var2 = (Map)Season3.field(Season3.profile(var0), "talentCooldowns");
             var2.put("mace_smash", Math.max(var2.getOrDefault("mace_smash", 0L), now() + var1 * 1000L));
             Season3.call(var0, "setCooldown", mat("MACE"), var1 * 20);
             Season3.call(Season3.data(), "dirty");
-        }
-    }
-
-    public static double cartBonus(Object var0, double var1) {
-        Object var3 = ownerOfDamage(var0);
-        Object var4 = origin(var0);
-        Object var5 = Season3.call(var0, "getEntity");
-        if (Season3.player(var3) && Season3.player(var5) && isCart(var4) && Season3.has(var3, "overload")) {
-            double var6 = Season3.num(
-                Season3.call(
-                    Season3.config(),
-                    "getDouble",
-                    "combat.tnt-minecart.debuffer.entity-damage.modes.distance-falloff.full-damage-radius",
-                    1.1
-                )
-            );
-            return distance(location(var4), location(var5)) > var6
-                ? Season11Fix.cartDamage(
-                    Math.min(
-                        CombatExtensions.cartCap(SeasonTalentBalance.d("demolitionist.cap", 2.0, 0.0), var0),
-                        Math.max(0.0, var1) * SeasonTalentBalance.d("overload.percent", 0.01, 1.0)
-                    ),
-                    var0
-                )
-                : Season11Fix.cartDamage(var1, var0);
-        } else {
-            return Season11Fix.cartDamage(var1, var0);
         }
     }
 
@@ -1683,9 +1481,6 @@ final class SeasonMechanics {
 
     static boolean normalize(Object var0) {
         return normalizeProjection(var0) | Season22Consumption.normalize(var0) | AftershockMace.normalize(var0);
-    }
-
-    record Bounce(Object tnt, Object velocity, int until) {
     }
 
     record Use(String material, String hand, int lastRemaining, double fraction, boolean emergency) {

@@ -23,6 +23,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * wears each armor piece by a fixed amount instead (Spear Mastery setting "Armor wear per spear hit"), for jabs and charges.
  */
 final class SpearArmorWear implements Listener {
+    static final String WEAR = "combat.spear.armor-wear-per-hit";
     /** The spear hit a player took this tick, and the armor pieces it has already worn. */
     private record Hit(int tick, Set<Material> worn) {
     }
@@ -63,7 +64,7 @@ final class SpearArmorWear implements Listener {
         }
     }
 
-    /** Lowest priority, so Attrition, Preservation and Failsafe apply to the limited wear. */
+    /** Lowest priority, so Attrition applies to the limited wear. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void wear(PlayerItemDamageEvent event) {
         Hit hit = this.hits.get(event.getPlayer().getUniqueId());
@@ -72,7 +73,7 @@ final class SpearArmorWear implements Listener {
             && hit.tick() == Bukkit.getCurrentTick()
             && SeasonMechanics.armor(event.getItem())
             && hit.worn().add(event.getItem().getType())) {
-            int limit = SeasonTalentBalance.i("spear_mastery.wear", 1.0, 0.0);
+            int limit = Math.max(1, ((org.bukkit.configuration.file.FileConfiguration)Season3.config()).getInt(WEAR, 1));
             int damage = limited(event.getOriginalDamage(), event.getDamage(), limit, ThreadLocalRandom.current());
             if (damage <= 0) {
                 event.setCancelled(true);

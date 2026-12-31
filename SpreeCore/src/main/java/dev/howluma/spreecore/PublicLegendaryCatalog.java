@@ -3,15 +3,10 @@ package dev.howluma.spreecore;
 import dev.howluma.spreecore.expansion.UnifiedLegendaryLore;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -530,7 +525,7 @@ public final class PublicLegendaryCatalog {
         Object var30 = var29.newInstance(var27, null, 0, var2 ? "legendary-admin" : "legendary-public");
         int var10 = var5.size() <= 7 ? 3 : 4;
         Object var11 = call(
-            var0, "create", var30, var10, var2 ? "&9&lSPREE &8| &fLegendary Management" : "&9&lSPREE &8| &fLegendaries"
+            var0, "create", var30, var10, var2 ? "&8SPREE | Legendary Management" : "&8SPREE | Legendaries"
         );
         Map var12 = (Map)field(var30, "entries");
         int[] var13 = slots(var5.size());

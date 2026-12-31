@@ -48,15 +48,6 @@ public final class BaneRuntime1848 {
         return var2 != null && "BLOODSBANE".equals(String.valueOf(var2));
     }
 
-    public static boolean isHeldBane(Object var0, Object var1) {
-        try {
-            return isBane(var0, item(var1));
-        } catch (Throwable var3) {
-            warn("item recognition", var3);
-            return false;
-        }
-    }
-
     public static boolean isHeldUsable(Object var0, Object var1) {
         try {
             if (yes(call(var1, "isOnline")) && !yes(call(var1, "isDead"))) {

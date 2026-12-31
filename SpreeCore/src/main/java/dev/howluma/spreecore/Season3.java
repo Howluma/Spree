@@ -4,7 +4,6 @@ import dev.howluma.spreecore.expansion.PublicBukkitMethods;
 import dev.howluma.spreecore.rules.CarryPolicy;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -42,7 +41,6 @@ public final class Season3 {
     static final Map<UUID, Long> ironUntil = new HashMap<>();
     static final Map<UUID, Long> tenacityUntil = new HashMap<>();
     static final Map<UUID, Long> riposteUntil = new HashMap<>();
-    static final Map<UUID, Long> failsafeUntil = new HashMap<>();
     static final Map<String, Season3.Combo> combos = new HashMap<>();
     static final Map<UUID, Long> secondUntil = new HashMap<>();
     static final Map<UUID, Double> secondExtra = new HashMap<>();
@@ -259,17 +257,18 @@ public final class Season3 {
             cfg("item-rules.limits.TOTEM_OF_UNDYING", 1);
             cfg("item-rules.limits.COBWEB", 64);
             cfg("item-rules.limits.TNT", 128);
-            cfg("item-rules.limits.TIPPED_ARROW", 16);
+            cfg("item-rules.limits.TIPPED_ARROW", null);
             cfg("item-rules.limits.EXPERIENCE_BOTTLE", 64);
             cfg("item-rules.limits.ENCHANTED_GOLDEN_APPLE", 4);
             cfg("talents.battle-sense.duration-seconds", 8);
             cfg("talents.windrunner.velocity-multiplier", 1.25);
             cfg("talents.escape-artist.phase-ticks", 80);
             cfg("talents.escape-artist.cooldown-seconds", 40);
-            cfg("perks.capacity.per-copy", 2);
             Season77.migrateBalance();
+            Season105.migrateBalance();
             SeasonTalentBalance.load();
             Season77.trimCopies();
+            VanillaMenus.migrate();
         }
     }
 
@@ -310,7 +309,6 @@ public final class Season3 {
                 ironUntil.remove(var2x);
                 tenacityUntil.remove(var2x);
                 riposteUntil.remove(var2x);
-                failsafeUntil.remove(var2x);
                 secondUntil.remove(var2x);
                 secondExtra.remove(var2x);
             });
@@ -319,16 +317,13 @@ public final class Season3 {
             reg("entity.EntityDamageByEntityEvent", "MONITOR", true, Season3::blocked);
             reg("entity.EntityRegainHealthEvent", "HIGHEST", true, Season3::heal);
             reg("player.PlayerItemConsumeEvent", "MONITOR", true, Season3::consume);
-            reg("entity.ProjectileLaunchEvent", "MONITOR", true, Season3::launch);
             reg("entity.PotionSplashEvent", "HIGH", true, Season3::splash);
-            reg("player.PlayerItemDamageEvent", "HIGH", true, Season3::itemDamage);
             reg("entity.EntityResurrectEvent", "HIGHEST", false, Season3::resurrect);
             reg("player.PlayerRiptideEvent", "HIGHEST", true, Season3::riptide);
             reg("player.PlayerInteractEvent", "HIGH", false, Season3::interact);
             reg("entity.EntityShootBowEvent", "HIGH", true, Season3::bow);
             reg("entity.EntityPotionEffectEvent", "HIGH", true, Season3::potionChange);
             reg("io.papermc.paper.event.player.PlayerShieldDisableEvent", "HIGH", true, Season3::shieldDisable);
-            reg("player.PlayerFishEvent", "HIGH", true, Season3::fish);
             SeasonMechanics.install();
             MannequinRewards.install();
 
@@ -472,7 +467,7 @@ public final class Season3 {
         double var4 = perCopy(var2);
 
         return switch (var2) {
-            case "fortitude", "endurance", "preservation" -> 1.0 - Math.pow(1.0 - var4, var3);
+            case "fortitude" -> 1.0 - Math.pow(1.0 - var4, var3);
             default -> var3 * var4;
         };
     }
@@ -547,9 +542,7 @@ public final class Season3 {
 
     public static boolean legacyTalent(Object var0, String var1) {
         return has(var0, switch (var1) {
-            case "mace_mastery" -> "rapid_impact";
             case "battle_sense" -> "sixth_sense";
-            case "blacksmith" -> "shulker_crafter";
             case "trailblazer" -> "__removed__";
             case "windrunner", "escape_artist", "flame_rod" -> var1;
             default -> "__removed__";
@@ -562,11 +555,6 @@ public final class Season3 {
                 msg(var0, "§eUpgrade available. Open /spree to choose.");
             }
         }
-    }
-
-    public static int legendaryLevel(Object var0, Object var1) {
-        int var2 = SeasonProgress.level(integer(call(var0, "streak", var1)));
-        return var2 >= 15 ? 7 : (var2 >= 10 ? 5 : (var2 >= 5 ? 3 : 0));
     }
 
     public static String display(int var0) {
@@ -586,7 +574,7 @@ public final class Season3 {
             HashMap var2 = new HashMap((Map)call(var0, "limits"));
             var2.remove(constant("org.bukkit.Material", "WIND_CHARGE"));
 
-            for (String var4 : List.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE", "TIPPED_ARROW")) {
+            for (String var4 : List.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE")) {
                 Object var5 = constant("org.bukkit.Material", var4);
                 var2.put(var5, carryLimit(var1, var5));
             }
@@ -603,15 +591,13 @@ public final class Season3 {
     }
 
     public static boolean ownsCarry(Object var0) {
-        return Set.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE", "WIND_CHARGE", "TIPPED_ARROW")
+        return Set.of("TNT", "COBWEB", "EXPERIENCE_BOTTLE", "TOTEM_OF_UNDYING", "ENCHANTED_GOLDEN_APPLE", "WIND_CHARGE")
             .contains(str(var0));
     }
 
     /** The longest an enchanted golden apple's effects last for this player. */
     static int appleSeconds(Object player) {
-        return has(player, "ambrosia")
-            ? SeasonTalentBalance.i("ambrosia.duration", 1.0, 0.0)
-            : SeasonTalentBalance.i("forbidden_fruit.duration", 1.0, 0.0);
+        return SeasonTalentBalance.i("forbidden_fruit.duration", 1.0, 0.0);
     }
 
     public static int threshold(int var0) {
@@ -620,11 +606,6 @@ public final class Season3 {
 
     public static int legacyLevel(int var0) {
         return var0 >= 15 ? 7 : (var0 >= 10 ? 5 : (var0 >= 5 ? 3 : 0));
-    }
-
-    public static boolean profileTotem(Object var0) {
-        return store != null
-            && profileState(var0).active(SeasonProgress.level(integer(field(var0, "streak")))).contains("undying");
     }
 
     public static boolean allowDrop(Object var0, int var1) {
@@ -650,10 +631,6 @@ public final class Season3 {
 
     public static int craftNext(int var0, int var1) {
         return var0 >= 15 ? var0 : Math.min(15, Math.max(0, var0) + 1);
-    }
-
-    public static double baseHP(int var0, double var1, double var3) {
-        return 2.0 * var1;
     }
 
     public static void refresh(Object var0) {
@@ -695,13 +672,7 @@ public final class Season3 {
                 0.0,
                 "MULTIPLY_SCALAR_1"
             );
-            attr(
-                var0,
-                "SNEAKING_SPEED",
-                "sneak",
-                SeasonTalentBalance.d("swiftness.percent", 0.01, 0.0) * var2.stacks(var5, "swiftness"),
-                "MULTIPLY_SCALAR_1"
-            );
+            attr(var0, "SNEAKING_SPEED", "sneak", 0.0, "MULTIPLY_SCALAR_1");
             double var6 = (has(var0, "fleetfoot") ? 0.0 : 0.0)
                 + (
                     (has(var0, "repulse") || has(var0, "pursuit")) && speedUntil.getOrDefault(uuid(var0), 0L) > var3
@@ -737,11 +708,8 @@ public final class Season3 {
                 call(var0, "setHealth", var13);
             }
 
-            Season11Fix.scale(var0);
             Season12Fleetfoot.refresh(var0);
             Season27Netherite.safeSync(var0);
-            CombatExtensions.refresh(var0);
-            CapacitySync.refreshChanged(var0);
             AftershockMace.sync(var0);
         }
     }
@@ -807,7 +775,6 @@ public final class Season3 {
         attr(var0, "SNEAKING_SPEED", "sneak", 0.0, "MULTIPLY_SCALAR_1");
         attr(var0, "MOVEMENT_SPEED", "speed", 0.0, "ADD_SCALAR");
         attr(var0, "STEP_HEIGHT", "step", 0.0, "ADD_NUMBER");
-        Season11Fix.clearScale(var0);
     }
 
     static Object potionType(String var0) {
@@ -857,11 +824,6 @@ public final class Season3 {
             .contains(var3);
     }
 
-    /** What the Recovery perk leaves of this player's Talent cooldowns. */
-    static double recovery(Object player) {
-        return Math.pow(SeasonTalentBalance.d("recovery.percent", -0.01, 1.0), copies(player, "recovery"));
-    }
-
     static boolean proc(Object var0, String var1, int var2) {
         if (!has(var0, var1)) {
             return false;
@@ -874,7 +836,7 @@ public final class Season3 {
         }
 
         long var6 = Math.round(
-            SeasonProgress.COOLDOWNS.getOrDefault(var1, var2) * 1000 * recovery(var0)
+            SeasonProgress.COOLDOWNS.getOrDefault(var1, var2) * 1000
         );
         var3.cooldowns.put(var1, var4 + var6);
         dirty = true;
@@ -1118,21 +1080,10 @@ public final class Season3 {
 
             Object var8 = maybe(var0, "getDamager");
             if (var8 != null) {
-                String var4 = str(maybe(var8, "getType"));
-                Object var10 = source(var8);
-                if ((var4.equals("TNT") || var4.equals("PRIMED_TNT")) && player(var10) && !has(var10, "unrestrained")) {
-                    cap(var0, SeasonTalentBalance.d("tnt_user.cap", 2.0, 0.0));
-                }
-
                 if (player(var8)
                     && material(held(var8)).equals("MACE")
                     && maybe(call(plugin, "legendaries"), "type", held(var8)) == null) {
-                    if (has(var8, "heavy_impact")) {
-                        mult(var0, SeasonTalentBalance.d("heavy_impact.percent", 0.01, 0.0));
-                    } else {
-                        cap(var0, SeasonTalentBalance.d("mace_wielder.cap", 2.0, 0.0));
-                    }
-
+                    cap(var0, SeasonTalentBalance.d("mace_wielder.cap", 2.0, 0.0));
                     if (has(var8, "aftershock")) {
                         cap(var0, SeasonTalentBalance.d("aftershock.cap", 2.0, 0.0));
                     }
@@ -1211,24 +1162,6 @@ public final class Season3 {
         }
     }
 
-    static void launch(Object var0) {
-        Object var1 = call(var0, "getEntity");
-        if (!str(maybe(var1, "getType")).equals("FISHING_BOBBER") && !str(maybe(var1, "getType")).equals("FISHING_HOOK")) {
-            Object var2 = maybe(var1, "getShooter");
-            if (player(var2)) {
-                int var3 = copies(var2, "velocity");
-                if (var3 > 0) {
-                    Object var4 = call(var1, "getVelocity");
-                    call(
-                        var1,
-                        "setVelocity",
-                        call(var4, "multiply", 1.0 + SeasonTalentBalance.d("velocity.percent", 0.01, 0.0) * var3)
-                    );
-                }
-            }
-        }
-    }
-
     static void splash(Object var0) {
         Object var1 = call(var0, "getPotion");
         Collection var2 = (Collection)call(var1, "getEffects");
@@ -1280,59 +1213,11 @@ public final class Season3 {
                 .contains(var0);
     }
 
-    static void itemDamage(Object var0) {
-        Object var1 = call(var0, "getPlayer");
-        if (has(var1, "eternal_arsenal") && tool(material(call(var0, "getItem")))) {
-            call(var0, "setCancelled", true);
-        }
-    }
-
     static void resurrect(Object var0) {
         Object var1 = call(var0, "getEntity");
         if (player(var1)) {
             if (!has(var1, "undying")) {
                 call(var0, "setCancelled", true);
-            } else {
-                if (yes(call(var0, "isCancelled")) && has(var1, "deaths_defiance") && maybe(var0, "getHand") == null) {
-                    Object var2 = call(var1, "getInventory");
-                    Object[] var3 = (Object[])call(var2, "getStorageContents");
-
-                    for (int var4 = 0; var4 < var3.length; var4++) {
-                        Object var5 = var3[var4];
-                        if (material(var5).equals("TOTEM_OF_UNDYING")) {
-                            int var6 = integer(call(var5, "getAmount"));
-                            if (var6 == 1) {
-                                call(var2, "setItem", var4, null);
-                            } else {
-                                call(var5, "setAmount", var6 - 1);
-                                call(var2, "setItem", var4, var5);
-                            }
-
-                            call(var0, "setCancelled", false);
-                            break;
-                        }
-                    }
-                }
-
-                if (!yes(call(var0, "isCancelled")) && has(var1, "resurrection")) {
-                    ArrayList var7 = new ArrayList();
-
-                    for (Object var9 : (Collection)call(var1, "getActivePotionEffects")) {
-                        if (goodEffect(var9)) {
-                            var7.add(var9);
-                        }
-                    }
-
-                    next(() -> {
-                        if (!yes(call(var1, "isDead"))) {
-                            call(var1, "setHealth", AbilityBalance.resurrectionHealth(attribute(var1, "MAX_HEALTH")));
-
-                            for (Object var3x : AbilityBalance.retainedEffects(var7)) {
-                                call(var1, "addPotionEffect", var3x);
-                            }
-                        }
-                    });
-                }
             }
         }
     }
@@ -1356,16 +1241,12 @@ public final class Season3 {
     static void riptide(Object var0) {
         Object var1 = call(var0, "getPlayer");
         if (!yes(maybe(var0, "isCancelled"))) {
-            if (has(var1, "tidewalker") && state(var1).cooldowns.getOrDefault("riptide", 0L) <= System.currentTimeMillis()) {
-                state(var1)
-                    .cooldowns
-                    .put("riptide", System.currentTimeMillis() + SeasonTalentBalance.j("tidewalker.cooldown", 1000.0, 0.0));
-                dirty = true;
+            if (proc(var1, "tidewalker", 30)) {
                 call(
                     var1,
                     "setCooldown",
                     constant("org.bukkit.Material", "TRIDENT"),
-                    SeasonTalentBalance.i("tidewalker.cooldown", 20.0, 0.0)
+                    SeasonProgress.COOLDOWNS.getOrDefault("tidewalker", 30) * 20
                 );
             } else {
                 maybe(var0, "setCancelled", true);
@@ -1380,7 +1261,7 @@ public final class Season3 {
             String var3 = material(var2);
             if (var3.equals("TRIDENT")
                 && enchant(var2, "riptide")
-                && (!has(var1, "tidewalker") || state(var1).cooldowns.getOrDefault("riptide", 0L) > System.currentTimeMillis())
+                && !ready(var1, "tidewalker")
                 )
              {
                 call(var0, "setCancelled", true);
@@ -1392,9 +1273,9 @@ public final class Season3 {
     static void bow(Object var0) {
         Object var1 = call(var0, "getEntity");
         Object var2 = maybe(var0, "getConsumable");
-        if (player(var1) && material(var2).equals("TIPPED_ARROW") && !has(var1, "toxicologist")) {
+        if (player(var1) && material(var2).equals("TIPPED_ARROW")) {
             call(var0, "setCancelled", true);
-            msg(var1, "Tipped arrows require Toxicologist.");
+            msg(var1, "Tipped arrows are banned.");
         }
     }
 
@@ -1402,19 +1283,10 @@ public final class Season3 {
         Season14Absorption.effectChange(var0);
     }
 
-    /** How long this player's shield stays disabled after Guard Recovery, in ticks. */
-    static int shieldStun(Object player, int ticks) {
-        return shortened(ticks, copies(player, "guard_recovery"));
-    }
-
-    static int shortened(int ticks, int copies) {
-        return Math.max(1, ticks - (int)Math.round(AbilityBalance.perCopy("guard_recovery") * 20.0 * copies));
-    }
-
-    /** How long a shield stays disabled, with the attacker's Sunder and the victim's Guard Recovery. */
+    /** How long a shield stays disabled, with the attacker's Sunder. */
     static int disableTicks(Object victim, Object attacker, int ticks) {
         boolean sunder = player(attacker) && has(attacker, "sunder");
-        return shieldStun(victim, ticks + (sunder ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0));
+        return ticks + (sunder ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0);
     }
 
     /** Starts Tenacity and Pursuit. Called for every shield disable: axes, Breakthrough, Breach Charge and Cart Breach. */
@@ -1478,23 +1350,6 @@ public final class Season3 {
         }
     }
 
-    static void fish(Object var0) {
-        Object var1 = call(var0, "getPlayer");
-        String var2 = str(call(var0, "getState"));
-        Object var3 = call(var0, "getHook");
-        if (var2.equals("FISHING")) {
-            int var4 = copies(var1, "velocity");
-            if (var4 > 0) {
-                Object var5 = call(var3, "getVelocity");
-                call(
-                    var3,
-                    "setVelocity",
-                    call(var5, "multiply", 1.0 + SeasonTalentBalance.d("velocity.percent", 0.01, 0.0) * var4)
-                );
-            }
-        }
-    }
-
     static Object icon(String var0, String var1, String var2, List<String> var3, int var4) {
         Object var5;
         try {
@@ -1542,11 +1397,8 @@ public final class Season3 {
         };
     }
 
-    static Object option(String var0, String var1, int var2) {
-        return option(var0, var1, var2, "");
-    }
-
-    static Object option(String var0, String var1, int var2, String cooldownLine) {
+    /** Empty extra lines are left out. */
+    static Object option(String var0, String var1, int var2, String... extraLines) {
         SeasonProgress.Option var3 = SeasonProgress.OPTIONS.get(var0);
         if (var3 == null) {
             return icon("profile", "§7No selection", "PAPER", List.of(var1), 1);
@@ -1566,8 +1418,10 @@ public final class Season3 {
             var5.add((var4.endsWith("_inactive") ? "§7" : (var4.endsWith("_selected") ? "§a" : "§e")) + var1);
         }
 
-        if (!cooldownLine.isEmpty()) {
-            var5.add(cooldownLine);
+        for (String line : extraLines) {
+            if (!line.isEmpty()) {
+                var5.add(line);
+            }
         }
 
         return icon(
@@ -1621,7 +1475,7 @@ public final class Season3 {
 
     static Season3.Menu menu(Object var0, String var1, int var2, String var3, List<String> var4) {
         boolean var5 = SeasonUI.packed(var0);
-        boolean var6 = var5 && yes(call(config(), "getBoolean", "season3.custom-menu-backgrounds", true));
+        boolean var6 = var5 && yes(call(config(), "getBoolean", VanillaMenus.SETTING, false));
         String var7 = SeasonUI.title((var6 ? SeasonUI.choiceLabels(var4) : "") + var1, var2, var3, var6);
         Object var8 = stat("org.bukkit.Bukkit", "createInventory", null, var2, var7);
         return new Season3.Menu(var8, new HashMap<>(), var5);
@@ -1710,6 +1564,10 @@ public final class Season3 {
                     var10002, var10003, "§7Next major: §f" + Season25.nextMajorLabel(var2, var1), "§7Pending: §f" + var3
                 )
             );
+            if (UpgradePool.running()) {
+                var8.add("§7Upgrade pool changes in: §f" + UpgradePool.remaining());
+            }
+
             if (CleanCommands.frozen()) {
                 var8.add("§bSpree frozen: " + str(call(call(plugin, "events"), "freezeRemainingText")));
             }
@@ -1843,9 +1701,7 @@ public final class Season3 {
                     } else if (var2.inherited.contains(var16)) {
                         var18 = var4.contains(var16) ? "Inherited | Active" : "Inherited | Inactive";
                     } else {
-                        int var24 = var2.majors
-                            .entrySet()
-                            .stream()
+                        int var24 = java.util.stream.Stream.concat(var2.majors.entrySet().stream(), var2.parked.entrySet().stream())
                             .filter(var1x -> var1x.getValue().equals(var16))
                             .mapToInt(Entry::getKey)
                             .findFirst()
@@ -1853,11 +1709,18 @@ public final class Season3 {
                         var18 = (var4.contains(var16) ? "Active" : "Inactive") + " | Spree " + var24;
                     }
 
+                    String poolLine = UpgradePool.line(var16);
                     String swapLine = UpgradeSwap.buildLine(var2, var3, var16);
                     slot(
                         var9,
                         var13 + var15,
-                        option(var16, var18, var19, swapLine.isEmpty() ? var4.contains(var16) ? TalentStatus.menuLine(var0, var16) : "" : swapLine),
+                        option(
+                            var16,
+                            var18,
+                            var19,
+                            swapLine.isEmpty() ? var4.contains(var16) ? TalentStatus.menuLine(var0, var16) : "" : swapLine,
+                            poolLine
+                        ),
                         swapLine.isEmpty() ? null : () -> UpgradeSwap.open(var0, var16, var8)
                     );
                 }
@@ -1902,7 +1765,7 @@ public final class Season3 {
 
                         if (!var1.skipExhausted(var2, var3)) {
                             String var4 = var1.kinds.get(var3);
-                            if (var4 == null) {
+                            if (var4 == null || var3 == 0 && !var4.equals("V")) {
                                 category(var0, var3, false);
                             } else {
                                 rollMenu(var0, "m" + var3, var4, var3, false);
@@ -1923,6 +1786,18 @@ public final class Season3 {
     static void category(Object var0, int var1, boolean var2) {
         SeasonProgress.State var3 = state(var0);
         int var4 = levelOf(var0);
+        if (var1 == 0 && !var3.eligible("V", var4, 0).isEmpty()) {
+            // The upgrade at 0 Spree is always a Privilege.
+            if (var2) {
+                var3.reforgeKind = "V";
+            } else {
+                var3.kinds.put(0, "V");
+            }
+
+            rollMenu(var0, var2 ? "rm0" : "m0", "V", 0, var2);
+            return;
+        }
+
         Season3.Menu var5 = menu(var0, "Choose a category | " + var1, 27, "category");
         String[] var6 = new String[]{"I", "T", "V"};
         String[] var7 = new String[]{"AMETHYST_SHARD", "BLAZE_POWDER", "TRIPWIRE_HOOK"};
@@ -1993,7 +1868,7 @@ public final class Season3 {
 
                 for (int var10 = 0; var10 < var7.size(); var10++) {
                     String var11 = (String)var7.get(var10);
-                    slot(var8, (Integer)var9.get(var10), option(var11, "Click to select", 1), () -> {
+                    slot(var8, (Integer)var9.get(var10), option(var11, "Click to select", 1, UpgradePool.line(var11)), () -> {
                         if (!var4 && SeasonLaunch.majorLocked(var3)) {
                             msg(var0, SeasonLaunch.majorLockedText());
                         } else if (!var5.choose(var1, var2, levelOf(var0), var3, var11)) {
@@ -2123,7 +1998,7 @@ public final class Season3 {
                 msg(var0, "Regain Spree " + var2 + " to finish your reforge.");
                 open(var0);
             } else {
-                if (var1.reforgeKind.equals("?")) {
+                if (var1.reforgeKind.equals("?") || var2 == 0 && !var1.reforgeKind.equals("V")) {
                     category(var0, var2, true);
                 } else {
                     rollMenu(var0, (var1.reforgeKind.equals("P") ? "rp" : "rm") + var2, var1.reforgeKind, var2, true);
@@ -2134,77 +2009,6 @@ public final class Season3 {
 
     static void rebirth(Object var0, LinkedHashSet<String> var1) {
         msg(var0, "Rebirth has been removed from progression.");
-    }
-
-    public static int capacityBonus(Object var0) {
-        return CapacitySync.bonus(var0);
-    }
-
-    public static void capacityClick(Object var0, Object var1) {
-        if (!yes(call(var1, "isCancelled")) && str(call(var1, "getClick")).equals("SHIFT_RIGHT")) {
-            Object var2 = call(var1, "getWhoClicked");
-            if (player(var2) && capacityBonus(var2) > 0) {
-                Object var3 = call(var1, "getView");
-                Object var4 = call(var3, "getTopInventory");
-                Object var5 = call(var1, "getClickedInventory");
-                if (var5 != null
-                    && var5.equals(var4)
-                    && Set.of("CHEST", "BARREL", "SHULKER_BOX", "ENDER_CHEST", "HOPPER", "DISPENSER", "DROPPER")
-                        .contains(str(call(var4, "getType")))) {
-                    Object var6 = call(var1, "getCurrentItem");
-                    if (var6 != null && integer(call(call(var6, "getType"), "getMaxStackSize")) > 1) {
-                        Object var7 = call(plugin, "streaks");
-                        if (!yes(call(var7, "isSpreeItem", var6))
-                            && !yes(maybe(call(plugin, "fate"), "isSigil", var6))
-                            && !yes(maybe(call(plugin, "legendaries"), "isLegendary", var6))) {
-                            int var8 = integer(call(var6, "getAmount"));
-                            Object var9 = call(var6, "getType");
-                            Object var10 = call(var2, "getInventory");
-                            int var11 = carryLimit(var2, var9);
-                            if (var11 >= 0) {
-                                int var12 = 0;
-
-                                for (Object var16 : (Object[])call(var10, "getContents")) {
-                                    if (CarryPolicy.sameLimit((ItemStack)var16, (ItemStack)var6)) {
-                                        var12 += integer(call(var16, "getAmount"));
-                                    }
-                                }
-
-                                var8 = Math.min(var8, Math.max(0, var11 - var12));
-                            }
-
-                            call(var1, "setCancelled", true);
-                            if (var8 > 0) {
-                                Object var19 = call(var0, "season3Adjusted", var6, capacityBonus(var2));
-                                if (var19 == null) {
-                                    var19 = call(var6, "clone");
-                                }
-
-                                call(var19, "setAmount", var8);
-                                Object var20 = Array.newInstance(type("org.bukkit.inventory.ItemStack"), 1);
-                                Array.set(var20, 0, var19);
-                                Map var21 = (Map)call(var10, "addItem", var20);
-                                int var22 = 0;
-
-                                for (Object var17 : var21.values()) {
-                                    var22 += integer(call(var17, "getAmount"));
-                                }
-
-                                int var24 = var8 - var22;
-                                int var25 = integer(call(var6, "getAmount")) - var24;
-                                if (var25 <= 0) {
-                                    call(var1, "setCurrentItem", (Object) null);
-                                } else {
-                                    Object var18 = call(var6, "clone");
-                                    call(var18, "setAmount", var25);
-                                    call(var1, "setCurrentItem", var18);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     public static Object adminUnavailable() {

@@ -25,7 +25,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
@@ -87,33 +86,6 @@ public final class InventoryController {
     public Map<CarryPolicy.Kind, Long> counts(Player player) {
         return ((CarryPolicy)Season3.policy(this.policy, player))
             .count(this.slots(player).stream().map(slot -> slot.read().get()).toList());
-    }
-
-    public Map<CarryPolicy.Kind, Long> countsWithCursor(Player player, ItemStack cursor) {
-        List<ItemStack> items = new ArrayList<>(Arrays.asList(player.getInventory().getContents()));
-        items.add(cursor);
-        Inventory top = player.getOpenInventory().getTopInventory();
-        if (top != null && top.getType() == InventoryType.CRAFTING) {
-            for (int slot = 1; slot < top.getSize(); slot++) {
-                items.add(top.getItem(slot));
-            }
-        }
-
-        return ((CarryPolicy)Season3.policy(this.policy, player)).count(items);
-    }
-
-    public static boolean isCarriedSlot(InventoryView view, int rawSlot) {
-        if (rawSlot < 0) {
-            return false;
-        }
-
-        Inventory inventory = view.getInventory(rawSlot);
-        return inventory instanceof PlayerInventory
-            ? true
-            : inventory != null
-                && inventory == view.getTopInventory()
-                && inventory.getType() == InventoryType.CRAFTING
-                && rawSlot > 0;
     }
 
     public boolean audit(Player player) {
@@ -365,9 +337,7 @@ public final class InventoryController {
                 + limits.getOrDefault(Material.COBWEB, 0)
                 + " cobwebs, "
                 + limits.getOrDefault(Material.EXPERIENCE_BOTTLE, 0)
-                + " XP bottles, "
-                + limits.getOrDefault(Material.TIPPED_ARROW, 0)
-                + " of each tipped arrow type, no wind charge limit",
+                + " XP bottles, no wind charge limit",
             limits
         );
     }

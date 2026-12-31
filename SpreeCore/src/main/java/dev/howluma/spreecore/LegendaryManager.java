@@ -3,25 +3,19 @@ package dev.howluma.spreecore;
 import dev.howluma.spreecore.expansion.CreativeInventoryFix;
 import dev.howluma.spreecore.expansion.LegendaryExpansion;
 import dev.howluma.spreecore.expansion.UnifiedLegendaryLore;
-import java.util.ArrayDeque;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
-import org.bukkit.World;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
@@ -33,7 +27,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
@@ -373,68 +366,6 @@ public final class LegendaryManager implements Listener {
     }
 
     private void activateAquafier(Player var1, LegendaryType var2) {
-    }
-
-    private Block nearestWater(Location center, int radius) {
-        World world = center.getWorld();
-        int cx = center.getBlockX();
-        int cy = center.getBlockY();
-        int cz = center.getBlockZ();
-        Block best = null;
-        double bestD = Double.MAX_VALUE;
-        int r = Math.max(1, Math.min(12, radius));
-
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dy = -r; dy <= r; dy++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    double dist = dx * dx + dy * dy + dz * dz;
-                    if (!(dist > r * r) && !(dist >= bestD)) {
-                        int y = cy + dy;
-                        if (y >= world.getMinHeight() && y < world.getMaxHeight()) {
-                            Block block = world.getBlockAt(cx + dx, y, cz + dz);
-                            if (block.getType() == Material.WATER) {
-                                best = block;
-                                bestD = dist;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        return best;
-    }
-
-    private int sponge(Player player, Block origin, int max) {
-        Queue<Block> queue = new ArrayDeque<>();
-        Set<String> visited = new HashSet<>();
-        queue.add(origin);
-        int taken = 0;
-
-        while (!queue.isEmpty() && taken < Math.max(1, Math.min(200, max))) {
-            Block b = queue.remove();
-            String key = b.getX() + "," + b.getY() + "," + b.getZ();
-            if (visited.add(key)
-                && Math.abs(b.getX() - origin.getX()) <= 4
-                && Math.abs(b.getY() - origin.getY()) <= 4
-                && Math.abs(b.getZ() - origin.getZ()) <= 4
-                && b.getType() == Material.WATER) {
-                BlockBreakEvent check = new BlockBreakEvent(b, player);
-                Bukkit.getPluginManager().callEvent(check);
-                if (!check.isCancelled()) {
-                    b.setType(Material.AIR, false);
-                    taken++;
-
-                    for (BlockFace face : List.of(
-                        BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN
-                    )) {
-                        queue.add(b.getRelative(face));
-                    }
-                }
-            }
-        }
-
-        return taken;
     }
 
     private void activateDarkheart(Player p, LegendaryType t) {

@@ -44,18 +44,6 @@ public final class BloodstormEcho1847 {
         return (ThreadLocal<Boolean>)var0.get(null);
     }
 
-    private static boolean teammates(Object var0, Object var1) {
-        try {
-            Object var2 = call(var0, "getScoreboard");
-            Object var3 = call(var2, "getEntryTeam", call(var0, "getName"));
-            return var3 == null
-                ? false
-                : yes(call(var3, "hasEntry", call(var1, "getName"))) && !yes(call(var3, "allowFriendlyFire"));
-        } catch (Throwable var4) {
-            return false;
-        }
-    }
-
     private static void effect(Object var0, Object var1) {
         CrimsonThreadBridge.dustBurst(var1, 16);
         CrimsonThreadBridge.dustBurst(var0, 5);

@@ -43,7 +43,14 @@ final class DeathPenalty {
     }
 
     static int owned(SeasonProgress.State state) {
-        return state.perks.size() + (int)state.majors.values().stream().filter(id -> !EXHAUSTED.equals(id)).count();
+        return state.perks.size() + majorSlots(state).size();
+    }
+
+    /** Slots with a major upgrade, also when it is out of the cycle and has no replacement yet. */
+    private static List<Integer> majorSlots(SeasonProgress.State state) {
+        TreeMap<Integer, String> slots = new TreeMap<>(state.parked);
+        slots.putAll(state.majors);
+        return slots.entrySet().stream().filter(entry -> !EXHAUSTED.equals(entry.getValue())).map(Map.Entry::getKey).toList();
     }
 
     /** Removes a random half, rounded down. An upgrade goes only after the ones that need it, so none is left useless. */
@@ -52,16 +59,17 @@ final class DeathPenalty {
         int open = 0;
         for (int left = owned(state) / 2; left > 0; left--) {
             List<Integer> perks = new ArrayList<>(state.perks.keySet());
-            List<Integer> majors = state.majors
-                .entrySet()
+            List<Integer> majors = majorSlots(state)
                 .stream()
-                .filter(entry -> !EXHAUSTED.equals(entry.getValue()) && state.removable(entry.getValue()))
-                .map(Map.Entry::getKey)
+                .filter(slot -> java.util.stream.Stream.of(state.majors.get(slot), state.parked.get(slot)).allMatch(id -> id == null || state.removable(id)))
                 .toList();
             int pick = random.nextInt(perks.size() + majors.size());
             boolean perk = pick < perks.size();
             int slot = perk ? perks.get(pick) : majors.get(pick - perks.size());
-            lost.merge(clear(state, perk, slot), 1, Integer::sum);
+            for (String id : clear(state, perk, slot)) {
+                lost.merge(id, 1, Integer::sum);
+            }
+
             if (slot <= level) {
                 open++;
             }
@@ -76,12 +84,19 @@ final class DeathPenalty {
     }
 
     /** Empties a slot completely, so that it gets a new category and new options. */
-    private static String clear(SeasonProgress.State state, boolean perk, int slot) {
+    private static List<String> clear(SeasonProgress.State state, boolean perk, int slot) {
         TreeMap<Integer, String> slots = perk ? state.perks : state.majors;
-        String id = slots.remove(slot);
+        List<String> ids = new ArrayList<>();
+        if (slots.containsKey(slot)) {
+            ids.add(slots.remove(slot));
+        }
+
         state.offers.remove((perk ? "p" : "m") + slot);
         if (!perk) {
             state.kinds.remove(slot);
+            if (state.parked.containsKey(slot)) {
+                ids.add(state.parked.remove(slot));
+            }
         }
 
         // An unfinished Fate Sigil reroll of this slot is replaced by the new selection.
@@ -92,7 +107,7 @@ final class DeathPenalty {
             }
         }
 
-        return id;
+        return ids;
     }
 
     static void death(Player player, PlayerDataStore.Profile profile, FileConfiguration config, boolean byPlayer) {

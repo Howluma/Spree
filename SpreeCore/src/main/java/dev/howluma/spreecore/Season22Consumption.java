@@ -41,7 +41,7 @@ final class Season22Consumption {
         return Season3.yes(Season3.maybe(var0, "hasActiveItem"));
     }
 
-    static float duration(float var0, int var1, boolean var2) {
+    static float duration(float var0, boolean var2) {
         return Float.isFinite(var0) && !(var0 <= 0.05F)
             ? Math.max(
                 0.05F,
@@ -49,7 +49,6 @@ final class Season22Consumption {
                     var0
                         / (
                             1.0
-                                + SeasonTalentBalance.d("consumption.percent", 0.01, 0.0) * Math.max(0, var1)
                                 + (var2 ? SeasonTalentBalance.d("emergency_rations.speed", 0.01, 0.0) : 0.0)
                         )
                 )
@@ -96,7 +95,6 @@ final class Season22Consumption {
         boolean var1 = using(var0);
         String var2 = var1 ? Season3.str(Season3.maybe(var0, "getActiveItemHand")) : "";
         if (!var1 || var2.equals("HAND") || var2.equals("OFF_HAND")) {
-            int var3 = Season3.copies(var0, "consumption");
             boolean var4 = Season3.num(Season3.maybe(var0, "getHealth"))
                     < SeasonTalentBalance.d("emergency_rations.threshold", 2.0, 0.0)
                 && Season3.ready(var0, "emergency_rations");
@@ -120,7 +118,7 @@ final class Season22Consumption {
                                     }
                                 } else {
                                     float var16 = var14 == null ? var15 : var14.base;
-                                    float var17 = duration(var16, var3, var4);
+                                    float var17 = duration(var16, var4);
                                     if (close(var16, var17)) {
                                         if (var14 != null) {
                                             Object var18 = SeasonMechanics.cloneOf(var11);

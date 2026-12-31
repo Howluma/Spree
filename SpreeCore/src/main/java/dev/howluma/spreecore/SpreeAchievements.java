@@ -74,6 +74,9 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class SpreeAchievements implements Listener {
+    private static final List<String> MOVEMENT = List.of(
+        "lancer", "tidewalker", "gust_chain", "shield_bash", "grapple", "windrunner", "escape_artist"
+    );
     private static SpreeAchievements live;
     private final SpreeCorePlugin core;
     private final boolean allowPractice;
@@ -401,9 +404,6 @@ public final class SpreeAchievements implements Listener {
                     case "V":
                         var7++;
                         this.award(var1, "completionist", var9);
-                        if (!var10.prerequisite().isEmpty()) {
-                            this.earn(var1, "upgrade");
-                        }
                 }
             }
         }
@@ -432,11 +432,7 @@ public final class SpreeAchievements implements Listener {
             this.earn(var1, "jack");
         }
 
-        if (var4.containsAll(List.of("tnt_user", "ricochet"))) {
-            this.earn(var1, "demo");
-        }
-
-        if (var4.containsAll(List.of("gust_chain", "tidewalker", "lancer"))) {
+        if (MOVEMENT.stream().filter(var4::contains).count() >= 3) {
             this.earn(var1, "agile");
         }
 
@@ -570,12 +566,6 @@ public final class SpreeAchievements implements Listener {
                 live.paidKills.put(var0, new SpreeAchievements.Kill(var1, live.level(var1), var2));
             }
         });
-    }
-
-    public static void wall(Object var0, boolean var1, boolean var2) {
-        if (live != null && (var1 || var2) && var0 instanceof TNTPrimed var3) {
-            guard("wall bounce", () -> set(var3, "wall", 1));
-        }
     }
 
     private SpreeAchievements.Combat combat(Player var1) {
@@ -920,10 +910,6 @@ public final class SpreeAchievements implements Listener {
 
         if (var4 instanceof TNTPrimed var10) {
             this.earn(var1, "short_fuse");
-            if (num(var10, "wall") == 1) {
-                this.earn(var1, "bank");
-            }
-
             if (get(var10, "reeled").equals(var5)) {
                 this.earn(var1, "delivery");
                 if (num(var10, "air") == 1 && distant(var10, var2, 40)) {

@@ -4,7 +4,7 @@ import java.util.Set;
 
 /** Upgrades replaced since 3.61. Their owners get that choice back instead of a different upgrade they did not pick. */
 final class Season61 {
-    static final Set<String> REPLACED = Set.of("adrenaline", "chainbreaker", "portable_cache", "silkstride");
+    static final Set<String> REPLACED = Set.of("concussion", "adrenaline", "chainbreaker", "portable_cache", "silkstride");
 
     private Season61() {
     }

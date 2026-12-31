@@ -23,14 +23,6 @@ public final class CombatMath {
         }
     }
 
-    public static double minecartCapHealthPoints(int victimStreak, double baseHearts, double heartsPerStreak) {
-        if (Double.isFinite(baseHearts) && Double.isFinite(heartsPerStreak) && !(baseHearts < 0.0) && !(heartsPerStreak < 0.0)) {
-            return 2.0 * (baseHearts + Math.max(0, victimStreak) * heartsPerStreak);
-        } else {
-            throw new IllegalArgumentException("Heart caps must be finite and non-negative");
-        }
-    }
-
     public static double capRawDamage(double rawDamage, double maxFinalDamage, DoubleUnaryOperator finalDamageAtRaw) {
         if (Double.isFinite(rawDamage)
             && Double.isFinite(maxFinalDamage)

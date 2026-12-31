@@ -55,13 +55,32 @@ display:
       '12': '&c'
       '15': '&d'
 season3:
-  custom-menu-backgrounds: true
+  # true brings back the blue menu background of the resource pack. The icons are the same either way.
+  custom-menu-backgrounds: false
   force-menu-backgrounds: false
   # Lets players trade an upgrade saved at a Spree they lost for one that is active now (Your Build menu).
   upgrade-swaps:
     enabled: true
     # Seconds both players wait after a hit before they can swap. 0 allows swaps during fights.
     combat-seconds: 10
+  # Only some Infusions and Talents are in use each cycle, and nobody can choose the others. The ones that
+  # sat out go in first. Players whose upgrade leaves the cycle pick a replacement from 3 new options.
+  # /spreeadmin rotation shows this cycle and the next one, and can start the next one now.
+  rotation:
+    enabled: true
+    # Days in a cycle. A new length counts from the next cycle on.
+    days: 7
+    infusions: 15
+    talents: 15
+    # temporary: the old upgrade comes back when it is in the cycle again, and the replacement goes.
+    # permanent: the old upgrade is gone. none: no replacement, the old upgrade is off until it is back.
+    replacement: temporary
+    # The upgrades of the first cycle. Use ids from /spreeadmin catalog. Changes apply while the first
+    # cycle runs. Missing ones are filled in at random. airburst is Breach Charge, rebound is Blastlift.
+    first-cycle: [fleetfoot, regeneration, overflow, resolve, flowstate, replenishment, windrunner,
+      onslaught, executioner, sunder, sixth_sense, reflex, weaver, invigorated, mastery,
+      combo_breaker, bloodlust, momentum, riposte, second_wind, iron_will, escape_artist, interruption,
+      armorer, lancer, shield_bash, concussive_blow, pursuit, gust_chain, rearm]
 fate-sigil:
   display-name: '&9&lFate Sigil'
   recipe:
@@ -97,8 +116,6 @@ item-rules:
     TNT: 128
     EXPERIENCE_BOTTLE: 64
     ENCHANTED_GOLDEN_APPLE: 4
-    # Of each potion type
-    TIPPED_ARROW: 16
   count-contained-items: true
   scan-interval-ticks: 20
   notification-cooldown-seconds: 3
@@ -122,11 +139,9 @@ enchanting:
   - thorns
   - blast_protection
   - projectile_protection
-  - lunge
   - knockback
   - bane_of_arthropods
   - smite
-  - punch
   # Highest level the table gives. Enchantments that are not listed use their vanilla maximum.
   max-levels:
     protection: 3
@@ -164,8 +179,6 @@ enchanting:
     fire_protection: 1
 perks:
   enabled: true
-  capacity:
-    per-copy: 2
 talents:
   feedback:
     enabled: true
@@ -177,8 +190,6 @@ talents:
     cooldown-display: true
     negative-effects: true
     passive-interval-ms: 2500
-  defense:
-    shared-cooldown-seconds: 10
   battle-sense:
     duration-seconds: 8
   windrunner:
@@ -205,6 +216,11 @@ combat:
     # Permit the immediate same-attacker melee follow-up after a shield disable.
     enabled: false
     followup-delay-ticks: 5
+  spear:
+    # The most damage one spear hit deals to a player, in hearts.
+    damage-cap-hearts: 3.0
+    # Durability each armor piece loses per spear hit.
+    armor-wear-per-hit: 1
   mace:
     enabled: true
     player-damage-multiplier: 1.0
@@ -465,22 +481,14 @@ legendary:
       maelstrom-cooldown-seconds: 45
       maelstrom-absorb-water: true
       cooldown-seconds: 60
-      absorb-search-radius: 8
-      absorb-blocks-max: 65
-      active-seconds: 15
-      speed-level: 3
       active-damage-multiplier: 1.2
       combo-window-seconds: 2
-      combo-hit-count: 4
-      drowning-damage-hearts: 3.5
     darkheart:
       cooldown-seconds: 15
       dash-ticks: 6
       dash-speed: 0.9
       dash-radius: 1.8
       dash-damage-hearts: 3.5
-      lifedrain-hits: 4
-      lifedrain-hearts: 2
     hailstorm:
       cooldown-seconds: 30
       arm-seconds: 30

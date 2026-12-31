@@ -325,10 +325,6 @@ public final class TundraMotionFix {
         return var1 != null && var1.expires > System.currentTimeMillis();
     }
 
-    public static double legacyAirSlow(Object var0) {
-        return 0.0;
-    }
-
     public static void afterTundraHit(Object var0, Object var1, Object var2) {
         if (isPlayer(var2)) {
             try {

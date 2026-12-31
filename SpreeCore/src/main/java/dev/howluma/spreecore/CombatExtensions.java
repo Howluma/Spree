@@ -29,7 +29,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.WindCharge;
-import org.bukkit.entity.minecart.ExplosiveMinecart;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -37,11 +36,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
-import org.bukkit.event.entity.EntityPotionEffectEvent;
-import org.bukkit.event.entity.EntityShootBowEvent;
-import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
@@ -62,8 +57,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
@@ -74,29 +67,11 @@ public final class CombatExtensions implements Listener {
     private final Map<UUID, Long> gust = new HashMap<>();
     private final Map<UUID, Integer> grappleUntil = new HashMap<>();
     private final Map<UUID, CombatExtensions.Wear> wear = new HashMap<>();
-    private final Map<UUID, CombatExtensions.Charge> charges = new HashMap<>();
     private final Map<UUID, CombatExtensions.Dash> dashes = new HashMap<>();
     private final Map<UUID, Long> crippled = new HashMap<>();
     private final Set<UUID> bashSource = new HashSet<>();
-    private final Set<UUID> potionReentry = new HashSet<>();
     private int ticks;
-    private static final NamespacedKey BOW_SHOT = new NamespacedKey("spreecore", "ballistic_bow_shot");
     private static final NamespacedKey GUST_PRIME = new NamespacedKey("spreecore", "gust_prime");
-    private static final NamespacedKey BALLISTIC = new NamespacedKey("spreecore", "ballistic_cart");
-    private static final Set<String> HARMFUL = Set.of(
-        "slowness",
-        "mining_fatigue",
-        "instant_damage",
-        "nausea",
-        "blindness",
-        "hunger",
-        "weakness",
-        "poison",
-        "wither",
-        "levitation",
-        "darkness",
-        "unluck"
-    );
 
     private CombatExtensions(JavaPlugin var1) {
         this.plugin = var1;
@@ -150,10 +125,6 @@ public final class CombatExtensions implements Listener {
 
     static boolean validAbility(Player var0, String var1) {
         return combat(var0) && has(var0, var1);
-    }
-
-    static boolean isExplosion(EntityDamageEvent var0) {
-        return var0.getCause() == DamageCause.ENTITY_EXPLOSION || var0.getCause() == DamageCause.BLOCK_EXPLOSION;
     }
 
     static void attr(Player var0, String var1, String var2, double var3, String var5) {
@@ -259,12 +230,8 @@ public final class CombatExtensions implements Listener {
                 var10 *= 1.0 - reduction(var2);
             }
 
-            if (isExplosion(var1)) {
-                var10 *= Math.pow(1.0 - frac("blast_guard.percent"), copies(var2, "blast_guard"));
-            }
-
             scaleFinal(var1, var10 * TntSelfDamage.multiplier(var1));
-            SpearMastery.apply(var1);
+            SpearCap.apply(var1);
             Season3.survive(var1);
         }
     }
@@ -293,22 +260,6 @@ public final class CombatExtensions implements Listener {
     /** The share of a blocked TNT minecart blast that still hurts: 0 unless Cart Breach triggers. */
     static double cartBreach(EntityDamageEvent event) {
         return event.getEntity() instanceof Player victim && breach(event, victim, "cart_breach", 40) ? frac("cart_breach.through") : 0.0;
-    }
-
-    /**
-     * Piercing: melee hits remove more absorption than they normally would. Only the absorption that is left after
-     * the hit is taken, so the bonus never reaches normal health and never changes armor wear.
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void piercing(EntityDamageByEntityEvent event) {
-        if (event.getEntity() instanceof Player victim && ordinaryHit(event, victim) && event.isApplicable(DamageModifier.ABSORPTION)) {
-            int copies = copies((Player)event.getDamager(), "piercing");
-            double absorbed = -event.getDamage(DamageModifier.ABSORPTION);
-            double left = victim.getAbsorptionAmount() - absorbed;
-            if (copies > 0 && absorbed > 0.0 && left > 0.0) {
-                victim.setAbsorptionAmount(absorbed + Math.max(0.0, left - absorbed * frac("piercing.percent") * copies));
-            }
-        }
     }
 
     /** True for a direct melee hit on an enemy player with an ordinary weapon, not a bash or indirect hit. */
@@ -403,30 +354,6 @@ public final class CombatExtensions implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void critical(EntityDamageByEntityEvent var1) {
-        Entity var3;
-        if (var1.getCause() == DamageCause.ENTITY_ATTACK && (var3 = var1.getDamager()) instanceof Player) {
-            Player var2 = (Player)var3;
-            Entity var5;
-            if ((var5 = var1.getEntity()) instanceof Player) {
-                Player var4 = (Player)var5;
-                if (enemy(var2, var4) && !bashAttack(var1)) {
-                    int var6 = copies(var2, "precision");
-                    if (var6 > 0
-                        && Season3.ordinary(var2, var2.getInventory().getItemInMainHand())
-                        && SeasonMechanics.critical(var2)
-                        && !var2.hasPotionEffect(PotionEffectType.BLINDNESS)
-                        && !var2.isSwimming()) {
-                        var1.setDamage(var1.getDamage() * (1.0 + frac("precision.percent") * var6));
-                    }
-
-                    return;
-                }
-            }
-        }
-    }
-
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void recordWear(EntityDamageByEntityEvent var1) {
         Entity var3;
@@ -480,59 +407,467 @@ public final class CombatExtensions implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void potion(EntityPotionEffectEvent var1) {
-        Entity var3;
+    public void blastlift(EntityKnockbackByEntityEvent var1) {
+        LivingEntity var3;
         if ((var3 = var1.getEntity()) instanceof Player) {
             Player var2 = (Player)var3;
-            if (!this.potionReentry.contains(var2.getUniqueId())
-                && var1.getNewEffect() != null
-                && (var1.isOverride() || var1.getOldEffect() == null)) {
-                PotionEffect var4 = var1.getNewEffect();
-                if (var4.getDuration() > 1 && HARMFUL.contains(var4.getType().getKey().getKey()) && !var4.getType().isInstant()
-                    )
-                 {
-                    int var5 = copies(var2, "resilience");
-                    if (var5 <= 0) {
-                        return;
-                    }
-
-                    int var6 = Math.max(
-                        1, (int)Math.round(var4.getDuration() * Math.pow(1.0 - frac("resilience.percent"), var5))
+            if (has(var2, "rebound")
+                && var1.getCause() == KnockbackCause.EXPLOSION
+                && SeasonMechanics.isTnt(var1.getSourceEntity())) {
+                if (SeasonMechanics.owner(var1.getSourceEntity()) instanceof Player var5
+                    && var2.getUniqueId().equals(var5.getUniqueId())) {
+                    Vector var6 = var2.getVelocity();
+                    var1.setFinalKnockback(
+                        var6.clone().add(var1.getFinalKnockback().subtract(var6).multiply(1.0 + frac("rebound.propulsion")))
                     );
-                    if (var6 >= var4.getDuration()) {
-                        return;
-                    }
-
-                    var1.setCancelled(true);
-                    Bukkit.getScheduler()
-                        .runTask(
-                            this.plugin,
-                            () -> {
-                                if (combat(var2)) {
-                                    this.potionReentry.add(var2.getUniqueId());
-
-                                    try {
-                                        var2.addPotionEffect(
-                                            new PotionEffect(
-                                                var4.getType(),
-                                                var6,
-                                                var4.getAmplifier(),
-                                                var4.isAmbient(),
-                                                var4.hasParticles(),
-                                                var4.hasIcon()
-                                            )
-                                        );
-                                    } finally {
-                                        this.potionReentry.remove(var2.getUniqueId());
-                                    }
-                                }
-                            }
-                        );
-                    return;
+                    SeasonVisuals.infusion(var2, "rebound");
                 }
 
                 return;
             }
+        }
+    }
+
+    public static boolean grapple(Object var0) {
+        if (instance != null && var0 instanceof PlayerFishEvent var1 && !var1.isCancelled()) {
+            Player var2 = var1.getPlayer();
+            if (!validAbility(var2, "grapple")
+                || !var2.isSneaking()
+                || var2.isDead()
+                || var2.isInsideVehicle()
+                || var2.isFlying()
+                || var2.isGliding()
+                || var1.getCaught() != null
+                || var1.getHook().getHookedEntity() != null) {
+                return false;
+            } else if (!Set.of(State.IN_GROUND, State.REEL_IN, State.FAILED_ATTEMPT).contains(var1.getState())) {
+                return false;
+            } else {
+                Location var3 = var2.getLocation();
+                Location var4 = var1.getHook().getLocation();
+                if (grappleVelocity(var2, var3, var4) != null && Season3.ready(var2, "grapple")) {
+                    CombatExtensions var5 = instance;
+                    Bukkit.getScheduler()
+                        .runTask(
+                            var5.plugin,
+                            () -> {
+                                if (instance == var5
+                                    && !var1.isCancelled()
+                                    && validAbility(var2, "grapple")
+                                    && !var2.isDead()
+                                    && !var2.isInsideVehicle()
+                                    && !var2.isFlying()
+                                    && !var2.isGliding()
+                                    && var2.getWorld() == var3.getWorld()) {
+                                    Location var5x = var2.getLocation();
+                                    if (!(var5x.distanceSquared(var3) > 16.0)) {
+                                        Vector var6 = grappleVelocity(var2, var5x, var4);
+                                        if (var6 != null && Season3.proc(var2, "grapple", 10)) {
+                                            var2.setVelocity(var6);
+                                            GrappleMotion.grantNativeImpulseGrace(var2);
+                                            var5.grappleUntil.put(var2.getUniqueId(), var5.ticks + 10);
+                                        }
+                                    }
+                                }
+                            }
+                        );
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+        } else {
+            return false;
+        }
+    }
+
+    static Vector grappleVelocity(Player var0, Location var1, Location var2) {
+        return GrappleMotion.velocity(
+            var1,
+            var2,
+            v("grapple.range"),
+            v("grapple.speed"),
+            v("grapple.base"),
+            v("grapple.acceleration"),
+            v("grapple.vertical"),
+            v("grapple.lift"),
+            var0.isOnGround()
+        );
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
+    public void shieldDisableEarly(PlayerShieldDisableEvent var1) {
+        ShieldPolicy.cancelNative(var1);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+    public void shieldDisableLate(PlayerShieldDisableEvent var1) {
+        ShieldPolicy.cancelNative(var1);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void shieldDisabled(PlayerShieldDisableEvent var1) {
+        ShieldPolicy.recordDisable(var1);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void shieldFollowupEarly(EntityDamageByEntityEvent var1) {
+        ShieldPolicy.preventFollowup(var1);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void shieldFollowupLate(EntityDamageByEntityEvent var1) {
+        ShieldPolicy.preventFollowup(var1);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+    public void shieldCooldown(PlayerItemGroupCooldownEvent var1) {
+        ShieldPolicy.cancelCooldown(var1);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void joinShield(PlayerJoinEvent var1) {
+        if (!ShieldPolicy.enabled()) {
+            ShieldPolicy.clearResidual(var1.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void grappleTeleport(PlayerTeleportEvent var1) {
+        this.grappleUntil.remove(var1.getPlayer().getUniqueId());
+    }
+
+    public static void airControl(Object var0) {
+        if (var0 instanceof Player var1
+            && combat(var1)
+            && !var1.isFlying()
+            && !var1.isGliding()
+            && !var1.isInWater()
+            && !var1.isClimbing()
+            && !var1.isInsideVehicle()) {
+            if (instance == null || instance.grappleUntil.getOrDefault(var1.getUniqueId(), -1) <= instance.ticks) {
+                Input var2 = var1.getCurrentInput();
+                int var3 = (var2.isForward() ? 1 : 0) - (var2.isBackward() ? 1 : 0);
+                int var4 = (var2.isLeft() ? 1 : 0) - (var2.isRight() ? 1 : 0);
+                if (var3 != 0 || var4 != 0) {
+                    double var5 = Math.toRadians(var1.getLocation().getYaw());
+                    Vector var7 = new Vector(
+                            -Math.sin(var5) * var3 + Math.cos(var5) * var4, 0.0, Math.cos(var5) * var3 + Math.sin(var5) * var4
+                        )
+                        .normalize();
+                    AirSteering.steer(var1, var7, frac("free_spirit.control"));
+                }
+            }
+        }
+    }
+
+    public static void webbreak(Object var0) {
+        if (var0 instanceof Player var1
+            && combat(var1)
+            && SeasonMechanics.touchesWeb(var1)
+            && Season3.proc(var1, "webbreaker", 25)) {
+            BoundingBox var2 = var1.getBoundingBox().clone().expand(0.12, 0.0, 0.12);
+            var2.expand(0.0, 0.0, 0.0, 0.0, v("webbreaker.clearance"), 0.0);
+            World var3 = var1.getWorld();
+
+            for (int var4 = (int)Math.floor(var2.getMinX()); var4 <= Math.floor(var2.getMaxX() - 1.0E-6); var4++) {
+                for (int var5 = (int)Math.floor(var2.getMinY()); var5 <= Math.floor(var2.getMaxY() - 1.0E-6); var5++) {
+                    for (int var6 = (int)Math.floor(var2.getMinZ()); var6 <= Math.floor(var2.getMaxZ() - 1.0E-6); var6++) {
+                        if (var3.isChunkLoaded(var4 >> 4, var6 >> 4)
+                            && var5 >= var3.getMinHeight()
+                            && var5 < var3.getMaxHeight()) {
+                            Block var7 = var3.getBlockAt(var4, var5, var6);
+                            if (var7.getType() == Material.COBWEB) {
+                                BlockBreakEvent var8 = new BlockBreakEvent(var7, var1);
+                                Bukkit.getPluginManager().callEvent(var8);
+                                if (!var8.isCancelled()) {
+                                    var7.setType(Material.AIR, false);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Bukkit.getScheduler().runTask((JavaPlugin)Season3.plugin, () -> {
+                if (combat(var1) && var1.getWorld() == var3) {
+                    Vector var2x = var1.getVelocity();
+                    var2x.setY(Math.max(var2x.getY(), v("webbreaker.launch")));
+                    var1.setVelocity(var2x);
+                }
+            });
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void gustSecond(PlayerLaunchProjectileEvent var1) {
+        Player var2 = var1.getPlayer();
+        UUID var3 = var2.getUniqueId();
+        if (var1.getItemStack().getType() == Material.WIND_CHARGE && var1.getProjectile() instanceof WindCharge) {
+            Long var4 = this.gust.get(var3);
+            if (var4 != null
+                && var4 >= System.currentTimeMillis()
+                && validAbility(var2, "gust_chain")
+                && Season3.ready(var2, "gust_chain")) {
+                ItemStack var5 = var1.getItemStack();
+                if (var5.getAmount() > 0) {
+                    if (Season3.proc(var2, "gust_chain", 12)) {
+                        this.gust.remove(var3);
+                        var1.setCancelled(true);
+                        var5.setAmount(var5.getAmount() - 1);
+                        Vector var6 = var2.getEyeLocation().getDirection().normalize();
+                        Vector var7 = var2.getVelocity().add(var6.clone().multiply(-v("gust_chain.strength")));
+                        double var8 = v("gust_chain.max_speed");
+                        if (var7.length() > var8) {
+                            var7.normalize().multiply(var8);
+                        }
+
+                        boolean var10 = false;
+
+                        try {
+                            Location var11 = var2.getEyeLocation().add(var6.clone().multiply(0.35));
+                            WindCharge var12 = var2.getWorld().spawn(var11, WindCharge.class, var1x -> {
+                                var1x.setShooter(var2);
+                                var1x.setVelocity(new Vector());
+                            });
+                            if (var12.isValid()) {
+                                var12.explode();
+                                var10 = true;
+                            }
+                        } catch (IllegalArgumentException var13) {
+                        }
+
+                        if (!var10) {
+                            var2.getWorld()
+                                .spawnParticle(Particle.GUST_EMITTER_SMALL, var2.getLocation().add(0.0, 0.6, 0.0), 1);
+                            var2.getWorld().playSound(var2.getLocation(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.0F, 1.0F);
+                        }
+
+                        var2.setVelocity(var7);
+                        var2.setFallDistance(0.0F);
+                        SeasonMechanics.propulsion
+                            .put(var3, System.currentTimeMillis() + Math.round(v("momentum.window") * 1000.0));
+                        Bukkit.getScheduler().runTask(this.plugin, () -> {
+                            if (combat(var2)) {
+                                var2.setCooldown(Material.WIND_CHARGE, 10);
+                            }
+                        });
+                        if (has(var2, "webbreaker") && SeasonMechanics.touchesWeb(var2)) {
+                            webbreak(var2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void gustPrime(PlayerLaunchProjectileEvent var1) {
+        Player var2 = var1.getPlayer();
+        var2.getUniqueId();
+        if (var1.getItemStack().getType() == Material.WIND_CHARGE
+            && var1.getProjectile() instanceof WindCharge
+            && var2.isSneaking()
+            && validAbility(var2, "gust_chain")
+            && Season3.ready(var2, "gust_chain")) {
+            var1.setShouldConsume(true);
+            var1.getProjectile().getPersistentDataContainer().set(GUST_PRIME, PersistentDataType.BYTE, (byte)1);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void gustLaunched(ProjectileLaunchEvent var1) {
+        Projectile var3;
+        if ((var3 = var1.getEntity()) instanceof WindCharge) {
+            WindCharge var2 = (WindCharge)var3;
+            ProjectileSource var5;
+            if (var2.getPersistentDataContainer().has(GUST_PRIME, PersistentDataType.BYTE)
+                && (var5 = var2.getShooter()) instanceof Player) {
+                Player var4 = (Player)var5;
+                if (validAbility(var4, "gust_chain")) {
+                    UUID var6 = var4.getUniqueId();
+                    var2.getPersistentDataContainer().remove(GUST_PRIME);
+                    this.gust.put(var6, System.currentTimeMillis() + Math.round(v("gust_chain.window") * 1000.0));
+                    Bukkit.getScheduler().runTask(this.plugin, () -> {
+                        if (validAbility(var4, "gust_chain") && this.gust.containsKey(var6)) {
+                            var4.setCooldown(Material.WIND_CHARGE, 0);
+                        }
+                    });
+                    Text.action(var4, "&bGust Chain ready — throw again!");
+                    return;
+                }
+            }
+        }
+    }
+
+    private boolean canBash(Player var1) {
+        return validAbility(var1, "shield_bash")
+            && var1.isSneaking()
+            && var1.isBlocking()
+            && var1.getWorld().getPVP()
+            && Season3.ready(var1, "shield_bash")
+            && !var1.isInsideVehicle()
+            && !var1.isFlying();
+    }
+
+    private boolean beginBash(Player var1) {
+        if (this.canBash(var1) && Season3.proc(var1, "shield_bash", 12)) {
+            CombatExtensions.Dash var2 = new CombatExtensions.Dash(var1, v("shield_bash.distance"));
+            this.dashes.put(var1.getUniqueId(), var2);
+            var1.clearActiveItem();
+            var1.getWorld().playSound(var1.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.8F, 0.75F);
+            this.dashVelocity(var1, var2);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void bashSwing(PlayerAnimationEvent var1) {
+        if (var1.getAnimationType() == PlayerAnimationType.ARM_SWING && this.beginBash(var1.getPlayer())) {
+            var1.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void bashSwap(PlayerSwapHandItemsEvent var1) {
+        if (this.beginBash(var1.getPlayer())) {
+            var1.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
+    public void bashInteract(PlayerInteractEvent var1) {
+        if (var1.getHand() == EquipmentSlot.HAND && var1.getAction().isLeftClick() && this.beginBash(var1.getPlayer())) {
+            var1.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void bashMelee(EntityDamageByEntityEvent var1) {
+        Entity var3;
+        if ((var3 = var1.getDamager()) instanceof Player) {
+            Player var2 = (Player)var3;
+            if (!this.bashSource.contains(var2.getUniqueId())
+                && (this.dashes.containsKey(var2.getUniqueId()) || this.beginBash(var2))) {
+                var1.setCancelled(true);
+            }
+        }
+    }
+
+    private void dashVelocity(Player var1, CombatExtensions.Dash var2) {
+        double var3 = Math.min(var2.remaining, v("shield_bash.speed"));
+        Vector var5 = var2.direction.clone().multiply(var3).setY(var1.getVelocity().getY());
+        var1.setVelocity(var5);
+    }
+
+    private boolean stepDash(Player var1, CombatExtensions.Dash var2) {
+        if (combat(var1) && has(var1, "shield_bash") && var1.getWorld() == var2.world && !var1.isInsideVehicle()) {
+            Location var3 = var1.getLocation();
+            Vector var4 = var3.toVector().subtract(var2.previous.toVector());
+            double var5 = var4.clone().setY(0).dot(var2.direction);
+            if (var4.lengthSquared() > 25.0) {
+                return false;
+            }
+
+            BoundingBox var7 = var1.getBoundingBox().clone().shift(var4.clone().multiply(-1));
+            BoundingBox var8 = var7.clone().union(var1.getBoundingBox()).expand(0.18, 0.1, 0.18);
+
+            for (Entity var9 : var1.getWorld().getNearbyEntities(var8)) {
+                if (var9 instanceof Player var11 && enemy(var1, var11) && !var2.hit.contains(var11.getUniqueId())) {
+                    BoundingBox var12 = var11.getBoundingBox()
+                        .clone()
+                        .expand(var1.getWidth() / 2.0 + 0.18, var1.getHeight() / 2.0, 0.18 + var1.getWidth() / 2.0);
+                    Vector var13 = var7.getCenter();
+                    if ((
+                            var12.contains(var13)
+                                || !(var4.lengthSquared() < 1.0E-8)
+                                    && var12.rayTrace(var13, var4.clone().normalize(), var4.length()) != null
+                        )
+                        && var1.hasLineOfSight(var11)) {
+                        var2.hit.add(var11.getUniqueId());
+                        this.bashSource.add(var1.getUniqueId());
+
+                        try {
+                            var11.damage(v("shield_bash.damage") * 2.0, var1);
+                        } finally {
+                            this.bashSource.remove(var1.getUniqueId());
+                        }
+                    }
+                }
+            }
+
+            var2.remaining = var2.remaining - Math.max(0.0, var5);
+            var2.previous = var3;
+            var2.ticks++;
+            if (var2.remaining <= 0.05 || var2.ticks >= 10 || var2.ticks > 1 && var5 < 0.04) {
+                Vector var17 = var1.getVelocity();
+                double var18 = var17.clone().setY(0).dot(var2.direction);
+                if (var18 > 0.35) {
+                    var17.subtract(var2.direction.clone().multiply(var18 - 0.35));
+                }
+
+                var1.setVelocity(var17);
+                return false;
+            } else {
+                this.dashVelocity(var1, var2);
+                return true;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    private void cripple(Player var1) {
+        attr(var1, "MOVEMENT_SPEED", "shield_bash_speed", -frac("shield_bash.slow"), "MULTIPLY_SCALAR_1");
+        attr(var1, "JUMP_STRENGTH", "shield_bash_jump", -frac("shield_bash.jump"), "MULTIPLY_SCALAR_1");
+    }
+
+    static void cleanse(Object player) {
+        if (instance != null && player instanceof Player target && instance.crippled.remove(target.getUniqueId()) != null) {
+            instance.uncripple(target);
+        }
+    }
+
+    /** Repulse: throws visible enemies near the player away from them. */
+    static void repulse(Player player) {
+        if (combat(player)) {
+            double radius = v("repulse.radius");
+            Location center = player.getLocation();
+            player.getWorld().spawnParticle(Particle.GUST_EMITTER_SMALL, center.clone().add(0.0, 0.8, 0.0), 1);
+            player.getWorld().playSound(center, Sound.ENTITY_BREEZE_WIND_BURST, 1.0F, 0.9F);
+
+            for (Player target : player.getWorld().getPlayers()) {
+                if (enemy(player, target)
+                    && target.getLocation().distanceSquared(center) <= radius * radius
+                    && player.hasLineOfSight(target)) {
+                    Vector away = target.getLocation().toVector().subtract(center.toVector()).setY(0);
+                    if (away.lengthSquared() < 1.0E-6) {
+                        away = center.getDirection().setY(0);
+                    }
+
+                    if (away.lengthSquared() < 1.0E-6) {
+                        away = new Vector(1, 0, 0);
+                    }
+
+                    target.setVelocity(away.normalize().multiply(v("repulse.strength")).setY(0.4));
+                    TalentStatus.struck(target, "REPULSED", "Thrown back by a wounded enemy");
+                }
+            }
+        }
+    }
+
+    private void uncripple(Player var1) {
+        attr(var1, "MOVEMENT_SPEED", "shield_bash_speed", 0.0, "MULTIPLY_SCALAR_1");
+        attr(var1, "JUMP_STRENGTH", "shield_bash_jump", 0.0, "MULTIPLY_SCALAR_1");
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void jump(PlayerJumpEvent var1) {
+        if (this.crippled.getOrDefault(var1.getPlayer().getUniqueId(), 0L) > System.currentTimeMillis()
+            && v("shield_bash.jump") >= 100.0) {
+            var1.setCancelled(true);
         }
     }
 
@@ -917,568 +1252,6 @@ public final class CombatExtensions implements Listener {
         return "&c" + String.format(Locale.ROOT, "%.1f", var0.getHealth()) + " HP";
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void arrow(EntityShootBowEvent var1) {
-        LivingEntity var3;
-        if ((var3 = var1.getEntity()) instanceof Player) {
-            Player var2 = (Player)var3;
-            Entity var5;
-            if ((var5 = var1.getProjectile()) instanceof AbstractArrow) {
-                AbstractArrow var4 = (AbstractArrow)var5;
-                if (var1.getBow() != null) {
-                    Material var6 = var1.getBow().getType();
-                    if (var6 == Material.BOW || var6 == Material.CROSSBOW) {
-                        var4.getPersistentDataContainer().set(BOW_SHOT, PersistentDataType.BYTE, (byte)1);
-                    }
-
-                    return;
-                }
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void cartHit(ProjectileHitEvent var1) {
-        Projectile var3;
-        if ((var3 = var1.getEntity()) instanceof AbstractArrow) {
-            AbstractArrow var2 = (AbstractArrow)var3;
-            Entity var5;
-            if ((var5 = var1.getHitEntity()) instanceof ExplosiveMinecart) {
-                ExplosiveMinecart var4 = (ExplosiveMinecart)var5;
-                ProjectileSource var7;
-                if (!var4.isIgnited() && var2.getFireTicks() > 0 && (var7 = var2.getShooter()) instanceof Player) {
-                    Player var6 = (Player)var7;
-                    if (has(var6, "ballistic_demolition")
-                        && var2.getPersistentDataContainer().has(BOW_SHOT, PersistentDataType.BYTE)) {
-                        var4.getPersistentDataContainer()
-                            .set(BALLISTIC, PersistentDataType.STRING, var6.getUniqueId().toString());
-                        SeasonMechanics.tagEntity(var4, "owner", var6.getUniqueId().toString());
-                        return;
-                    }
-                }
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = false)
-    public void cancelCart(ExplosionPrimeEvent var1) {
-        Entity var3;
-        if (var1.isCancelled() && (var3 = var1.getEntity()) instanceof ExplosiveMinecart) {
-            ExplosiveMinecart var2 = (ExplosiveMinecart)var3;
-            var2.getPersistentDataContainer().remove(BALLISTIC);
-        }
-    }
-
-    public static double cartCap(double var0, Object var2) {
-        if (var2 instanceof EntityDamageEvent var3 && isExplosion(var3)) {
-            Entity var4 = var3.getDamageSource().getDirectEntity();
-            if (!(var4 instanceof ExplosiveMinecart)) {
-                var4 = var3.getDamageSource().getCausingEntity();
-            }
-
-            if (!(var4 instanceof ExplosiveMinecart) && var3 instanceof EntityDamageByEntityEvent var5) {
-                var4 = var5.getDamager();
-            }
-
-            if (!(var4 instanceof ExplosiveMinecart)) {
-                return var0;
-            }
-
-            String var6 = var4.getPersistentDataContainer().get(BALLISTIC, PersistentDataType.STRING);
-            return var6 != null ? v("ballistic_demolition.cap") * 2.0 : var0;
-        } else {
-            return var0;
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void blastlift(EntityKnockbackByEntityEvent var1) {
-        LivingEntity var3;
-        if ((var3 = var1.getEntity()) instanceof Player) {
-            Player var2 = (Player)var3;
-            if (has(var2, "rebound")
-                && var1.getCause() == KnockbackCause.EXPLOSION
-                && SeasonMechanics.isTnt(var1.getSourceEntity())) {
-                if (SeasonMechanics.owner(var1.getSourceEntity()) instanceof Player var5
-                    && var2.getUniqueId().equals(var5.getUniqueId())) {
-                    Vector var6 = var2.getVelocity();
-                    var1.setFinalKnockback(
-                        var6.clone().add(var1.getFinalKnockback().subtract(var6).multiply(1.0 + frac("rebound.propulsion")))
-                    );
-                    SeasonVisuals.infusion(var2, "rebound");
-                }
-
-                return;
-            }
-        }
-    }
-
-    public static boolean grapple(Object var0) {
-        if (instance != null && var0 instanceof PlayerFishEvent var1 && !var1.isCancelled()) {
-            Player var2 = var1.getPlayer();
-            if (!validAbility(var2, "grapple")
-                || !var2.isSneaking()
-                || var2.isDead()
-                || var2.isInsideVehicle()
-                || var2.isFlying()
-                || var2.isGliding()
-                || var1.getCaught() != null
-                || var1.getHook().getHookedEntity() != null) {
-                return false;
-            } else if (!Set.of(State.IN_GROUND, State.REEL_IN, State.FAILED_ATTEMPT).contains(var1.getState())) {
-                return false;
-            } else {
-                Location var3 = var2.getLocation();
-                Location var4 = var1.getHook().getLocation();
-                if (grappleVelocity(var2, var3, var4) != null && Season3.ready(var2, "grapple")) {
-                    CombatExtensions var5 = instance;
-                    Bukkit.getScheduler()
-                        .runTask(
-                            var5.plugin,
-                            () -> {
-                                if (instance == var5
-                                    && !var1.isCancelled()
-                                    && validAbility(var2, "grapple")
-                                    && !var2.isDead()
-                                    && !var2.isInsideVehicle()
-                                    && !var2.isFlying()
-                                    && !var2.isGliding()
-                                    && var2.getWorld() == var3.getWorld()) {
-                                    Location var5x = var2.getLocation();
-                                    if (!(var5x.distanceSquared(var3) > 16.0)) {
-                                        Vector var6 = grappleVelocity(var2, var5x, var4);
-                                        if (var6 != null && Season3.proc(var2, "grapple", 10)) {
-                                            var2.setVelocity(var6);
-                                            GrappleMotion.grantNativeImpulseGrace(var2);
-                                            var5.grappleUntil.put(var2.getUniqueId(), var5.ticks + 10);
-                                        }
-                                    }
-                                }
-                            }
-                        );
-                    return true;
-                } else {
-                    return false;
-                }
-            }
-        } else {
-            return false;
-        }
-    }
-
-    static Vector grappleVelocity(Player var0, Location var1, Location var2) {
-        return GrappleMotion.velocity(
-            var1,
-            var2,
-            v("grapple.range"),
-            v("grapple.speed"),
-            v("grapple.base"),
-            v("grapple.acceleration"),
-            v("grapple.vertical"),
-            v("grapple.lift"),
-            var0.isOnGround()
-        );
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
-    public void shieldDisableEarly(PlayerShieldDisableEvent var1) {
-        ShieldPolicy.cancelNative(var1);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void shieldDisableLate(PlayerShieldDisableEvent var1) {
-        ShieldPolicy.cancelNative(var1);
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void shieldDisabled(PlayerShieldDisableEvent var1) {
-        ShieldPolicy.recordDisable(var1);
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void shieldFollowupEarly(EntityDamageByEntityEvent var1) {
-        ShieldPolicy.preventFollowup(var1);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void shieldFollowupLate(EntityDamageByEntityEvent var1) {
-        ShieldPolicy.preventFollowup(var1);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    public void shieldCooldown(PlayerItemGroupCooldownEvent var1) {
-        ShieldPolicy.cancelCooldown(var1);
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void joinShield(PlayerJoinEvent var1) {
-        if (!ShieldPolicy.enabled()) {
-            ShieldPolicy.clearResidual(var1.getPlayer());
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void grappleTeleport(PlayerTeleportEvent var1) {
-        this.grappleUntil.remove(var1.getPlayer().getUniqueId());
-    }
-
-    public static void airControl(Object var0) {
-        if (var0 instanceof Player var1
-            && combat(var1)
-            && !var1.isFlying()
-            && !var1.isGliding()
-            && !var1.isInWater()
-            && !var1.isClimbing()
-            && !var1.isInsideVehicle()) {
-            if (instance == null || instance.grappleUntil.getOrDefault(var1.getUniqueId(), -1) <= instance.ticks) {
-                Input var2 = var1.getCurrentInput();
-                int var3 = (var2.isForward() ? 1 : 0) - (var2.isBackward() ? 1 : 0);
-                int var4 = (var2.isLeft() ? 1 : 0) - (var2.isRight() ? 1 : 0);
-                if (var3 != 0 || var4 != 0) {
-                    double var5 = Math.toRadians(var1.getLocation().getYaw());
-                    Vector var7 = new Vector(
-                            -Math.sin(var5) * var3 + Math.cos(var5) * var4, 0.0, Math.cos(var5) * var3 + Math.sin(var5) * var4
-                        )
-                        .normalize();
-                    AirSteering.steer(var1, var7, frac("free_spirit.control"));
-                }
-            }
-        }
-    }
-
-    public static void webbreak(Object var0) {
-        if (var0 instanceof Player var1
-            && combat(var1)
-            && SeasonMechanics.touchesWeb(var1)
-            && Season3.proc(var1, "webbreaker", 25)) {
-            BoundingBox var2 = var1.getBoundingBox().clone().expand(0.12, 0.0, 0.12);
-            var2.expand(0.0, 0.0, 0.0, 0.0, v("webbreaker.clearance"), 0.0);
-            World var3 = var1.getWorld();
-
-            for (int var4 = (int)Math.floor(var2.getMinX()); var4 <= Math.floor(var2.getMaxX() - 1.0E-6); var4++) {
-                for (int var5 = (int)Math.floor(var2.getMinY()); var5 <= Math.floor(var2.getMaxY() - 1.0E-6); var5++) {
-                    for (int var6 = (int)Math.floor(var2.getMinZ()); var6 <= Math.floor(var2.getMaxZ() - 1.0E-6); var6++) {
-                        if (var3.isChunkLoaded(var4 >> 4, var6 >> 4)
-                            && var5 >= var3.getMinHeight()
-                            && var5 < var3.getMaxHeight()) {
-                            Block var7 = var3.getBlockAt(var4, var5, var6);
-                            if (var7.getType() == Material.COBWEB) {
-                                BlockBreakEvent var8 = new BlockBreakEvent(var7, var1);
-                                Bukkit.getPluginManager().callEvent(var8);
-                                if (!var8.isCancelled()) {
-                                    var7.setType(Material.AIR, false);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Bukkit.getScheduler().runTask((JavaPlugin)Season3.plugin, () -> {
-                if (combat(var1) && var1.getWorld() == var3) {
-                    Vector var2x = var1.getVelocity();
-                    var2x.setY(Math.max(var2x.getY(), v("webbreaker.launch")));
-                    var1.setVelocity(var2x);
-                }
-            });
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void gustSecond(PlayerLaunchProjectileEvent var1) {
-        Player var2 = var1.getPlayer();
-        UUID var3 = var2.getUniqueId();
-        if (var1.getItemStack().getType() == Material.WIND_CHARGE && var1.getProjectile() instanceof WindCharge) {
-            Long var4 = this.gust.get(var3);
-            if (var4 != null
-                && var4 >= System.currentTimeMillis()
-                && validAbility(var2, "gust_chain")
-                && Season3.ready(var2, "gust_chain")) {
-                ItemStack var5 = var1.getItemStack();
-                if (var5.getAmount() > 0) {
-                    if (privilegeProc(var2, "gust_chain")) {
-                        this.gust.remove(var3);
-                        var1.setCancelled(true);
-                        var5.setAmount(var5.getAmount() - 1);
-                        Vector var6 = var2.getEyeLocation().getDirection().normalize();
-                        Vector var7 = var2.getVelocity().add(var6.clone().multiply(-v("gust_chain.strength")));
-                        double var8 = v("gust_chain.max_speed");
-                        if (var7.length() > var8) {
-                            var7.normalize().multiply(var8);
-                        }
-
-                        boolean var10 = false;
-
-                        try {
-                            Location var11 = var2.getEyeLocation().add(var6.clone().multiply(0.35));
-                            WindCharge var12 = var2.getWorld().spawn(var11, WindCharge.class, var1x -> {
-                                var1x.setShooter(var2);
-                                var1x.setVelocity(new Vector());
-                            });
-                            if (var12.isValid()) {
-                                var12.explode();
-                                var10 = true;
-                            }
-                        } catch (IllegalArgumentException var13) {
-                        }
-
-                        if (!var10) {
-                            var2.getWorld()
-                                .spawnParticle(Particle.GUST_EMITTER_SMALL, var2.getLocation().add(0.0, 0.6, 0.0), 1);
-                            var2.getWorld().playSound(var2.getLocation(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.0F, 1.0F);
-                        }
-
-                        var2.setVelocity(var7);
-                        var2.setFallDistance(0.0F);
-                        SeasonMechanics.propulsion
-                            .put(var3, System.currentTimeMillis() + Math.round(v("momentum.window") * 1000.0));
-                        Bukkit.getScheduler().runTask(this.plugin, () -> {
-                            if (combat(var2)) {
-                                var2.setCooldown(Material.WIND_CHARGE, 10);
-                            }
-                        });
-                        if (has(var2, "webbreaker") && SeasonMechanics.touchesWeb(var2)) {
-                            webbreak(var2);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void gustPrime(PlayerLaunchProjectileEvent var1) {
-        Player var2 = var1.getPlayer();
-        var2.getUniqueId();
-        if (var1.getItemStack().getType() == Material.WIND_CHARGE
-            && var1.getProjectile() instanceof WindCharge
-            && var2.isSneaking()
-            && validAbility(var2, "gust_chain")
-            && Season3.ready(var2, "gust_chain")) {
-            var1.setShouldConsume(true);
-            var1.getProjectile().getPersistentDataContainer().set(GUST_PRIME, PersistentDataType.BYTE, (byte)1);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void gustLaunched(ProjectileLaunchEvent var1) {
-        Projectile var3;
-        if ((var3 = var1.getEntity()) instanceof WindCharge) {
-            WindCharge var2 = (WindCharge)var3;
-            ProjectileSource var5;
-            if (var2.getPersistentDataContainer().has(GUST_PRIME, PersistentDataType.BYTE)
-                && (var5 = var2.getShooter()) instanceof Player) {
-                Player var4 = (Player)var5;
-                if (validAbility(var4, "gust_chain")) {
-                    UUID var6 = var4.getUniqueId();
-                    var2.getPersistentDataContainer().remove(GUST_PRIME);
-                    this.gust.put(var6, System.currentTimeMillis() + Math.round(v("gust_chain.window") * 1000.0));
-                    Bukkit.getScheduler().runTask(this.plugin, () -> {
-                        if (validAbility(var4, "gust_chain") && this.gust.containsKey(var6)) {
-                            var4.setCooldown(Material.WIND_CHARGE, 0);
-                        }
-                    });
-                    Text.action(var4, "&bGust Chain ready — throw again!");
-                    return;
-                }
-            }
-        }
-    }
-
-    private static boolean privilegeProc(Player var0, String var1) {
-        if (validAbility(var0, var1) && Season3.ready(var0, var1)) {
-            Season3.state(var0).cooldowns.put(var1, System.currentTimeMillis() + Math.round(v(var1 + ".cooldown") * 1000.0));
-            Season3.dirty = true;
-            Season3.msg(var0, "§6" + SeasonProgress.OPTIONS.get(var1).name() + " activated");
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private boolean canBash(Player var1) {
-        return validAbility(var1, "shield_bash")
-            && var1.isSneaking()
-            && var1.isBlocking()
-            && var1.getWorld().getPVP()
-            && Season3.ready(var1, "shield_bash")
-            && !var1.isInsideVehicle()
-            && !var1.isFlying();
-    }
-
-    private boolean beginBash(Player var1) {
-        if (this.canBash(var1) && privilegeProc(var1, "shield_bash")) {
-            CombatExtensions.Dash var2 = new CombatExtensions.Dash(var1, v("shield_bash.distance"));
-            this.dashes.put(var1.getUniqueId(), var2);
-            var1.clearActiveItem();
-            var1.getWorld().playSound(var1.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.8F, 0.75F);
-            this.dashVelocity(var1, var2);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void bashSwing(PlayerAnimationEvent var1) {
-        if (var1.getAnimationType() == PlayerAnimationType.ARM_SWING && this.beginBash(var1.getPlayer())) {
-            var1.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void bashSwap(PlayerSwapHandItemsEvent var1) {
-        if (this.beginBash(var1.getPlayer())) {
-            var1.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
-    public void bashInteract(PlayerInteractEvent var1) {
-        if (var1.getHand() == EquipmentSlot.HAND && var1.getAction().isLeftClick() && this.beginBash(var1.getPlayer())) {
-            var1.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void bashMelee(EntityDamageByEntityEvent var1) {
-        Entity var3;
-        if ((var3 = var1.getDamager()) instanceof Player) {
-            Player var2 = (Player)var3;
-            if (!this.bashSource.contains(var2.getUniqueId())
-                && (this.dashes.containsKey(var2.getUniqueId()) || this.beginBash(var2))) {
-                var1.setCancelled(true);
-            }
-        }
-    }
-
-    private void dashVelocity(Player var1, CombatExtensions.Dash var2) {
-        double var3 = Math.min(var2.remaining, v("shield_bash.speed"));
-        Vector var5 = var2.direction.clone().multiply(var3).setY(var1.getVelocity().getY());
-        var1.setVelocity(var5);
-    }
-
-    private boolean stepDash(Player var1, CombatExtensions.Dash var2) {
-        if (combat(var1) && has(var1, "shield_bash") && var1.getWorld() == var2.world && !var1.isInsideVehicle()) {
-            Location var3 = var1.getLocation();
-            Vector var4 = var3.toVector().subtract(var2.previous.toVector());
-            double var5 = var4.clone().setY(0).dot(var2.direction);
-            if (var4.lengthSquared() > 25.0) {
-                return false;
-            }
-
-            BoundingBox var7 = var1.getBoundingBox().clone().shift(var4.clone().multiply(-1));
-            BoundingBox var8 = var7.clone().union(var1.getBoundingBox()).expand(0.18, 0.1, 0.18);
-
-            for (Entity var9 : var1.getWorld().getNearbyEntities(var8)) {
-                if (var9 instanceof Player var11 && enemy(var1, var11) && !var2.hit.contains(var11.getUniqueId())) {
-                    BoundingBox var12 = var11.getBoundingBox()
-                        .clone()
-                        .expand(var1.getWidth() / 2.0 + 0.18, var1.getHeight() / 2.0, 0.18 + var1.getWidth() / 2.0);
-                    Vector var13 = var7.getCenter();
-                    if ((
-                            var12.contains(var13)
-                                || !(var4.lengthSquared() < 1.0E-8)
-                                    && var12.rayTrace(var13, var4.clone().normalize(), var4.length()) != null
-                        )
-                        && var1.hasLineOfSight(var11)) {
-                        var2.hit.add(var11.getUniqueId());
-                        this.bashSource.add(var1.getUniqueId());
-
-                        try {
-                            var11.damage(v("shield_bash.damage") * 2.0, var1);
-                        } finally {
-                            this.bashSource.remove(var1.getUniqueId());
-                        }
-                    }
-                }
-            }
-
-            var2.remaining = var2.remaining - Math.max(0.0, var5);
-            var2.previous = var3;
-            var2.ticks++;
-            if (var2.remaining <= 0.05 || var2.ticks >= 10 || var2.ticks > 1 && var5 < 0.04) {
-                Vector var17 = var1.getVelocity();
-                double var18 = var17.clone().setY(0).dot(var2.direction);
-                if (var18 > 0.35) {
-                    var17.subtract(var2.direction.clone().multiply(var18 - 0.35));
-                }
-
-                var1.setVelocity(var17);
-                return false;
-            } else {
-                this.dashVelocity(var1, var2);
-                return true;
-            }
-        } else {
-            return false;
-        }
-    }
-
-    private void cripple(Player var1) {
-        attr(var1, "MOVEMENT_SPEED", "shield_bash_speed", -frac("shield_bash.slow"), "MULTIPLY_SCALAR_1");
-        attr(var1, "JUMP_STRENGTH", "shield_bash_jump", -frac("shield_bash.jump"), "MULTIPLY_SCALAR_1");
-    }
-
-    static void cleanse(Object player) {
-        if (instance != null && player instanceof Player target && instance.crippled.remove(target.getUniqueId()) != null) {
-            instance.uncripple(target);
-        }
-    }
-
-    /** Repulse: throws visible enemies near the player away from them. */
-    static void repulse(Player player) {
-        if (combat(player)) {
-            double radius = v("repulse.radius");
-            Location center = player.getLocation();
-            player.getWorld().spawnParticle(Particle.GUST_EMITTER_SMALL, center.clone().add(0.0, 0.8, 0.0), 1);
-            player.getWorld().playSound(center, Sound.ENTITY_BREEZE_WIND_BURST, 1.0F, 0.9F);
-
-            for (Player target : player.getWorld().getPlayers()) {
-                if (enemy(player, target)
-                    && target.getLocation().distanceSquared(center) <= radius * radius
-                    && player.hasLineOfSight(target)) {
-                    Vector away = target.getLocation().toVector().subtract(center.toVector()).setY(0);
-                    if (away.lengthSquared() < 1.0E-6) {
-                        away = center.getDirection().setY(0);
-                    }
-
-                    if (away.lengthSquared() < 1.0E-6) {
-                        away = new Vector(1, 0, 0);
-                    }
-
-                    target.setVelocity(away.normalize().multiply(v("repulse.strength")).setY(0.4));
-                    TalentStatus.struck(target, "REPULSED", "Thrown back by a wounded enemy");
-                }
-            }
-        }
-    }
-
-    private void uncripple(Player var1) {
-        attr(var1, "MOVEMENT_SPEED", "shield_bash_speed", 0.0, "MULTIPLY_SCALAR_1");
-        attr(var1, "JUMP_STRENGTH", "shield_bash_jump", 0.0, "MULTIPLY_SCALAR_1");
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void jump(PlayerJumpEvent var1) {
-        if (this.crippled.getOrDefault(var1.getPlayer().getUniqueId(), 0L) > System.currentTimeMillis()
-            && v("shield_bash.jump") >= 100.0) {
-            var1.setCancelled(true);
-        }
-    }
-
-    public static void refresh(Object var0) {
-        if (var0 instanceof Player var1) {
-            attr(
-                var1,
-                "BLOCK_INTERACTION_RANGE",
-                "fieldcraft",
-                v("fieldcraft.blocks") * copies(var1, "fieldcraft"),
-                "ADD_NUMBER"
-            );
-        }
-    }
-
     private void tick() {
         this.ticks++;
         long var1 = System.currentTimeMillis();
@@ -1499,7 +1272,6 @@ public final class CombatExtensions implements Listener {
             if (!combat(var4)) {
                 if (this.dashes.containsKey(var6)
                     || this.crippled.containsKey(var6)
-                    || this.charges.containsKey(var6)
                     || this.gust.containsKey(var6)) {
                     this.clear(var4);
                 }
@@ -1515,48 +1287,6 @@ public final class CombatExtensions implements Listener {
                     this.dashes.remove(var6);
                 }
 
-                this.quickload(var4);
-            }
-        }
-    }
-
-    private void quickload(Player var1) {
-        UUID var2 = var1.getUniqueId();
-        if (!var1.hasActiveItem()) {
-            this.charges.remove(var2);
-        } else {
-            ItemStack var3 = var1.getActiveItem();
-            Material var4 = var3.getType();
-            if (var4 != Material.BOW && var4 != Material.CROSSBOW) {
-                this.charges.remove(var2);
-            } else {
-                int var5 = copies(var1, "quickload");
-                if (var5 <= 0) {
-                    this.charges.remove(var2);
-                } else {
-                    int var6 = var1.getActiveItemRemainingTime();
-                    EquipmentSlot var7 = var1.getActiveItemHand();
-                    if (var6 < 1) {
-                        this.charges.remove(var2);
-                    } else {
-                        CombatExtensions.Charge var8 = this.charges.get(var2);
-                        if (var8 == null || var8.type != var4 || var8.hand != var7 || var6 > var8.lastTime + 1) {
-                            var8 = new CombatExtensions.Charge(var4, var7, var6);
-                            this.charges.put(var2, var8);
-                        }
-
-                        double var9 = Math.min(3.0, 1.0 / Math.pow(1.0 - frac("quickload.percent"), var5) - 1.0);
-                        var8.fraction += var9;
-                        int var11 = Math.min(var6 - 1, (int)var8.fraction);
-                        if (var11 > 0) {
-                            var1.setActiveItemRemainingTime(var6 - var11);
-                            var8.fraction -= var11;
-                            var6 -= var11;
-                        }
-
-                        var8.lastTime = var6;
-                    }
-                }
             }
         }
     }
@@ -1566,13 +1296,11 @@ public final class CombatExtensions implements Listener {
         UUID var2 = var1.getUniqueId();
         this.dashes.remove(var2);
         this.gust.remove(var2);
-        this.charges.remove(var2);
         this.wear.remove(var2);
         this.grappleUntil.remove(var2);
         this.crippled.remove(var2);
         this.uncripple(var1);
         attr(var1, "MOVEMENT_SPEED", "land_crawl", 0.0, "MULTIPLY_SCALAR_1");
-        attr(var1, "BLOCK_INTERACTION_RANGE", "fieldcraft", 0.0, "ADD_NUMBER");
     }
 
     @EventHandler
@@ -1588,24 +1316,6 @@ public final class CombatExtensions implements Listener {
     @EventHandler
     public void world(PlayerChangedWorldEvent var1) {
         this.clear(var1.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void ricochetIgnite(PlayerInteractEvent var1) {
-        RicochetIgnition.interact(var1);
-    }
-
-    private static final class Charge {
-        final Material type;
-        final EquipmentSlot hand;
-        int lastTime;
-        double fraction;
-
-        Charge(Material var1, EquipmentSlot var2, int var3) {
-            this.type = var1;
-            this.hand = var2;
-            this.lastTime = var3;
-        }
     }
 
     private static final class Dash {

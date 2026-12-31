@@ -585,10 +585,6 @@ public final class CrimsonThreadBridge {
         return var1;
     }
 
-    static int activeCount() {
-        return THREADS.size();
-    }
-
     private static final class ThreadState {
         final UUID owner;
         final Object caster;

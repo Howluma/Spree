@@ -6,14 +6,6 @@ public final class CapacityMath {
     private CapacityMath() {
     }
 
-    public static int bonus(double value) {
-        return Double.isFinite(value) ? Math.max(0, Math.min(32, (int)Math.floor(value + 1.0E-9))) : 0;
-    }
-
-    public static int limit(int base, int added) {
-        return base <= 1 ? base : Math.max(base, Math.min(99, base + Math.max(0, added)));
-    }
-
     public static int[] split(int amount, int max) {
         if (amount <= 0) {
             return new int[0];

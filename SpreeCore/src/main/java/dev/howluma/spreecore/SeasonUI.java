@@ -45,11 +45,10 @@ final class SeasonUI {
             return "";
         }
 
-        ArrayList var1 = new ArrayList<>(SeasonProgress.OPTIONS.keySet());
         StringBuilder var2 = new StringBuilder();
 
         for (int var3 = 0; var3 < 3; var3++) {
-            int var4 = var1.indexOf(var0.get(var3));
+            int var4 = SeasonProgress.LABELS.indexOf(var0.get(var3));
             if (var4 < 0) {
                 return "";
             }

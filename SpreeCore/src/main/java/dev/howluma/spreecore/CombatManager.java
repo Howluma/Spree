@@ -355,13 +355,11 @@ public final class CombatManager implements Listener {
 
                         // Hits near the center keep their damage. Only the outer part of the blast gets weaker.
                         if (owner != null
-                            && !victim.getUniqueId().equals(owner)
-                            && Bukkit.getPlayer(owner) instanceof Player user
-                            && Season3.has(user, "unrestrained")) {
+                            && !victim.getUniqueId().equals(owner)) {
                             multiplier = TntFalloffMath.adjustMultiplier(
                                 multiplier,
                                 tnt.getLocation().distance(victim.getLocation()),
-                                AbilityBalance.v("unrestrained.falloff") / 100.0,
+                                AbilityBalance.v("tnt_user.falloff") / 100.0,
                                 this.config().getDouble("combat.tnt.falloff-radius-blocks", 8.0)
                             );
                         }
@@ -371,10 +369,6 @@ public final class CombatManager implements Listener {
                 }
             }
         }
-    }
-
-    public void onMinecartExplosionDamage(EntityDamageEvent var1) {
-        CartDebufferIntegration.apply(this.plugin, var1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

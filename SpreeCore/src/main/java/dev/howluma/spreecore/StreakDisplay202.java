@@ -67,11 +67,6 @@ public final class StreakDisplay202 {
         lastError.remove(var0.getUniqueId());
     }
 
-    public static String rankPrefix(int var0) {
-        String var1 = Integer.toHexString(Integer.MAX_VALUE - Math.max(0, var0));
-        return "spc_" + "00000000".substring(var1.length()) + var1;
-    }
-
     private static StreakDisplay202.Appearance appearance(
         StreakIndicators var0, SpreeCorePlugin var1, Player var2, String var3, String var4, boolean var5
     ) {
@@ -154,26 +149,6 @@ public final class StreakDisplay202 {
                 }
             }
         }
-    }
-
-    static boolean persistentGlow(Player var0) {
-        try {
-            if (!reflectionTried) {
-                reflectionTried = true;
-                handleMethod = var0.getClass().getMethod("getHandle");
-                Object var1 = handleMethod.invoke(var0);
-                tagMethod = var1.getClass().getMethod("hasGlowingTag");
-            }
-
-            if (handleMethod != null && tagMethod != null) {
-                return (Boolean)tagMethod.invoke(handleMethod.invoke(var0));
-            }
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError var2) {
-            handleMethod = null;
-            tagMethod = null;
-        }
-
-        return var0.isGlowing() && !var0.hasPotionEffect(PotionEffectType.GLOWING);
     }
 
     public static void glow(SpreeCorePlugin var0, Player var1, boolean var2, Map<UUID, Boolean> var3) {

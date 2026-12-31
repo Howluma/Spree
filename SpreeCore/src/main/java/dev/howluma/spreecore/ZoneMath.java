@@ -11,10 +11,6 @@ public final class ZoneMath {
         return 1 + Math.max(0, var0) / 3;
     }
 
-    public static boolean canUseTotem(int var0) {
-        return var0 >= 3;
-    }
-
     public static boolean nearby(double var0, double var2, double var4) {
         return var0 * var0 + var2 * var2 + var4 * var4 <= VILLAGER_RADIUS * VILLAGER_RADIUS;
     }

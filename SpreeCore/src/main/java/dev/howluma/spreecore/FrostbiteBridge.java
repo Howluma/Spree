@@ -122,39 +122,6 @@ public final class FrostbiteBridge {
         return cls("org.bukkit.entity.Player").isInstance(var0);
     }
 
-    private static boolean canAffect(Object var0, Object var1) throws ReflectiveOperationException {
-        if (var1 == var0 || uuid(var0).equals(uuid(var1))) {
-            return false;
-        }
-
-        if (!isPlayer(var1)) {
-            return true;
-        }
-
-        Object var2 = call(var0, "getWorld");
-        if (!var2.equals(call(var1, "getWorld"))) {
-            return false;
-        }
-
-        if (!Boolean.TRUE.equals(call(var2, "getPVP"))) {
-            return false;
-        }
-
-        if ("SPECTATOR".equals(String.valueOf(call(var1, "getGameMode")))) {
-            return false;
-        }
-
-        if (Boolean.TRUE.equals(call(var1, "isInvulnerable"))) {
-            return false;
-        }
-
-        Object var3 = call(var0, "getScoreboard");
-        Object var4 = call(var3, "getEntryTeam", String.valueOf(call(var0, "getName")));
-        return var4 == null
-            || !Boolean.TRUE.equals(call(var4, "hasEntry", String.valueOf(call(var1, "getName"))))
-            || Boolean.TRUE.equals(call(var4, "allowFriendlyFire"));
-    }
-
     private static Object key(String var0) throws ReflectiveOperationException {
         return cls("org.bukkit.NamespacedKey").getConstructor(String.class, String.class).newInstance("spreecore", var0);
     }
@@ -230,96 +197,8 @@ public final class FrostbiteBridge {
         }
     }
 
-    private static void onProcLegacy(Object var0, Object var1, Object var2) {
-        try {
-            if (!Boolean.TRUE.equals(call(configuration(var0), "getBoolean", "legendary.enabled", true))) {
-                return;
-            }
-
-            if (!canAffect(var1, var2)) {
-                return;
-            }
-
-            UUID var3 = uuid(var1);
-            long var4 = System.currentTimeMillis();
-            if (NEXT_PROC.getOrDefault(var3, 0L) > var4) {
-                return;
-            }
-
-            int var6 = value(var0, "slow-seconds", 2, 1, 30);
-            int var7 = value(var0, "frostbite-cooldown-seconds", 10, 0, 120);
-            double var8 = value(var0, "frostbite-slow-percent", 20, 1, 80) / 100.0;
-            UUID var10 = uuid(var2);
-            FrostbiteBridge.Effect var11 = ACTIVE.get(var10);
-            if (var11 != null) {
-                clearModifiers(var11.target);
-            }
-
-            try {
-                addModifier(var2, "MOVEMENT_SPEED", "frostbite_movement", var8);
-                addModifier(var2, "ATTACK_SPEED", "frostbite_attack", var8);
-            } catch (Exception var16) {
-                try {
-                    clearModifiers(var2);
-                } catch (Exception var14) {
-                }
-
-                throw var16;
-            }
-
-            GlacialRiftBridge.onFrostbiteActivated(var2);
-            FrostbiteBridge.Effect var12 = new FrostbiteBridge.Effect(var2, var4 + var6 * 1000L, var8);
-            ACTIVE.put(var10, var12);
-
-            try {
-                schedule(var0, var10, var12, var6 * 20);
-            } catch (Exception var15) {
-                ACTIVE.remove(var10, var12);
-                clearModifiers(var2);
-                throw var15;
-            }
-
-            NEXT_PROC.put(var3, var4 + var7 * 1000L);
-            if (isPlayer(var1)) {
-                send(var1, "&b&lFROSTBITE &8| &7Target slowed &f" + (int)Math.round(var8 * 100.0) + "% &7for &f" + var6 + "s");
-            }
-
-            if (isPlayer(var2)) {
-                send(var2, "&b&lFROSTBITE &8| &7Movement and attack speed &f-" + (int)Math.round(var8 * 100.0) + "%");
-            }
-        } catch (Throwable var17) {
-            warn("activation", var17);
-        }
-    }
-
     public static void onMove(Object var0) {
         GlacialRiftBridge.onMove(var0);
-    }
-
-    public static double airSlowFractionOld1839(Object var0) {
-        if (var0 == null) {
-            return 0.0;
-        }
-
-        try {
-            FrostbiteBridge.Effect var1 = ACTIVE.get(uuid(var0));
-            return var1 != null && var1.expires > System.currentTimeMillis() ? var1.fraction : 0.0;
-        } catch (Exception var2) {
-            return 0.0;
-        }
-    }
-
-    public static boolean isAffectedOld1839(Object var0) {
-        if (var0 == null) {
-            return false;
-        }
-
-        try {
-            FrostbiteBridge.Effect var1 = ACTIVE.get(uuid(var0));
-            return var1 != null && var1.expires > System.currentTimeMillis();
-        } catch (Exception var2) {
-            return false;
-        }
     }
 
     public static void onQuit(Object var0) {
@@ -351,21 +230,12 @@ public final class FrostbiteBridge {
         NEXT_PROC.clear();
     }
 
-    public static void onProcOld1839(Object var0, Object var1, Object var2) {
-        onProcLegacy(var0, var1, var2);
-        LegendaryCueBridge.onFrostbite(var0, var1, var2);
-    }
-
     public static void onProc(Object var0, Object var1, Object var2) {
         TundraMotionFix.frostbite(var0, var1, var2);
     }
 
     public static boolean isAffected(Object var0) {
         return TundraMotionFix.hasFrostbite(var0);
-    }
-
-    public static double airSlowFraction(Object var0) {
-        return 0.0;
     }
 
     private static class Effect {

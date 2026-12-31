@@ -134,10 +134,6 @@ public final class DragonEvent254 {
             .toList();
     }
 
-    static boolean isPhaseTwo(boolean var0, double var1) {
-        return var0 || var1 <= 500.0;
-    }
-
     static Object objectMethod(Object object, Method method, Object[] objectArray) {
         return switch (method.getName()) {
             case "hashCode" -> System.identityHashCode(object);

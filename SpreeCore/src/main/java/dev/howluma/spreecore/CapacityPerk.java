@@ -31,19 +31,15 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+/** The Capacity perk was removed in 3.105. This gives the stacks it enlarged their normal size back. */
 public final class CapacityPerk implements Listener {
     private final SpreeCorePlugin plugin;
     private final NamespacedKey managedKey;
     private final Map<UUID, Set<Inventory>> pending = new HashMap<>();
-    private final Map<UUID, Integer> previousInventoryMax = new HashMap<>();
 
     CapacityPerk(SpreeCorePlugin plugin) {
         this.plugin = plugin;
         this.managedKey = new NamespacedKey(plugin, "capacity_managed");
-    }
-
-    private int bonus(Player player) {
-        return CapacityMath.bonus(this.plugin.perks().bonus(player, PerkType.CAPACITY));
     }
 
     private static boolean isItem(ItemStack item) {
@@ -56,43 +52,23 @@ public final class CapacityPerk implements Listener {
             && item.getItemMeta().getPersistentDataContainer().has(this.managedKey, PersistentDataType.BYTE);
     }
 
-    public ItemStack season3Adjusted(ItemStack item, int bonus) {
-        if (isItem(item) && item.getType().getMaxStackSize() > 1) {
-            boolean ours = this.managed(item);
-            ItemMeta meta = item.getItemMeta();
-            if (meta != null && (!meta.hasMaxStackSize() || ours)) {
-                int desired = CapacityMath.limit(item.getType().getMaxStackSize(), bonus);
-                if (!ours && bonus == 0) {
-                    return null;
-                }
-
-                if (ours && bonus > 0 && meta.getMaxStackSize() == desired) {
-                    return null;
-                }
-
-                ItemStack result = item.clone();
-                ItemMeta updated = result.getItemMeta();
-                if (bonus == 0) {
-                    updated.setMaxStackSize(null);
-                    updated.getPersistentDataContainer().remove(this.managedKey);
-                } else {
-                    updated.setMaxStackSize(desired);
-                    updated.getPersistentDataContainer().set(this.managedKey, PersistentDataType.BYTE, (byte)1);
-                }
-
-                result.setItemMeta(updated);
-                return result;
-            } else {
-                return null;
-            }
-        } else {
+    /** The item with its normal stack size, or null if Capacity never changed it. */
+    private ItemStack restored(ItemStack item) {
+        if (!this.managed(item)) {
             return null;
         }
+
+        ItemStack result = item.clone();
+        ItemMeta meta = result.getItemMeta();
+        meta.setMaxStackSize(null);
+        meta.getPersistentDataContainer().remove(this.managedKey);
+        result.setItemMeta(meta);
+        return result;
     }
 
     private ItemStack original(ItemStack item) {
-        ItemStack reverted = this.season3Adjusted(item, 0);
-        return reverted == null ? item.clone() : reverted;
+        ItemStack restored = this.restored(item);
+        return restored == null ? item.clone() : restored;
     }
 
     private void giveOrDrop(Player player, ItemStack spare) {
@@ -113,27 +89,12 @@ public final class CapacityPerk implements Listener {
         if (player.getGameMode() != GameMode.CREATIVE) {
             if (player.isOnline() && !player.isDead()) {
                 PlayerInventory inventory = player.getInventory();
-                int extra = this.bonus(player);
-                int newMax = CapacityMath.limit(64, extra);
-                UUID id = player.getUniqueId();
-                if (extra > 0) {
-                    this.previousInventoryMax.putIfAbsent(id, inventory.getMaxStackSize());
-                    if (inventory.getMaxStackSize() != newMax) {
-                        inventory.setMaxStackSize(newMax);
-                    }
-                } else {
-                    Integer restore = this.previousInventoryMax.remove(id);
-                    if (restore != null && inventory.getMaxStackSize() != restore) {
-                        inventory.setMaxStackSize(restore);
-                    }
-                }
-
                 ItemStack[] contents = inventory.getStorageContents();
                 List<ItemStack> overflow = new ArrayList<>();
                 boolean changed = false;
 
                 for (int i = 0; i < contents.length; i++) {
-                    ItemStack updated = this.season3Adjusted(contents[i], extra);
+                    ItemStack updated = this.restored(contents[i]);
                     if (updated != null) {
                         int max = updated.getMaxStackSize();
                         if (updated.getAmount() > max) {
@@ -153,7 +114,7 @@ public final class CapacityPerk implements Listener {
                     inventory.setStorageContents(contents);
                 }
 
-                ItemStack changedOffhand = this.season3Adjusted(inventory.getItemInOffHand(), extra);
+                ItemStack changedOffhand = this.restored(inventory.getItemInOffHand());
                 if (changedOffhand != null) {
                     int max = changedOffhand.getMaxStackSize();
                     if (changedOffhand.getAmount() > max) {
@@ -247,7 +208,6 @@ public final class CapacityPerk implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void clicked(InventoryClickEvent event) {
-        Season3.capacityClick(this, event);
         if (event.getWhoClicked() instanceof Player player) {
             this.schedule(player, event.getView().getTopInventory());
         }
@@ -273,12 +233,10 @@ public final class CapacityPerk implements Listener {
             Player player = event.getPlayer();
             Item entity = event.getItem();
             ItemStack ground = entity.getItemStack();
-            int added = this.bonus(player);
-            ItemStack boosted = this.season3Adjusted(ground, added);
-            if (boosted != null) {
+            ItemStack restored = this.restored(ground);
+            if (restored != null) {
                 int originalAmount = ground.getAmount();
-                player.getInventory().setMaxStackSize(CapacityMath.limit(64, added));
-                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(boosted);
+                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(restored);
                 int remaining = leftovers.values().stream().mapToInt(ItemStack::getAmount).sum();
                 event.setCancelled(true);
                 if (remaining < originalAmount) {
@@ -358,22 +316,10 @@ public final class CapacityPerk implements Listener {
 
     @EventHandler
     public void quit(PlayerQuitEvent event) {
-        UUID id = event.getPlayer().getUniqueId();
-        this.pending.remove(id);
-        Integer previous = this.previousInventoryMax.remove(id);
-        if (previous != null) {
-            event.getPlayer().getInventory().setMaxStackSize(previous);
-        }
+        this.pending.remove(event.getPlayer().getUniqueId());
     }
 
     public void shutdown() {
         this.pending.clear();
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            Integer previous = this.previousInventoryMax.remove(player.getUniqueId());
-            if (previous != null) {
-                player.getInventory().setMaxStackSize(previous);
-            }
-        }
     }
 }

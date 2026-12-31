@@ -273,23 +273,6 @@ public final class StormbreakerTierBridge {
         }
     }
 
-    private static void hitSparks(Object var0) {
-        try {
-            if (DAMAGE_PARTICLE == null) {
-                DAMAGE_PARTICLE = particle("DAMAGE_INDICATOR", "CRIT");
-            }
-
-            Object var1 = loc(var0);
-            call(var1, "add", 0.0, 1.0, 0.0);
-            spawn(world(var0), var1, DAMAGE_PARTICLE, 8, 0.3, 0.55, 0.3, 0.08);
-            sparks(var0, 14);
-            glowBurst(var0, 7);
-            cloud(var0, 4);
-        } catch (Throwable var2) {
-            warn("damage cue", var2);
-        }
-    }
-
     private static void ring(Object var0, double var1, int var3) {
         LegendaryFx216.entity(var0, "stormbreaker_cloud");
 

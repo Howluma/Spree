@@ -76,15 +76,6 @@ public final class LegendaryRepair217 {
         }
     }
 
-    public static boolean faultlineAttempt(Object var0) {
-        try {
-            return Class.forName("org.bukkit.entity.Player").isInstance(call(var0, "getEntity"))
-                && faultline(call(var0, "getWeapon"));
-        } catch (Throwable var2) {
-            return false;
-        }
-    }
-
     public static boolean canTarget(Object var0, Object var1) {
         try {
             return var0 != null
@@ -99,14 +90,6 @@ public final class LegendaryRepair217 {
                 && !Set.of("CREATIVE", "SPECTATOR").contains(String.valueOf(call(var1, "getGameMode")))
                 && TundraTierBridge.canHitPlayer(var0, var1);
         } catch (Throwable var3) {
-            return false;
-        }
-    }
-
-    public static boolean entityImpact(Object var0) {
-        try {
-            return call(var0, "getHitEntity") != null;
-        } catch (Throwable var2) {
             return false;
         }
     }
@@ -228,25 +211,6 @@ public final class LegendaryRepair217 {
         }
     }
 
-    public static void bowCooldown(Object var0, double var1) {
-        try {
-            Object var3 = main(var0);
-            if (!"parallax".equals(tag(var3, "relic"))) {
-                return;
-            }
-
-            call(var0, "setCooldown", var3, (int)Math.ceil(var1 * 20.0));
-        } catch (Throwable var4) {
-            warn("Parallax cooldown overlay", var4);
-        }
-    }
-
-    public static void hitCue(Object var0, Object var1, String var2) {
-        if (canTarget(var0, var1)) {
-            LegendaryFx216.entity(var1, var2);
-        }
-    }
-
     public static void chainBeam(Object var0, Object var1) {
         LegendaryFx216.betweenEntities(var0, var1, 16766071, 14677759);
     }
@@ -293,14 +257,6 @@ public final class LegendaryRepair217 {
         LegendaryFx216.sound(var1, "minecraft:entity.arrow.hit_player", 1.0F, 1.2F);
     }
 
-    public static boolean generated(Map<UUID, Boolean> var0, Object var1) {
-        try {
-            return Boolean.TRUE.equals(var0.get((UUID)call(var1, "getUniqueId")));
-        } catch (Throwable var3) {
-            return false;
-        }
-    }
-
     public static void bladeOrbit(Object var0, Map<UUID, Integer> var1, Map<UUID, Long> var2) {
         try {
             UUID var3 = (UUID)call(var0, "getUniqueId");
@@ -342,15 +298,4 @@ public final class LegendaryRepair217 {
         }
     }
 
-    public static void safeLaunch(Object var0, double var1, double var3, double var5) {
-        try {
-            Object var7 = call(var0, "getVelocity");
-            call(var7, "setX", var1);
-            call(var7, "setY", var3);
-            call(var7, "setZ", var5);
-            call(var0, "setVelocity", var7);
-        } catch (Throwable var8) {
-            warn("Legendary launch", var8);
-        }
-    }
 }

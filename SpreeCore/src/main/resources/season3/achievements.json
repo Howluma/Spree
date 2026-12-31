@@ -635,7 +635,7 @@
           "text": "Untouchable"
         },
         "description": {
-          "text": "Combine Gust Chain, Tidewalker and Lancer."
+          "text": "Have 3 movement upgrades active, such as Lancer, Windrunner or Grapple."
         },
         "icon": {
           "id": "minecraft:wind_charge",
@@ -690,72 +690,6 @@
         ]
       ],
       "parent": "spree:agile"
-    }
-  },
-  "upgrade": {
-    "group": "builds",
-    "header": false,
-    "adv": {
-      "display": {
-        "title": {
-          "text": "Double Down"
-        },
-        "description": {
-          "text": "Unlock a Privilege upgrade."
-        },
-        "icon": {
-          "id": "minecraft:smithing_table",
-          "count": 1
-        },
-        "frame": "task",
-        "hidden": false,
-        "show_toast": true,
-        "announce_to_chat": false
-      },
-      "criteria": {
-        "done": {
-          "trigger": "minecraft:impossible"
-        }
-      },
-      "requirements": [
-        [
-          "done"
-        ]
-      ],
-      "parent": "spree:decisions"
-    }
-  },
-  "demo": {
-    "group": "builds",
-    "header": false,
-    "adv": {
-      "display": {
-        "title": {
-          "text": "Demolition Expert"
-        },
-        "description": {
-          "text": "Combine TNT User and Ricochet."
-        },
-        "icon": {
-          "id": "minecraft:fire_charge",
-          "count": 1
-        },
-        "frame": "goal",
-        "hidden": false,
-        "show_toast": true,
-        "announce_to_chat": true
-      },
-      "criteria": {
-        "done": {
-          "trigger": "minecraft:impossible"
-        }
-      },
-      "requirements": [
-        [
-          "done"
-        ]
-      ],
-      "parent": "spree:upgrade"
     }
   },
   "sigil": {
@@ -992,91 +926,19 @@
         "mace_wielder": {
           "trigger": "minecraft:impossible"
         },
-        "heavy_impact": {
-          "trigger": "minecraft:impossible"
-        },
-        "rapid_impact": {
-          "trigger": "minecraft:impossible"
-        },
         "tnt_user": {
-          "trigger": "minecraft:impossible"
-        },
-        "unrestrained": {
-          "trigger": "minecraft:impossible"
-        },
-        "ricochet": {
           "trigger": "minecraft:impossible"
         },
         "demolitionist": {
           "trigger": "minecraft:impossible"
         },
-        "overload": {
-          "trigger": "minecraft:impossible"
-        },
-        "spear_mastery": {
-          "trigger": "minecraft:impossible"
-        },
         "netherite_specialist": {
-          "trigger": "minecraft:impossible"
-        },
-        "ancient_edge": {
-          "trigger": "minecraft:impossible"
-        },
-        "eternal_arsenal": {
           "trigger": "minecraft:impossible"
         },
         "undying": {
           "trigger": "minecraft:impossible"
         },
-        "deaths_defiance": {
-          "trigger": "minecraft:impossible"
-        },
-        "resurrection": {
-          "trigger": "minecraft:impossible"
-        },
-        "turtle_master": {
-          "trigger": "minecraft:impossible"
-        },
-        "living_fortress": {
-          "trigger": "minecraft:impossible"
-        },
         "forbidden_fruit": {
-          "trigger": "minecraft:impossible"
-        },
-        "ambrosia": {
-          "trigger": "minecraft:impossible"
-        },
-        "lancer": {
-          "trigger": "minecraft:impossible"
-        },
-        "vanguard": {
-          "trigger": "minecraft:impossible"
-        },
-        "toxicologist": {
-          "trigger": "minecraft:impossible"
-        },
-        "potency": {
-          "trigger": "minecraft:impossible"
-        },
-        "shulker_crafter": {
-          "trigger": "minecraft:impossible"
-        },
-        "heavy_draw": {
-          "trigger": "minecraft:impossible"
-        },
-        "expanded_reserves": {
-          "trigger": "minecraft:impossible"
-        },
-        "tidewalker": {
-          "trigger": "minecraft:impossible"
-        },
-        "ballistic_demolition": {
-          "trigger": "minecraft:impossible"
-        },
-        "shield_bash": {
-          "trigger": "minecraft:impossible"
-        },
-        "gust_chain": {
           "trigger": "minecraft:impossible"
         }
       },
@@ -1085,91 +947,19 @@
           "mace_wielder"
         ],
         [
-          "heavy_impact"
-        ],
-        [
-          "rapid_impact"
-        ],
-        [
           "tnt_user"
-        ],
-        [
-          "unrestrained"
-        ],
-        [
-          "ricochet"
         ],
         [
           "demolitionist"
         ],
         [
-          "overload"
-        ],
-        [
-          "spear_mastery"
-        ],
-        [
           "netherite_specialist"
-        ],
-        [
-          "ancient_edge"
-        ],
-        [
-          "eternal_arsenal"
         ],
         [
           "undying"
         ],
         [
-          "deaths_defiance"
-        ],
-        [
-          "resurrection"
-        ],
-        [
-          "turtle_master"
-        ],
-        [
-          "living_fortress"
-        ],
-        [
           "forbidden_fruit"
-        ],
-        [
-          "ambrosia"
-        ],
-        [
-          "lancer"
-        ],
-        [
-          "vanguard"
-        ],
-        [
-          "toxicologist"
-        ],
-        [
-          "potency"
-        ],
-        [
-          "shulker_crafter"
-        ],
-        [
-          "heavy_draw"
-        ],
-        [
-          "expanded_reserves"
-        ],
-        [
-          "tidewalker"
-        ],
-        [
-          "ballistic_demolition"
-        ],
-        [
-          "shield_bash"
-        ],
-        [
-          "gust_chain"
         ]
       ],
       "parent": "spree:gambling"
@@ -1713,39 +1503,6 @@
         "hidden": false,
         "show_toast": true,
         "announce_to_chat": false
-      },
-      "criteria": {
-        "done": {
-          "trigger": "minecraft:impossible"
-        }
-      },
-      "requirements": [
-        [
-          "done"
-        ]
-      ],
-      "parent": "spree:short_fuse"
-    }
-  },
-  "bank": {
-    "group": "tnt",
-    "header": false,
-    "adv": {
-      "display": {
-        "title": {
-          "text": "Bank Shot"
-        },
-        "description": {
-          "text": "Get a Ricochet TNT kill after a wall bounce."
-        },
-        "icon": {
-          "id": "minecraft:slime_ball",
-          "count": 1
-        },
-        "frame": "goal",
-        "hidden": false,
-        "show_toast": true,
-        "announce_to_chat": true
       },
       "criteria": {
         "done": {

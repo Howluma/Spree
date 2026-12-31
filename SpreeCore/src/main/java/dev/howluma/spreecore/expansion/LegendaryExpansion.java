@@ -136,18 +136,6 @@ public final class LegendaryExpansion {
         }
     }
 
-    public static int menuSlot(int var0) {
-        return var0 < 7 ? 10 + var0 : 19 + var0 - 7;
-    }
-
-    public static int menuIndex(int var0) {
-        if (var0 >= 10 && var0 <= 16) {
-            return var0 - 10;
-        } else {
-            return var0 >= 19 && var0 <= 23 ? 7 + var0 - 19 : -1;
-        }
-    }
-
     public static Object createForType(Object var0, boolean var1) {
         if (instance != null && var0 != null) {
             try {
@@ -265,20 +253,6 @@ public final class LegendaryExpansion {
         }
     }
 
-    public static Object loreForType(Object var0, boolean var1) {
-        if (instance != null && var0 != null) {
-            try {
-                String var2 = String.valueOf(var0.getClass().getField("id").get(var0));
-                return instance.known(var2) ? UnifiedLegendaryLore.render(var2, 0, var1, instance.plugin) : null;
-            } catch (Throwable var3) {
-                instance.log.warning("Native legendary lore failed: " + var3);
-                return null;
-            }
-        } else {
-            return null;
-        }
-    }
-
     public static void legacyActivated(Object var0, Object var1) {
         if (instance != null && var1 != null && var0 != null) {
             try {
@@ -329,68 +303,6 @@ public final class LegendaryExpansion {
 
     public static void afterSmash(Object var0) {
         Recovery251.legendary_clearIfHolding(var0);
-    }
-
-    public static void refreshLegendaryMenu(Object var0, Object var1) {
-        LegendaryExpansion var2 = instance;
-        if (var2 != null && var1 != null) {
-            try {
-                Object var3 = maybe(var1, "getOpenInventory");
-                String var4 = String.valueOf(maybe(var3, "getTitle"));
-                if (!var4.toLowerCase(Locale.ROOT).contains("legendaries")) {
-                    return;
-                }
-
-                Object var5 = maybe(var3, "getTopInventory");
-                if (var5 == null || number(maybe(var5, "getSize")) < 22.0) {
-                    return;
-                }
-
-                if (!(invokeStatic("dev.howluma.spreecore.LegendaryType", "values") instanceof Object[] var7)) {
-                    return;
-                }
-
-                Object var8 = call(var2.plugin, "models");
-
-                for (int var9 = 0; var9 < var7.length; var9++) {
-                    int var10 = 10 + var9;
-                    Object var11 = maybe(var5, "getItem", var10);
-                    if (var11 != null) {
-                        String var12 = UnifiedLegendaryLore.idOf(var7[var9]);
-                        if (UnifiedLegendaryLore.ids().contains(var12)) {
-                            Object var13 = call(var11, "getItemMeta");
-                            if (var13 != null) {
-                                call(var8, "legendary", var13, var7[var9]);
-
-                                String var14 = switch (var12) {
-                                    case "tundra" -> "tundra_tanto";
-                                    case "butcherer" -> "blood_butcher";
-                                    case "bloodsbane" -> "bloods_bane";
-                                    default -> var12;
-                                };
-                                call(var13, "setItemModel", var2.key("howluma", var14));
-                                UnifiedLegendaryLore.decorateNativeModel(var13, var12);
-                                Object var21 = call(var2.plugin, "streaks");
-                                Object var22 = call(var21, "streak", var1);
-                                int var17 = var22 instanceof Number ? ((Number)var22).intValue() : 0;
-                                Object var18 = maybe(var13, "getLore");
-                                List var19 = UnifiedLegendaryLore.menuPreview(
-                                    var12,
-                                    var17,
-                                    var2.plugin,
-                                    var18 instanceof List ? ((List)var18).stream().map(String::valueOf).toList() : null
-                                );
-                                call(var13, "setLore", var19);
-                                call(var11, "setItemMeta", var13);
-                                call(var5, "setItem", var10, var11);
-                            }
-                        }
-                    }
-                }
-            } catch (Throwable var20) {
-                var2.log.warning("[Legendary Expansion] Menu model setup failed: " + var20);
-            }
-        }
     }
 
     public static void shutdown(Object var0) {
@@ -1207,10 +1119,6 @@ public final class LegendaryExpansion {
         UnifiedLegendaryLore.refreshPlayer(var1, this.plugin, false);
     }
 
-    public static List<String> normalizeLegacyLore(List<String> var0) {
-        return UnifiedLegendaryLore.fromLegacy(var0);
-    }
-
     private boolean cancelled(Object var1) {
         return Boolean.TRUE.equals(maybe(var1, "isCancelled"));
     }
@@ -1653,22 +1561,6 @@ public final class LegendaryExpansion {
         call(var8, "setY", Math.max(number(call(var8, "getY")), var4));
         call(var8, "setZ", number(call(var8, "getZ")) + var6);
         call(var1, "setVelocity", var8);
-    }
-
-    private void knock(Object var1, Object var2, double var3, double var5) {
-        Object var7 = call(var2, "getLocation");
-        Object var8 = call(var1, "getLocation");
-        Object var9 = call(var8, "toVector");
-        call(var9, "subtract", call(var7, "toVector"));
-        call(var9, "setY", 0.0);
-        if (number(call(var9, "length")) < 0.1) {
-            var9 = this.vec(var2, 1.0);
-        }
-
-        this.normalize(var9);
-        call(var9, "multiply", var3);
-        call(var9, "setY", var5);
-        call(var1, "setVelocity", var9);
     }
 
     private void interact(Object var1) {

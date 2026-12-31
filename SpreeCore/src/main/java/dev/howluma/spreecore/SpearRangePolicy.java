@@ -109,48 +109,4 @@ public final class SpearRangePolicy {
         }
     }
 
-    public static ItemStack validationView(ItemStack var0) {
-        if (var0 != null && var0.getType().name().endsWith("_SPEAR")) {
-            try {
-                PersistentDataContainerView var1 = var0.getPersistentDataContainer();
-                boolean var2 = false;
-
-                for (NamespacedKey var6 : KEYS) {
-                    if (var1.has(var6)) {
-                        var2 = true;
-                        break;
-                    }
-                }
-
-                if (!var2) {
-                    return var0;
-                } else {
-                    AttackRange var8 = var0.getData(DataComponentTypes.ATTACK_RANGE);
-                    AttackRange var9 = new ItemStack(var0.getType()).getData(DataComponentTypes.ATTACK_RANGE);
-                    if (var8 != null
-                        && var9 != null
-                        && eq(var8.maxReach(), var9.maxReach())
-                        && eq(var8.maxCreativeReach(), var9.maxCreativeReach())
-                        && eq(var8.mobFactor(), var9.mobFactor())
-                        && pair(var1, 0, var9.hitboxMargin(), var8.hitboxMargin(), true)
-                        && pair(var1, 2, var9.minReach(), var8.minReach(), false)
-                        && pair(var1, 4, var9.minCreativeReach(), var8.minCreativeReach(), false)) {
-                        ItemStack var10 = var0.clone();
-                        var10.resetData(DataComponentTypes.ATTACK_RANGE);
-                        return !var10.editPersistentDataContainer(var0x -> {
-                            for (NamespacedKey var4 : KEYS) {
-                                var0x.remove(var4);
-                            }
-                        }) ? var0 : var10;
-                    } else {
-                        return var0;
-                    }
-                }
-            } catch (RuntimeException | LinkageError var7) {
-                return var0;
-            }
-        } else {
-            return var0;
-        }
-    }
 }

@@ -265,30 +265,6 @@ public final class BloodsBaneTierBridge {
         return ((Number)call(var0, "at")).longValue();
     }
 
-    private static boolean affectPlayer(Object var0, Object var1) throws ReflectiveOperationException {
-        if (!isPlayer(var1)) {
-            return true;
-        }
-
-        if (var0 != var1 && !id(var0).equals(id(var1))) {
-            Object var2 = call(var0, "getWorld");
-            if (!var2.equals(call(var1, "getWorld")) || !Boolean.TRUE.equals(call(var2, "getPVP"))) {
-                return false;
-            } else if (!"SPECTATOR".equals(String.valueOf(call(var1, "getGameMode")))
-                && !Boolean.TRUE.equals(call(var1, "isInvulnerable"))) {
-                Object var3 = call(var0, "getScoreboard");
-                Object var4 = call(var3, "getEntryTeam", String.valueOf(call(var0, "getName")));
-                return var4 == null
-                    || !Boolean.TRUE.equals(call(var4, "hasEntry", String.valueOf(call(var1, "getName"))))
-                    || Boolean.TRUE.equals(call(var4, "allowFriendlyFire"));
-            } else {
-                return false;
-            }
-        } else {
-            return false;
-        }
-    }
-
     private static void sound(Object var0, Object var1, String var2, float var3) {
         try {
             Object var4 = clazz("org.bukkit.Sound").getField(var2).get(null);
@@ -435,10 +411,6 @@ public final class BloodsBaneTierBridge {
         Object var0, Object var1, Object var2, Object var3, BloodsBaneTierBridge.Storm var4, int var5
     ) throws ReflectiveOperationException {
         BloodstormEcho1847.schedule(var0, var1, var2, var3, var4, var5);
-    }
-
-    private static void applyEcho(Object var0, Object var1, Object var2, Object var3, BloodsBaneTierBridge.Storm var4) {
-        BloodstormEcho1847.apply(var0, var1, var2, var3, var4);
     }
 
     private static void onSwapLegacy(Object var0, Object var1) {

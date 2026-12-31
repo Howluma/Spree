@@ -29,6 +29,8 @@ import java.util.UUID;
 
 public final class SeasonProgress {
     public static final Map<String, SeasonProgress.Option> OPTIONS = new LinkedHashMap<>();
+    /** Every id in the order of the catalog. The resource pack numbers its labels this way, so removed upgrades (kind -) stay here. */
+    static final List<String> LABELS = new ArrayList<>();
     public static final Set<String> DISABLED;
     public static final Map<String, Integer> WEIGHTS;
     public static final Map<String, Integer> COOLDOWNS;
@@ -46,9 +48,9 @@ public final class SeasonProgress {
         COOLDOWNS.clear();
         if (!Files.exists(var0)) {
             Season11Fix.migrateSettings();
-            SpearMastery.migrateSettings();
             Season61.migrateSettings();
             Season77.migrateSettings();
+            Season105.migrateSettings();
         } else {
             Properties var1 = new Properties();
 
@@ -68,9 +70,9 @@ public final class SeasonProgress {
             }
 
             Season11Fix.migrateSettings();
-            SpearMastery.migrateSettings();
             Season61.migrateSettings();
             Season77.migrateSettings();
+            Season105.migrateSettings();
         }
     }
 
@@ -114,8 +116,13 @@ public final class SeasonProgress {
             try (BufferedReader var1 = new BufferedReader(new InputStreamReader(var0, StandardCharsets.UTF_8))) {
                 while ((var2 = var1.readLine()) != null) {
                     String[] var3 = var2.split("\t", -1);
-                    if (var3.length != 7 || OPTIONS.containsKey(var3[1])) {
+                    if (var3.length != 7 || LABELS.contains(var3[1])) {
                         throw new IOException(var2);
+                    }
+
+                    LABELS.add(var3[1]);
+                    if (var3[0].equals("-")) {
+                        continue;
                     }
 
                     OPTIONS.put(
@@ -145,6 +152,8 @@ public final class SeasonProgress {
         public final TreeMap<Integer, String> perks = new TreeMap<>();
         public final TreeMap<Integer, String> majors = new TreeMap<>();
         public final TreeMap<Integer, String> kinds = new TreeMap<>();
+        /** Infusions and Talents that left the cycle. Their slot holds a replacement, or is open, until they are back. */
+        public final TreeMap<Integer, String> parked = new TreeMap<>();
         public final LinkedHashSet<String> inherited = new LinkedHashSet<>();
         public final TreeMap<String, List<String>> offers = new TreeMap<>();
         public final TreeMap<String, Long> cooldowns = new TreeMap<>();
@@ -171,6 +180,7 @@ public final class SeasonProgress {
             return this.majors.containsValue(upgrade) || this.inherited.contains(upgrade);
         }
 
+        /** The upgrades that work now. Those resting in the rotation keep their slots and work again later. */
         public Set<String> active(int var1) {
             LinkedHashSet var2 = new LinkedHashSet<>(this.inherited);
             this.majors.forEach((var2x, var3x) -> {
@@ -185,6 +195,7 @@ public final class SeasonProgress {
                     var1x -> {
                         SeasonProgress.Option var2x = SeasonProgress.OPTIONS.get(var1x);
                         return !SeasonProgress.enabled(var2x)
+                            || !UpgradePool.offered((String)var1x)
                             || !var2x.prerequisite.isEmpty() && !var2.contains(var2x.prerequisite);
                     }
                 );
@@ -196,6 +207,7 @@ public final class SeasonProgress {
         public Set<String> owned() {
             LinkedHashSet var1 = new LinkedHashSet<>(this.inherited);
             var1.addAll(this.majors.values());
+            var1.addAll(this.parked.values());
             var1.remove("__exhausted__");
             return var1;
         }
@@ -234,6 +246,10 @@ public final class SeasonProgress {
         }
 
         public List<String> eligible(String var1, int var2, int var3) {
+            if (var3 == 0 && !var1.equals("V") && !PracticeBuilds.locked()) {
+                return List.of();
+            }
+
             Set var4 = this.owned();
             if (var3 > 0) {
                 var4.remove(this.majors.get(var3));
@@ -252,6 +268,7 @@ public final class SeasonProgress {
                     var4x -> SeasonProgress.enabled(var4x)
                         && var4x.kind.equals(var1)
                         && !var4x.id.equals(var6)
+                        && UpgradePool.offered(var4x.id)
                         && (var1.equals("P") ? this.roomFor(var4x.id, var3) : !var4.contains(var4x.id))
                         && (var4x.prerequisite.isEmpty() || var5.contains(var4x.prerequisite))
                 )
@@ -326,6 +343,10 @@ public final class SeasonProgress {
 
                     this.majors.put(var4, var5);
                     this.kinds.put(var4, var2);
+                    if (var1.startsWith("rm")) {
+                        // A Fate Sigil is a new choice for good.
+                        this.parked.remove(var4);
+                    }
                 }
 
                 this.offers.remove(var1);
@@ -370,6 +391,7 @@ public final class SeasonProgress {
             this.perks.forEach((var2x, var3) -> var1.setProperty(var2 + "p." + var2x, var3));
             this.majors.forEach((var2x, var3) -> var1.setProperty(var2 + "m." + var2x, var3));
             this.kinds.forEach((var2x, var3) -> var1.setProperty(var2 + "k." + var2x, var3));
+            this.parked.forEach((var2x, var3) -> var1.setProperty(var2 + "x." + var2x, var3));
             this.offers.forEach((var2x, var3) -> var1.setProperty(var2 + "o." + var2x, String.join(",", var3)));
             this.cooldowns.forEach((var2x, var3) -> var1.setProperty(var2 + "c." + var2x, var3 + ""));
             var1.setProperty(
@@ -403,6 +425,8 @@ public final class SeasonProgress {
                         var2.majors.put(Integer.parseInt(var5.substring(2)), var6);
                     } else if (var5.startsWith("k.")) {
                         var2.kinds.put(Integer.parseInt(var5.substring(2)), var6);
+                    } else if (var5.startsWith("x.")) {
+                        var2.parked.put(Integer.parseInt(var5.substring(2)), var6);
                     } else if (var5.startsWith("o.")) {
                         var2.offers.put(var5.substring(2), var6.isEmpty() ? List.of() : List.of(var6.split(",")));
                     } else if (var5.startsWith("c.")) {
@@ -421,7 +445,7 @@ public final class SeasonProgress {
                 }
             }
 
-            return Season77.migrate(Season61.migrate(SpearMastery.migrate(Season25.migrate(Season11Fix.migrate(var2)))));
+            return Season105.migrate(Season77.migrate(Season61.migrate(Season25.migrate(Season11Fix.migrate(var2)))));
         }
     }
 
