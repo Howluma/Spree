@@ -377,18 +377,17 @@ final class SeasonSettings {
     static void catalogHome(Object var0) {
         if (SeasonAdmin.allowed(var0)) {
             Season3.Menu var1 = Season3.menu(var0, "Upgrade settings", 27);
-            String[] var2 = new String[]{"P", "I", "T", "V"};
-            String[] var3 = new String[]{"PAPER", "AMETHYST_SHARD", "BLAZE_POWDER", "TRIPWIRE_HOOK"};
-            int[] var4 = new int[]{10, 12, 14, 16};
+            String[] var2 = new String[]{"P", SeasonProgress.MAJOR};
+            int[] var4 = new int[]{11, 15};
 
-            for (int var5 = 0; var5 < 4; var5++) {
+            for (int var5 = 0; var5 < 2; var5++) {
                 String var6 = var2[var5];
                 Season3.btn(
                     var1,
                     var4[var5],
-                    "category_" + var6.toLowerCase(Locale.ROOT),
+                    Season3.kindIcon(var6),
                     Season3.color(var6) + Season3.kindName(var6) + "s",
-                    var3[var5],
+                    Season3.kindMaterial(var6),
                     List.of("Browse and configure upgrades"),
                     () -> catalog(var0, var6, 0)
                 );
@@ -404,7 +403,7 @@ final class SeasonSettings {
             List var3 = SeasonProgress.OPTIONS
                 .values()
                 .stream()
-                .filter(var1x -> var1.isEmpty() || var1x.kind().equals(var1))
+                .filter(var1x -> var1.isEmpty() || SeasonProgress.fits(var1x, var1))
                 .toList();
             int var4 = Season3.menuSize(var3.size());
             int var5 = Season3.pageCapacity(var4);

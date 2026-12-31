@@ -475,7 +475,7 @@ public final class CleanCommands {
                         .map(SeasonProgress.Option::id)
                         .toList();
                 } else if (var5.equals("catalog")) {
-                    var6 = List.of("P", "I", "T", "V");
+                    var6 = List.of("P", SeasonProgress.MAJOR);
                 } else if (var5.equals("freeze")) {
                     var6 = List.of("on", "15m", "30m", "1h", "off", "status");
                 } else if (Set.of("locator", "bloodsbane").contains(var5)) {

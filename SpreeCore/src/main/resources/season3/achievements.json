@@ -470,7 +470,7 @@
           "text": "A Little Bit of Everything"
         },
         "description": {
-          "text": "Have an Infusion, a Talent and a Privilege active together."
+          "text": "Have 2 active Major Upgrades."
         },
         "icon": {
           "id": "minecraft:bundle",
@@ -503,7 +503,7 @@
           "text": "Natural Talent"
         },
         "description": {
-          "text": "Have 3 active Talents."
+          "text": "Have 4 active Major Upgrades."
         },
         "icon": {
           "id": "minecraft:blaze_rod",
@@ -536,7 +536,7 @@
           "text": "In My Blood"
         },
         "description": {
-          "text": "Have 3 active Infusions."
+          "text": "Have 3 active Major Upgrades."
         },
         "icon": {
           "id": "minecraft:glistering_melon_slice",
@@ -569,7 +569,7 @@
           "text": "Above the Law"
         },
         "description": {
-          "text": "Have 3 active Privileges."
+          "text": "Have 3 active upgrades that unlock banned items."
         },
         "icon": {
           "id": "minecraft:golden_helmet",
@@ -911,7 +911,7 @@
           "text": "Completionist"
         },
         "description": {
-          "text": "Activate every Privilege at least once."
+          "text": "Activate all 6 upgrades that unlock banned items at least once."
         },
         "icon": {
           "id": "minecraft:beacon",
@@ -2384,7 +2384,7 @@
           "text": "How Did We Get Here?"
         },
         "description": {
-          "text": "Have 5 active Talents at once."
+          "text": "Have 6 active Major Upgrades at once."
         },
         "icon": {
           "id": "minecraft:nether_star",

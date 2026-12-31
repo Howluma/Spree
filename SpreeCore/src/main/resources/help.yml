@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 16
+version: 17
 pages:
 - title: Commands
   sections:
@@ -83,8 +83,8 @@ pages:
     - 'Cobwebs: &f1 stack'
     - 'XP bottles: &f1 stack'
     - 'Wind charges: &fno limit'
-    - 'Totems: &f1&7, with &aUndying'
-    - 'Enchanted golden apples: &f4&7, with &aForbidden Fruit'
+    - 'Totems: &f1&7, with &dUndying'
+    - 'Enchanted golden apples: &f4&7, with &dForbidden Fruit'
 - title: How Spree Works
   sections:
   - title: GAINING AND LOSING
@@ -110,35 +110,32 @@ pages:
   - title: CHOOSING UPGRADES
     lines:
     - 'Every Spree you gain: pick &f1 of 3 &bPerks'
-    - 'At &f0&7: 1 of 3 &aPrivileges&7. At &f3, 6, 9, 12, 15&7: any type'
+    - 'At &f0, 3, 6, 9, 12 and 15&7: pick &f1 of 3 &dMajor Upgrades'
   - title: WHAT THEY ARE
     lines:
     - '&bPerks &7are small stat boosts, up to &f5 &7of each'
-    - '&dInfusions &7are passive effects that are always on'
-    - '&6Talents &7are combat abilities, most with a cooldown'
-    - '&aPrivileges &7unlock powerful gear'
+    - '&dMajor Upgrades &7are abilities, passive effects'
+    - 'and unlocks for powerful gear, all in one pool'
     button: {command: /spree upgrades, text: Click to browse all upgrades}
   - title: CHANGING YOUR BUILD
     lines:
     - 'Lost Spree turns its upgrades &foff&7. Regain it to use them'
     - 'Die &ftwice without a kill&7: &fhalf your upgrades &7are lost'
-    - 'Only &f15 &dInfusions &7and &f15 &6Talents &7work each cycle'
+    - '&f36 &dMajor Upgrades &7work each cycle: &f30 &7rotate, &f6 &7stay'
     - 'If yours leaves, pick &f1 of 3 &7new ones for its slot'
     - 'A &fFate Sigil &7rerolls up to 3 Perks or 1 major'
 - title: Banned Items
   sections:
-  - title: BANNED WITHOUT THE PRIVILEGE
+  - title: BANNED WITHOUT THE UPGRADE
     lines:
-    - 'Maces &8» &aMace Wielder'
-    - 'TNT &8» &aTNT User'
-    - 'TNT minecarts &8» &aDemolitionist'
-    - 'Netherite weapons and tools &8» &aNetherite Specialist'
-    - 'Totems of Undying &8» &aUndying'
-    - 'Enchanted golden apples &8» &aForbidden Fruit'
-  - title: BANNED WITHOUT THE TALENT
-    lines:
-    - 'Lunge on spears &8» &6Lancer'
-    - 'Riptide on tridents &8» &6Tidewalker'
+    - 'Maces &8» &dMace Wielder'
+    - 'TNT &8» &dTNT User'
+    - 'TNT minecarts &8» &dDemolitionist'
+    - 'Netherite weapons and tools &8» &dNetherite Specialist'
+    - 'Totems of Undying &8» &dUndying'
+    - 'Enchanted golden apples &8» &dForbidden Fruit'
+    - 'Lunge on spears &8» &dLancer'
+    - 'Riptide on tridents &8» &dTidewalker'
   - title: ALWAYS BANNED
     lines:
     - 'Netherite armor, crystal PvP and bed bombs'

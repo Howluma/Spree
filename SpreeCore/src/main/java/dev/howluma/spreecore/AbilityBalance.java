@@ -253,7 +253,7 @@ public final class AbilityBalance {
             "category_t",
             "Ability Balance",
             "COMPARATOR",
-            List.of("Perks, infusions, talents and privileges"),
+            List.of("Perks and major upgrades"),
             () -> {
                 if (SeasonAdmin.allowed(var0)) {
                     SeasonSettings.catalogHome(var0);

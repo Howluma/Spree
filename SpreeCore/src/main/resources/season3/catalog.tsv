@@ -13,7 +13,7 @@ P	stability	Stability	IRON_INGOT	+{percent} knockback resistance per selection; 
 P	leech	Leech	GHAST_TEAR	Melee, projectile and explosion damage to players heals you for {percent} of it per selection; up to {#max} copies		1
 I	piercing	Piercing	FLINT	Melee hits remove {damage} more absorption		1
 -	explosive_power					
-I	recovery	Recovery	CLOCK	Your Talent cooldowns are {reduction} shorter		1
+I	recovery	Recovery	CLOCK	Your ability cooldowns are {reduction} shorter		1
 -	alchemy					
 -	scale					
 -	swiftness					
@@ -70,7 +70,7 @@ T	laceration	Laceration	IRON_INGOT	{#hits} melee critical hits on the same playe
 T	crosswind	Crosswind	FEATHER	Your next melee hit on a player within {window} of pushing them with a wind charge deals {damage} more; 16s cooldown		1
 T	second_wind	Second Wind	GOLD_NUGGET	Dropping below {threshold} grants {absorption} of absorption for {duration}; 60s cooldown		1
 T	iron_will	Iron Will	IRON_INGOT	A hit of {threshold} or more deals {reduction} less, as does all damage for the next {duration}; 35s cooldown		1
-T	cleanse	Cleanse	PRISMARINE_CRYSTALS	Eating a golden apple removes harmful effects, including from enemy abilities, and restores a shield disabled by a Talent; 30s cooldown		1
+T	cleanse	Cleanse	PRISMARINE_CRYSTALS	Eating a golden apple removes harmful effects, including from enemy abilities, and restores a shield disabled by an enemy ability; 30s cooldown		1
 T	tenacity	Tenacity	IRON_INGOT	When your shield is disabled, take {reduction} less damage for {duration}; 25s cooldown		1
 T	rearm	Rearm	IRON_INGOT	A fully charged melee hit ends your shield disable; 22s cooldown		1
 T	emergency_rations	Emergency Rations	PAPER	Below {threshold}, your next food or drink is {speed} faster to consume; 35s cooldown		1
@@ -116,5 +116,5 @@ T	lancer	Lancer	IRON_INGOT	All your spears have Lunge {level}; 15s cooldown		1
 -	expanded_reserves					
 T	tidewalker	Tidewalker	PRISMARINE_SHARD	Unlock Riptide; 30s cooldown		1
 -	ballistic_demolition					
-T	shield_bash	Shield Bash	IRON_INGOT	Left-click or swap hands while sneaking and blocking to dash {distance}. Enemies you cross take {damage}, and for {duration} are {slow} slower and [jump>=100?cannot jump|jump {jump} lower]; 12s cooldown		1
+T	shield_bash	Shield Bash	IRON_INGOT	Left-click or swap hands while sneaking and blocking to dash {distance}. Enemies up to {reach} ahead of you take {damage}, and for {duration} are {slow} slower and [jump>=100?cannot jump|jump {jump} lower]; 12s cooldown		1
 T	gust_chain	Gust Chain	FEATHER	Sneak-throw a wind charge, then throw another within {window} to launch opposite your aim and reset your fall distance; 12s cooldown		1

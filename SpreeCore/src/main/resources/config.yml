@@ -63,13 +63,15 @@ season3:
     enabled: true
     # Seconds both players wait after a hit before they can swap. 0 allows swaps during fights.
     combat-seconds: 10
-  # Only some Infusions and Talents are in use each cycle, and nobody can choose the others. The ones that
-  # sat out go in first. Players whose upgrade leaves the cycle pick a replacement from 3 new options.
+  # Only some major upgrades are in use each cycle, and nobody can choose the others. The ones that sat out
+  # go in first. Players whose upgrade leaves the cycle pick a replacement from 3 new options. The 6 upgrades
+  # that unlock banned items are always in use.
   # /spreeadmin rotation shows this cycle and the next one, and can start the next one now.
   rotation:
     enabled: true
     # Days in a cycle. A new length counts from the next cycle on.
     days: 7
+    # How many passive upgrades (infusions) and combat upgrades (talents) are in use. Players see one category.
     infusions: 15
     talents: 15
     # permanent: the old upgrade is gone and the player picks 1 of 3 new ones for its slot.

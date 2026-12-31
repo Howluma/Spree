@@ -387,40 +387,36 @@ public final class SpreeAchievements implements Listener {
             this.earn(var1, "decisions");
         }
 
-        int var5 = 0;
-        int var6 = 0;
+        int majors = 0;
         int var7 = 0;
 
         for (String var9 : var4) {
             SeasonProgress.Option var10 = SeasonProgress.OPTIONS.get(var9);
             if (var10 != null) {
-                switch (var10.kind()) {
-                    case "T":
-                        var5++;
-                        break;
-                    case "I":
-                        var6++;
-                        break;
-                    case "V":
-                        var7++;
-                        this.award(var1, "completionist", var9);
+                if (!var10.kind().equals("P")) {
+                    majors++;
+                }
+
+                if (var10.kind().equals("V")) {
+                    var7++;
+                    this.award(var1, "completionist", var9);
                 }
             }
         }
 
-        if (var6 * var5 * var7 > 0) {
+        if (majors >= 2) {
             this.earn(var1, "mixed");
         }
 
-        if (var6 >= 3) {
+        if (majors >= 3) {
             this.earn(var1, "infusions");
         }
 
-        if (var5 >= 3) {
+        if (majors >= 4) {
             this.earn(var1, "talents");
         }
 
-        if (var5 >= 5) {
+        if (majors >= 6) {
             this.earn(var1, "five");
         }
 

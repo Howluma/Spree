@@ -75,7 +75,7 @@ public final class PrivilegeRules implements Listener {
         if (item != null) {
             if (item.getType() == Material.TNT_MINECART && !this.owns(p, "demolitionist")) {
                 e.setCancelled(true);
-                this.warn(p, "TNT minecart Privilege required.");
+                this.warn(p, "You need the Demolitionist upgrade.");
             } else if (!this.netherite(item.getType())
                 || this.owns(p, "netherite_specialist")
                 || e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR) {
@@ -86,7 +86,7 @@ public final class PrivilegeRules implements Listener {
                 }
             } else {
                 e.setCancelled(true);
-                this.warn(p, "Netherite Specialist Privilege required.");
+                this.warn(p, "You need the Netherite Specialist upgrade.");
             }
         }
     }
@@ -96,7 +96,7 @@ public final class PrivilegeRules implements Listener {
         Player p = e.getPlayer();
         if (this.netherite(p.getInventory().getItemInMainHand().getType()) && !this.owns(p, "netherite_specialist")) {
             e.setCancelled(true);
-            this.warn(p, "Netherite Specialist Privilege required.");
+            this.warn(p, "You need the Netherite Specialist upgrade.");
         }
     }
 
@@ -106,7 +106,7 @@ public final class PrivilegeRules implements Listener {
             && this.netherite(p.getInventory().getItemInMainHand().getType())
             && !this.owns(p, "netherite_specialist")) {
             e.setCancelled(true);
-            this.warn(p, "Netherite Specialist Privilege required.");
+            this.warn(p, "You need the Netherite Specialist upgrade.");
         }
     }
 
@@ -142,7 +142,7 @@ public final class PrivilegeRules implements Listener {
     public void resurrect(EntityResurrectEvent e) {
         if (e.getEntity() instanceof Player p && !this.owns(p, "last_stand")) {
             e.setCancelled(true);
-            this.warn(p, "Totems require the Undying privilege.");
+            this.warn(p, "You need the Undying upgrade.");
         }
     }
 
@@ -156,7 +156,7 @@ public final class PrivilegeRules implements Listener {
         } else if (item.getType() == Material.ENCHANTED_GOLDEN_APPLE) {
             if (!this.owns(p, "forbidden_fruit")) {
                 e.setCancelled(true);
-                this.warn(p, "Forbidden Fruit Privilege required.");
+                this.warn(p, "You need the Forbidden Fruit upgrade.");
             } else if (!p.hasCooldown(Material.ENCHANTED_GOLDEN_APPLE)
                 && System.currentTimeMillis() >= this.plugin.data().get(p).talentCooldowns.getOrDefault("enchanted_apple", 0L)) {
                 int seconds = Math.max(1, AbilityBalance.intValue("forbidden_fruit.cooldown"));

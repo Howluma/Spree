@@ -159,56 +159,94 @@ public final class CoreChecks {
         var state = majors(Map.of(0, "mace_wielder", 3, "fleetfoot", 9, "aftershock", 12, "riposte"));
         UpgradePool.rest(Set.of("harpoon", "fleetfoot", "aftershock"));
         try {
-            check(UpgradePool.settle(state, true).left().equals(Map.of(3, "fleetfoot", 9, "aftershock")));
-            // Each slot offers three new ones of the same kind.
-            check(state.majors.equals(Map.of(0, "mace_wielder", 12, "riposte")) && state.kinds.equals(Map.of(0, "V", 3, "I", 9, "T", 12, "T")));
-            check(UpgradePool.settle(state, true).none() && state.owned().equals(Set.of("mace_wielder", "riposte")));
+            check(UpgradePool.settle(state, true).equals(Map.of(3, "fleetfoot", 9, "aftershock")));
+            // Each slot offers three new ones of any kind.
+            check(state.majors.equals(Map.of(0, "mace_wielder", 12, "riposte")) && state.kinds.equals(Map.of(0, "V", 12, "T")));
+            check(UpgradePool.settle(state, true).isEmpty() && state.owned().equals(Set.of("mace_wielder", "riposte")));
             var saved = new Properties();
             state.write(saved, "");
             // 3.105 saved the old upgrade to give it back later.
             saved.setProperty("x.3", "fleetfoot");
             state = SeasonProgress.State.read(saved, "");
-            var roll = state.roll("m3", "I", 12, 3, new Random(1));
-            check(roll.size() == 3 && !roll.contains("fleetfoot") && state.choose("m3", "I", 12, 3, roll.get(0)));
+            var roll = state.roll("m3", "M", 12, 3, new Random(1));
+            check(roll.size() == 3 && !roll.contains("fleetfoot") && state.choose("m3", "M", 12, 3, roll.get(0)));
             // The old one does not come back by itself, but can be chosen again.
             UpgradePool.rest(Set.of("harpoon"));
-            check(UpgradePool.settle(state, true).none() && state.majors.get(3).equals(roll.get(0)) && state.eligible("I", 12, 6).contains("fleetfoot"));
+            check(UpgradePool.settle(state, true).isEmpty() && state.majors.get(3).equals(roll.get(0)) && state.eligible("I", 12, 6).contains("fleetfoot"));
             UpgradePool.rest(Set.of(roll.get(0)));
-            check(UpgradePool.settle(state, false).none() && state.majors.get(3).equals(roll.get(0)) && !state.active(15).contains(roll.get(0)));
+            check(UpgradePool.settle(state, false).isEmpty() && state.majors.get(3).equals(roll.get(0)) && !state.active(15).contains(roll.get(0)));
         } finally {
             UpgradePool.rest(Set.of());
         }
     }
 
-    private static void privilegeFirst() {
-        // Trades places with the first Privilege.
-        var state = majors(Map.of(0, "fleetfoot", 3, "riposte", 6, "mace_wielder", 9, "tnt_user"));
-        state.offers.put("m0", List.of("weaver"));
-        state.reforge.add(0);
-        state.reforgeKind = "?";
-        check(UpgradePool.settle(state, true).zero().contains("6 Spree") && state.majors.equals(Map.of(0, "mace_wielder", 3, "riposte", 6, "fleetfoot", 9, "tnt_user")));
-        check(state.kinds.equals(Map.of(0, "V", 3, "T", 6, "I", 9, "V")) && state.offers.isEmpty() && state.reforge.equals(Set.of(6)));
-        check(UpgradePool.settle(state, true).none());
-        // Without a Privilege the player has to choose one. The upgrade goes to the first free slot.
-        state = majors(Map.of(0, "aftershock", 3, "riposte", 9, "weaver"));
-        state.reforge.addAll(Set.of(6, 7));
-        state.reforgeKind = "P";
-        state.perks.putAll(Map.of(6, "power", 7, "power"));
-        check(UpgradePool.settle(state, true).zero().contains("Choose a Privilege") && state.majors.equals(Map.of(3, "riposte", 6, "aftershock", 9, "weaver")));
-        check(!state.kinds.containsKey(0) && state.pending(0) == 1 && state.eligible("V", 3, 0).size() == 6 && state.reforge.equals(Set.of(6, 7)));
-        // No free slot.
-        state = majors(Map.of(0, "harpoon", 3, "riposte", 6, "weaver", 9, "reflex", 12, "mastery", 15, "sunder"));
-        check(UpgradePool.settle(state, false).zero().contains("is gone") && state.majors.size() == 5 && !state.owned().contains("harpoon"));
-        // One that left the cycle is replaced where it went.
-        state = majors(Map.of(0, "harpoon", 3, "tnt_user"));
-        UpgradePool.rest(Set.of("harpoon"));
-        try {
-            check(UpgradePool.settle(state, true).left().equals(Map.of(3, "harpoon")) && state.majors.equals(Map.of(0, "tnt_user")) && state.kinds.get(3).equals("T"));
-        } finally {
-            UpgradePool.rest(Set.of());
+    /** Infusions, Talents and Privileges are one category, in every slot. */
+    private static void oneCategory() {
+        var state = new SeasonProgress.State();
+        for (int slot = 0; slot <= 15; slot += 3) {
+            check(state.eligible("M", 15, slot).size() == SeasonProgress.OPTIONS.values().stream().filter(o -> !o.kind().equals("P") && o.prerequisite().isEmpty()).count());
         }
-        // An empty slot and a Privilege stay as they are.
-        check(UpgradePool.settle(majors(Map.of(3, "tnt_user")), true).none() && UpgradePool.settle(majors(Map.of(0, "tnt_user", 3, "weaver")), true).none());
+
+        var seen = new HashSet<String>();
+        var random = new Random(1);
+        for (int i = 0; i < 300; i++) {
+            state.offers.clear();
+            var roll = state.roll("m0", "M", 0, 0, random);
+            check(new HashSet<>(roll).size() == 3);
+            roll.forEach(id -> seen.add(SeasonProgress.OPTIONS.get(id).kind()));
+        }
+
+        check(seen.equals(Set.of("I", "T", "V")));
+        // Any of them fits at 0 Spree, and an upgrade there stays where it is.
+        state.offers.put("m0", List.of("weaver", "riposte", "undying"));
+        check(!state.choose("m0", "P", 0, 0, "weaver") && state.choose("m0", "M", 0, 0, "weaver") && state.kinds.equals(Map.of(0, "I")));
+        state.majors.put(3, "mace_wielder");
+        check(UpgradePool.settle(state, true).isEmpty() && state.majors.equals(Map.of(0, "weaver", 3, "mace_wielder")));
+        // The offers of what needs Mace Wielder leave out the slot that holds it.
+        check(!state.eligible("M", 15, 3).contains("aftershock") && state.eligible("M", 15, 6).contains("aftershock"));
+        // A Fate Sigil at 0 Spree.
+        state.reforge.add(0);
+        state.reforgeKind = "M";
+        state.offers.put("rm0", List.of("riposte"));
+        check(state.choose("rm0", "M", 0, 0, "riposte") && state.majors.get(0).equals("riposte") && state.kinds.get(0).equals("T"));
+        // Swaps work at 0 Spree too.
+        check(UpgradeSwap.targets(majors(Map.of(0, "undying", 6, "weaver")), 3, "weaver").equals(List.of(0)));
+
+        // Data from 3.106: a chosen category without an upgrade, and a reroll. Both start over with the whole pool.
+        state = majors(Map.of(0, "tnt_user", 6, "weaver"));
+        state.kinds.put(3, "V");
+        state.offers.putAll(Map.of("m3", List.of("undying", "mace_wielder"), "p4", List.of("power"), "rm6", List.of("reflex")));
+        state.reforge.add(6);
+        state.reforgeKind = "I";
+        var saved = new Properties();
+        state.write(saved, "");
+        state = SeasonProgress.State.read(saved, "");
+        check(state.kinds.equals(Map.of(0, "V", 6, "I")) && state.offers.equals(Map.of("p4", List.of("power"))) && state.reforgeKind.equals("M") && state.reforge.equals(Set.of(6)));
+        // An offer made by this version survives a restart.
+        var roll = state.roll("m3", "M", 6, 3, random);
+        saved.clear();
+        state.write(saved, "");
+        check(SeasonProgress.State.read(saved, "").offers.get("m3").equals(roll));
+    }
+
+    private static void shieldBash() {
+        var player = new org.bukkit.util.BoundingBox(-0.3, 0, -0.3, 0.3, 1.5, 0.3);
+        for (double angle = 0; angle < 6.3; angle += 0.3) {
+            var ahead = new org.bukkit.util.Vector(Math.cos(angle), 0, Math.sin(angle));
+            var left = new org.bukkit.util.Vector(-ahead.getZ(), 0, ahead.getX());
+            // Standing still: 2.1 blocks ahead and 1.2 to each side, measured between the middles of both players.
+            check(bash(player, player, ahead, ahead.clone().multiply(2.05)) && !bash(player, player, ahead, ahead.clone().multiply(2.15)));
+            check(bash(player, player, ahead, left.clone().multiply(1.15).add(ahead)) && !bash(player, player, ahead, left.clone().multiply(1.25).add(ahead)));
+            check(!bash(player, player, ahead, ahead.clone().multiply(-0.7)));
+            // The way of one tick counts, also when the enemy was passed in it.
+            var moved = player.clone().shift(ahead.clone().multiply(2));
+            check(bash(player, moved, ahead, ahead.clone().multiply(0.5)) && bash(player, moved, ahead, ahead.clone().multiply(4)) && !bash(player, moved, ahead, ahead.clone().multiply(4.2)));
+            check(bash(player, player, ahead, ahead.clone().setY(1.9)) && !bash(player, player, ahead, ahead.clone().setY(2.2)));
+        }
+    }
+
+    private static boolean bash(org.bukkit.util.BoundingBox from, org.bukkit.util.BoundingBox to, org.bukkit.util.Vector ahead, org.bukkit.util.Vector at) {
+        return CombatExtensions.inBashPath(from, to, ahead, new org.bukkit.util.BoundingBox(-0.3, 0, -0.3, 0.3, 1.8, 0.3).shift(at), SeasonTalentBalance.defaultValue("shield_bash.reach"), SeasonTalentBalance.defaultValue("shield_bash.width"));
     }
 
     private static void removedUpgrades() {
@@ -227,7 +265,7 @@ public final class CoreChecks {
         var read = SeasonProgress.State.read(saved, "");
         check(read.perks.equals(Map.of(2, "power")) && read.majors.equals(Map.of(0, "tnt_user", 3, "ricochet", 6, "riposte", 12, "lancer", 15, "deep_reserve")));
         check(read.kinds.equals(Map.of(0, "V", 3, "T", 6, "T", 12, "T", 15, "I")) && read.offers.equals(Map.of("m18", List.of("undying"))) && read.reserve == 4);
-        check(read.cooldowns.equals(Map.of("failsafe_IRON_BOOTS", 5L, "riposte", 6L, "lancer", 7L, "tidewalker", 8L)) && read.reforge.equals(Set.of(3, 6)) && read.reforgeKind.equals("?"));
+        check(read.cooldowns.equals(Map.of("failsafe_IRON_BOOTS", 5L, "riposte", 6L, "lancer", 7L, "tidewalker", 8L)) && read.reforge.equals(Set.of(3, 6)) && read.reforgeKind.equals("M"));
         check(read.pending(9) == 9);
 
         // Balance numbers changed in the menu move with their upgrades.
@@ -346,9 +384,9 @@ public final class CoreChecks {
         var majors = Map.copyOf(state.majors);
         // Spree 6: Laceration and Undying are saved, the other three are active.
         check(UpgradeSwap.savedSlot(state, 6, "laceration") == 9 && UpgradeSwap.savedSlot(state, 6, "harpoon") == -1);
-        check(UpgradeSwap.targets(state, 6, "laceration").equals(List.of(3, 6)));
+        check(UpgradeSwap.targets(state, 6, "laceration").equals(List.of(0, 3, 6)));
         check(UpgradeSwap.problem(state, 6, "laceration", 9, 6).isEmpty());
-        check(UpgradeSwap.problem(state, 6, "laceration", 9, 0).equals("Only Privileges at 0 Spree"));
+        check(UpgradeSwap.problem(state, 6, "laceration", 9, 0).equals("Needed by Breach Charge"));
         check(UpgradeSwap.problem(state, 6, "undying", 12, 0).equals("Needed by Breach Charge"));
         var needs = new SeasonProgress.State();
         needs.majors.putAll(Map.of(3, "tnt_user", 9, "airburst"));
@@ -672,7 +710,7 @@ public final class CoreChecks {
             // An open chat shows 20 lines.
             check(lines <= 20);
         }
-        for (String kind : List.of("P", "I", "T", "V")) {
+        for (String kind : List.of("P", "M")) {
             var slots = new HashSet<Integer>();
             for (int i = 0; i < UpgradeGuide.options(kind).size(); i++) slots.add(i / 35 * 54 + UpgradeGuide.slot(i % 35));
             check(slots.size() == UpgradeGuide.options(kind).size() && slots.stream().allMatch(slot -> slot % 54 < 45));
@@ -702,7 +740,7 @@ public final class CoreChecks {
     private static final Set<String> HIDDEN_SETTINGS = Set.of(
         "phoenix.level", "repulse.strength", "grapple.speed", "grapple.base", "grapple.acceleration", "grapple.vertical", "grapple.lift",
         "flame_rod.tolerance", "ricochet.ground_restitution", "ricochet.ground_momentum", "ricochet.ground_retention", "ricochet.ground_cap",
-        "webbreaker.launch", "shield_bash.speed", "gust_chain.strength", "gust_chain.max_speed"
+        "webbreaker.launch", "shield_bash.speed", "shield_bash.width", "gust_chain.strength", "gust_chain.max_speed"
     );
 
     /** Every description shows the live value of every setting of its ability. */
@@ -784,7 +822,8 @@ public final class CoreChecks {
         catalog();
         rotation();
         replacements();
-        privilegeFirst();
+        oneCategory();
+        shieldBash();
         removedUpgrades();
         descriptions();
         airSteering();

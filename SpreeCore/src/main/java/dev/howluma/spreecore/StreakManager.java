@@ -262,9 +262,9 @@ public final class StreakManager implements Listener {
                             Text.send(
                                 player,
                                 this.plugin.prefix()
-                                    + "&bIndustrious was retired. &7Your earned Talent slot(s) "
+                                    + "&bIndustrious was retired. &7Your earned major slot(s) "
                                     + this.get(player).retiredTalentMilestones
-                                    + " can be reselected &afor free &7in &9/spree &7> Talents."
+                                    + " can be reselected &afor free &7in &9/spree&7."
                             );
                         }
 

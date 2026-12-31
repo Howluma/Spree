@@ -1,5 +1,28 @@
 # Changelog
 
+## SpreeCore 3.107 (2026-12-31)
+
+### One category for major rewards
+
+- Infusions, Talents and Privileges are now all Major Upgrades. At 0, 3, 6, 9, 12 and 15 Spree a player gets 3 options from everything that is available, without picking a type first. Perks stay as they are.
+- 0 Spree works like the other slots. The rules from 3.106 are gone: no Privilege only offers, no automatic trade, no forced choice.
+- When an upgrade leaves the cycle, the 3 new options can be any major upgrade. The cycle itself does not change: 30 upgrades rotate every 7 days, and Mace Wielder, TNT User, Demolitionist, Netherite Specialist, Undying and Forbidden Fruit are always available.
+- Your Build, /spree upgrades, the Fate Sigil, the admin menus, /help and all messages show one category. /spreeadmin catalog takes P or M.
+- Five achievements counted types. They now ask for 2, 3, 4 or 6 active Major Upgrades, or for 3 active upgrades that unlock banned items. Nobody loses an achievement.
+- Players who had picked a type but no upgrade yet get new options once. A Fate Sigil reroll that was not finished also gets new options.
+
+### Shield Bash
+
+- Fixed: the hit check stopped after 2 ticks without movement. With about 100 ms of ping or more, the dash had not reached the server by then, so only an enemy within about 1 block was hit. The check now waits for the player's connection.
+- The hitbox reaches 1.5 blocks in front of the player's body and is wider: 1.2 blocks to each side instead of 0.78, measured between the middles of both players.
+- It starts as soon as the shield goes up, and with a left-click up to 0.3s after lowering it. Before, the shield had to be up for 0.25s.
+- A bash right after another hit counts. Before, the enemy's short protection after a hit swallowed it. The bash also no longer weakens the next hit.
+- Hitting an enemy during the dash bashes them, instead of doing nothing.
+- Damage 4 hearts before armor instead of 1.5, dash 5 blocks instead of 3.5, slow and no jumping for 4s instead of 3s. The cooldown is still 12s.
+- New balance settings: reach in front of the shield, and extra reach to each side. Shield Bash numbers that were changed in the balance menu stay as they are.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.106. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder.
+
 ## SpreeCore 3.106 (2026-12-31)
 
 ### 0 Spree is a Privilege for everyone

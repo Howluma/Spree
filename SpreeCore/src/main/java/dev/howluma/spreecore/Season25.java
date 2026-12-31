@@ -9,8 +9,8 @@ final class Season25 {
     }
 
     static int minChoice(SeasonProgress.State var0, String var1, String var2) {
-        if (Set.of("I", "T", "V").contains(var2)) {
-            if ("m0".equals(var1) && !var0.majors.containsKey(0) && var2.equals(var0.kinds.get(0))) {
+        if (Set.of("M", "I", "T", "V").contains(var2)) {
+            if ("m0".equals(var1) && !var0.majors.containsKey(0) && (var2.equals("M") || var2.equals(var0.kinds.get(0)))) {
                 return 0;
             }
 

@@ -136,9 +136,7 @@ final class SeasonUI {
     static String categoryDescription(String var0) {
         return switch (var0) {
             case "P" -> "Repeatable stat bonuses";
-            case "I" -> "Permanent passive effects";
-            case "T" -> "Triggered combat abilities";
-            default -> "Equipment and specialization";
+            default -> "Abilities, effects and gear";
         };
     }
 

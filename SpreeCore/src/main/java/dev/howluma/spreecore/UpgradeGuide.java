@@ -3,16 +3,15 @@ package dev.howluma.spreecore;
 import java.util.List;
 import java.util.Set;
 
-/** A menu to browse every Perk, Infusion, Talent and Privilege. It changes nothing. Opened with /spree upgrades. */
+/** A menu to browse every Perk and major upgrade. It changes nothing. Opened with /spree upgrades. */
 final class UpgradeGuide {
-    private static final List<String> KINDS = List.of("P", "I", "T", "V");
-    private static final List<String> MATERIALS = List.of("PAPER", "AMETHYST_SHARD", "BLAZE_POWDER", "TRIPWIRE_HOOK");
+    private static final List<String> KINDS = List.of("P", SeasonProgress.MAJOR);
 
     private UpgradeGuide() {
     }
 
     static List<SeasonProgress.Option> options(String kind) {
-        return SeasonProgress.OPTIONS.values().stream().filter(option -> option.kind().equals(kind) && SeasonProgress.enabled(option)).toList();
+        return SeasonProgress.OPTIONS.values().stream().filter(option -> SeasonProgress.fits(option, kind) && SeasonProgress.enabled(option)).toList();
     }
 
     private static String status(String id, Set<String> active) {
@@ -28,7 +27,7 @@ final class UpgradeGuide {
         Season3.Menu menu = Season3.menu(player, "All Upgrades", 27);
         for (int index = 0; index < KINDS.size(); index++) {
             String kind = KINDS.get(index);
-            category(player, menu, 10 + index * 2, kind, "§eClick to see all " + options(kind).size());
+            category(player, menu, 11 + index * 4, kind, "§eClick to see all " + options(kind).size());
         }
 
         Season3.back(player, menu, 22);
@@ -39,9 +38,9 @@ final class UpgradeGuide {
         Season3.btn(
             menu,
             slot,
-            "category_" + kind.toLowerCase(java.util.Locale.ROOT),
+            Season3.kindIcon(kind),
             Season3.color(kind) + "§l" + name(kind),
-            MATERIALS.get(KINDS.indexOf(kind)),
+            Season3.kindMaterial(kind),
             List.of("§f" + SeasonUI.categoryDescription(kind), "", action),
             () -> list(player, kind, 0)
         );

@@ -36,7 +36,7 @@ final class SeasonAdmin {
     }
 
     static void help(Object var0) {
-        Season3.msg(var0, "/spreeadmin catalog [P|I|T|V] | inspect <player> | editor <player>");
+        Season3.msg(var0, "/spreeadmin catalog [P|M] | inspect <player> | editor <player>");
         Season3.msg(var0, "/spreeadmin perk <player> <1-15> <id|clear>");
         Season3.msg(var0, "/spreeadmin major <player> <0|3|6|9|12|15> <id|clear>");
         Season3.msg(var0, "/spreeadmin remove <player> <id>");
@@ -94,19 +94,19 @@ final class SeasonAdmin {
 
             if (var3.equals("catalog")) {
                 String var17 = var2.length == 2 ? var2[1].toUpperCase(Locale.ROOT) : "";
-                if (var2.length <= 2 && (var17.isEmpty() || List.of("P", "I", "T", "V").contains(var17))) {
+                if (var2.length <= 2 && (var17.isEmpty() || List.of("P", SeasonProgress.MAJOR).contains(var17))) {
                     if (Season3.player(var0)) {
                         catalog(var0, var17, 0);
                         return true;
                     }
 
                     if (var17.isEmpty()) {
-                        Season3.msg(var0, "Choose a catalog: P (perks), I (infusions), T (talents), V (privileges).");
+                        Season3.msg(var0, "Choose a catalog: P (perks), M (major upgrades).");
                         return true;
                     }
 
                     for (SeasonProgress.Option var22 : SeasonProgress.OPTIONS.values()) {
-                        if (var22.kind().equals(var17)) {
+                        if (SeasonProgress.fits(var22, var17)) {
                             Season3.msg(var0, label(var22));
                         }
                     }
@@ -114,7 +114,7 @@ final class SeasonAdmin {
                     return true;
                 }
 
-                throw new IllegalArgumentException("Use /spreeadmin catalog [P|I|T|V].");
+                throw new IllegalArgumentException("Use /spreeadmin catalog [P|M].");
             }
 
             if (Set.of("enable", "weight", "cooldown").contains(var3)) {
@@ -148,7 +148,7 @@ final class SeasonAdmin {
                         SeasonProgress.WEIGHTS.put(var16.id(), var20);
                     } else {
                         if (!var16.kind().equals("T") || var20 < 1 || var20 > 3600) {
-                            throw new IllegalArgumentException("Talent cooldown 1-3600 seconds.");
+                            throw new IllegalArgumentException("Cooldown 1-3600 seconds.");
                         }
 
                         SeasonProgress.COOLDOWNS.put(var16.id(), var20);
@@ -222,7 +222,7 @@ final class SeasonAdmin {
 
                             if (!Objects.equals(var13, var11) && !var5.eligible(var14.kind(), 15, var26).contains(var11)) {
                                 throw new IllegalArgumentException(
-                                    var10 ? "This player already has the most copies." : "Already owned, not in the current pool, missing prerequisite, or not a Privilege at Spree 0."
+                                    var10 ? "This player already has the most copies." : "Already owned, not in the current pool, or missing prerequisite."
                                 );
                             }
 
@@ -462,7 +462,7 @@ final class SeasonAdmin {
     static List<SeasonProgress.Option> milestoneOptions(SeasonProgress.State var0, int var1, boolean var2) {
         ArrayList var3 = new ArrayList();
 
-        for (String var5 : var2 ? List.of("P") : List.of("I", "T", "V")) {
+        for (String var5 : List.of(var2 ? "P" : SeasonProgress.MAJOR)) {
             for (String var7 : var0.eligible(var5, 15, var1)) {
                 var3.add(SeasonProgress.OPTIONS.get(var7));
             }

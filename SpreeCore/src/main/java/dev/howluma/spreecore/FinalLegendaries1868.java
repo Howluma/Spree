@@ -410,7 +410,7 @@ public final class FinalLegendaries1868 implements Listener {
                     var1.setCancelled(true);
                 }
 
-                this.action(var3, "&cForbidden Fruit Privilege required.");
+                this.action(var3, "&cYou need the Forbidden Fruit upgrade.");
             }
         }
     }

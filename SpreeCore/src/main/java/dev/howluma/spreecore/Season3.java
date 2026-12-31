@@ -1393,21 +1393,20 @@ public final class Season3 {
     }
 
     static String color(String var0) {
-        return switch (var0) {
-            case "P" -> "§b";
-            case "I" -> "§d";
-            case "T" -> "§6";
-            default -> "§a";
-        };
+        return var0.equals("P") ? "§b" : "§d";
     }
 
+    /** Players see two categories: Perks, and one for everything else. */
     static String kindName(String var0) {
-        return switch (var0) {
-            case "P" -> "Perk";
-            case "I" -> "Infusion";
-            case "T" -> "Talent";
-            default -> "Privilege";
-        };
+        return var0.equals("P") ? "Perk" : "Major Upgrade";
+    }
+
+    static String kindIcon(String var0) {
+        return var0.equals("P") ? "category_p" : "category_i";
+    }
+
+    static String kindMaterial(String var0) {
+        return var0.equals("P") ? "PAPER" : "AMETHYST_SHARD";
     }
 
     /** Empty extra lines are left out. */
@@ -1419,7 +1418,7 @@ public final class Season3 {
 
         String var4 = SeasonUI.modelVariant(var0, var1);
         ArrayList var5 = new ArrayList();
-        var5.add(color(var3.kind()) + kindName(var3.kind()) + (!var3.prerequisite().isEmpty() ? " Upgrade" : ""));
+        var5.add(color(var3.kind()) + kindName(var3.kind()));
         var5.add("");
         var5.addAll(SeasonUI.effectLines(var3));
         if (!var3.prerequisite().isEmpty()) {
@@ -1640,9 +1639,9 @@ public final class Season3 {
     static List<String> buildOrder(SeasonProgress.State var0) {
         ArrayList var1 = new ArrayList();
 
-        for (String var3 : List.of("P", "I", "T", "V")) {
+        for (String var3 : List.of("P", SeasonProgress.MAJOR)) {
             for (SeasonProgress.Option var5 : SeasonProgress.OPTIONS.values()) {
-                if (var5.kind().equals(var3)
+                if (SeasonProgress.fits(var5, var3)
                     && (var3.equals("P") ? var0.perks.containsValue(var5.id()) : var0.owned().contains(var5.id()))) {
                     var1.add(var5.id());
                 }
@@ -1656,8 +1655,8 @@ public final class Season3 {
         ArrayList var1 = new ArrayList();
         List var2 = buildOrder(var0);
 
-        for (String var4 : List.of("P", "I", "T", "V")) {
-            List var5 = var2.stream().filter(var1x -> SeasonProgress.OPTIONS.get(var1x).kind().equals(var4)).toList();
+        for (String var4 : List.of("P", SeasonProgress.MAJOR)) {
+            List var5 = var2.stream().filter(var1x -> SeasonProgress.fits(SeasonProgress.OPTIONS.get(var1x), var4)).toList();
 
             for (byte var6 = 0; var6 < var5.size(); var6 += 8) {
                 ArrayList var7 = new ArrayList();
@@ -1694,9 +1693,9 @@ public final class Season3 {
                 btn(
                     var9,
                     var13,
-                    "category_" + var14.toLowerCase(Locale.ROOT),
+                    kindIcon(var14),
                     color(var14) + "§l" + kindName(var14) + "s",
-                    "PAPER",
+                    kindMaterial(var14),
                     List.of(SeasonUI.categoryDescription(var14), "§7Selected upgrades on this row"),
                     null
                 );
@@ -1777,13 +1776,7 @@ public final class Season3 {
                         }
 
                         if (!var1.skipExhausted(var2, var3)) {
-                            String var4 = var1.kinds.get(var3);
-                            if (var4 == null || var3 == 0 && !var4.equals("V")) {
-                                category(var0, var3, false);
-                            } else {
-                                rollMenu(var0, "m" + var3, var4, var3, false);
-                            }
-
+                            rollMenu(var0, "m" + var3, SeasonProgress.MAJOR, var3, false);
                             return;
                         }
 
@@ -1794,61 +1787,6 @@ public final class Season3 {
                 open(var0);
             }
         }
-    }
-
-    static void category(Object var0, int var1, boolean var2) {
-        SeasonProgress.State var3 = state(var0);
-        int var4 = levelOf(var0);
-        if (var1 == 0 && !var3.eligible("V", var4, 0).isEmpty()) {
-            // The upgrade at 0 Spree is always a Privilege.
-            if (var2) {
-                var3.reforgeKind = "V";
-            } else {
-                var3.kinds.put(0, "V");
-            }
-
-            rollMenu(var0, var2 ? "rm0" : "m0", "V", 0, var2);
-            return;
-        }
-
-        Season3.Menu var5 = menu(var0, "Choose a category | " + var1, 27, "category");
-        String[] var6 = new String[]{"I", "T", "V"};
-        String[] var7 = new String[]{"AMETHYST_SHARD", "BLAZE_POWDER", "TRIPWIRE_HOOK"};
-        int[] var8 = new int[]{10, 13, 16};
-
-        for (int var9 = 0; var9 < 3; var9++) {
-            String var10 = var6[var9];
-            int var11 = var3.eligible(var10, var4, var1).size();
-            btn(
-                var5,
-                var8[var9],
-                "category_" + var10.toLowerCase(Locale.ROOT),
-                color(var10) + kindName(var10),
-                var7[var9],
-                List.of(
-                    "§f" + SeasonUI.categoryDescription(var10),
-                    "",
-                    var11 == 0 ? "§7No eligible upgrades" : "§eChoose from up to 3 of " + var11
-                ),
-                var11 == 0 ? null : () -> {
-                    if (!var2 && SeasonLaunch.majorLocked(var1)) {
-                        msg(var0, SeasonLaunch.majorLockedText());
-                    } else if (var1 <= levelOf(var0)) {
-                        if (var2) {
-                            var3.reforgeKind = var10;
-                        } else {
-                            var3.kinds.put(var1, var10);
-                        }
-
-                        save();
-                        rollMenu(var0, (var2 ? "rm" : "m") + var1, var10, var1, var2);
-                    }
-                }
-            );
-        }
-
-        back(var0, var5, 22);
-        show(var0, var5);
     }
 
     static void rollMenu(Object var0, String var1, String var2, int var3, boolean var4) {
@@ -1862,18 +1800,8 @@ public final class Season3 {
         } else {
             List var7 = var5.roll(var1, var2, var6, var3, ThreadLocalRandom.current());
             if (var7.isEmpty()) {
-                msg(var0, "No eligible " + kindName(var2) + " options are currently available.");
-                if (!var2.equals("P")) {
-                    if (var4) {
-                        var5.reforgeKind = "?";
-                    } else {
-                        var5.kinds.remove(var3);
-                    }
-
-                    category(var0, var3, var4);
-                } else {
-                    open(var0);
-                }
+                msg(var0, "No " + kindName(var2) + " can be chosen here right now.");
+                open(var0);
             } else {
                 save();
                 Season3.Menu var8 = menu(var0, kindName(var2) + " | Spree " + var3, 27, var7.size() == 3 ? "roll" : "", var7);
@@ -1934,7 +1862,7 @@ public final class Season3 {
                     "claim",
                     "§dReforge Major",
                     "AMETHYST_SHARD",
-                    List.of("§7Replace one major in any category"),
+                    List.of("§7Replace one major upgrade"),
                     () -> pickReforge(var0, false, new TreeSet<>())
                 );
                 back(var0, var2, 22);
@@ -1989,7 +1917,7 @@ public final class Season3 {
                             msg(var0, "You need a Fate Sigil.");
                         } else {
                             var3.reforge.addAll(var2);
-                            var3.reforgeKind = var1 ? "P" : "?";
+                            var3.reforgeKind = var1 ? "P" : SeasonProgress.MAJOR;
                             saveNow(var0);
                             continueReforge(var0);
                         }
@@ -2011,11 +1939,7 @@ public final class Season3 {
                 msg(var0, "Regain Spree " + var2 + " to finish your reforge.");
                 open(var0);
             } else {
-                if (var1.reforgeKind.equals("?") || var2 == 0 && !var1.reforgeKind.equals("V")) {
-                    category(var0, var2, true);
-                } else {
-                    rollMenu(var0, (var1.reforgeKind.equals("P") ? "rp" : "rm") + var2, var1.reforgeKind, var2, true);
-                }
+                rollMenu(var0, (var1.reforgeKind.equals("P") ? "rp" : "rm") + var2, var1.reforgeKind, var2, true);
             }
         }
     }

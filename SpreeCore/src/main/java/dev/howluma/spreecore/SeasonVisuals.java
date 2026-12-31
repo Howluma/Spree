@@ -142,7 +142,7 @@ final class SeasonVisuals {
                     var4.active = var5;
                     if (!var9.isEmpty()) {
                         Season3.msg(
-                            var0, "§bActive infusion" + (var9.size() == 1 ? "" : "s") + ": §f" + String.join("§7, §f", var9)
+                            var0, "§bActive upgrade" + (var9.size() == 1 ? "" : "s") + ": §f" + String.join("§7, §f", var9)
                         );
                     }
 

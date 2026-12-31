@@ -125,7 +125,7 @@ public final class UpgradePool implements Listener {
         for (String id : listed) {
             SeasonProgress.Option option = SeasonProgress.OPTIONS.get(id);
             if (option == null || !KINDS.contains(option.kind())) {
-                plugin.getLogger().warning(PATH + ".first-cycle: skipped " + id + ". It is not an Infusion or Talent.");
+                plugin.getLogger().warning(PATH + ".first-cycle: skipped " + id + ". It is not an upgrade that rotates.");
             }
         }
 
@@ -191,30 +191,24 @@ public final class UpgradePool implements Listener {
         }
     }
 
-    /** What happened to one player's upgrades: what left the cycle, and what changed at 0 Spree. */
-    record Moves(Map<Integer, String> left, String zero) {
-        boolean none() {
-            return this.left.isEmpty() && this.zero.isEmpty();
+    private static Map<Integer, String> settle(Player player) {
+        if (PracticeBuilds.locked()) {
+            return Map.of();
         }
-    }
 
-    private static Moves settle(Player player) {
-        Moves moves = PracticeBuilds.locked()
-            ? new Moves(Map.of(), "")
-            : settle(Season3.state(player), !plugin.getConfig().getString(PATH + ".replacement", "permanent").equals("none"));
-        if (!moves.none()) {
+        Map<Integer, String> left = settle(Season3.state(player), !plugin.getConfig().getString(PATH + ".replacement", "permanent").equals("none"));
+        if (!left.isEmpty()) {
             Season3.saveNow(player);
         }
 
-        return moves;
+        return left;
     }
 
     /**
-     * Opens the slot of every upgrade that left the cycle, so that the player chooses a new one of the same kind there.
-     * The old one is gone. Without replacing it only turns off.
+     * Opens the slot of every upgrade that left the cycle, so that the player chooses a new one there. Returns what left,
+     * by slot. The old one is gone. Without replacing it only turns off.
      */
-    static Moves settle(SeasonProgress.State state, boolean replace) {
-        String zero = privilegeFirst(state);
+    static Map<Integer, String> settle(SeasonProgress.State state, boolean replace) {
         Map<Integer, String> left = new TreeMap<>();
         if (replace) {
             for (int slot : List.copyOf(state.majors.keySet())) {
@@ -222,79 +216,15 @@ public final class UpgradePool implements Listener {
                 if (!offered(id)) {
                     left.put(slot, id);
                     state.majors.remove(slot);
-                    state.kinds.put(slot, SeasonProgress.OPTIONS.get(id).kind());
-                    dropOffers(state, slot);
+                    state.kinds.remove(slot);
+                    state.offers.remove("m" + slot);
+                    state.offers.remove("rm" + slot);
                 }
             }
         }
 
         Season105.dropEmptyRerolls(state);
-        return new Moves(left, zero);
-    }
-
-    /**
-     * Moves an Infusion or Talent away from 0 Spree, because that slot is for a Privilege. It trades places with the player's
-     * first Privilege. Without one the player has to choose one, and the upgrade goes to the first free slot.
-     * Returns what to tell the player, or an empty string when nothing changed.
-     */
-    static String privilegeFirst(SeasonProgress.State state) {
-        String id = state.majors.get(0);
-        SeasonProgress.Option option = SeasonProgress.OPTIONS.get(id);
-        if (option == null || !KINDS.contains(option.kind())) {
-            return "";
-        }
-
-        int to = state.majors.entrySet().stream()
-            .filter(entry -> SeasonProgress.enabled(SeasonProgress.OPTIONS.get(entry.getValue())) && SeasonProgress.OPTIONS.get(entry.getValue()).kind().equals("V"))
-            .mapToInt(Map.Entry::getKey)
-            .findFirst()
-            .orElse(-1);
-        String rule = "§eThe upgrade at 0 Spree is always a Privilege. §f";
-        String told;
-        if (to > 0) {
-            UpgradeSwap.trade(state, to, 0);
-            told = rule + names(List.of(state.majors.get(0))) + " §7moved to 0 Spree and §f" + names(List.of(id)) + " §7to " + to + " Spree.";
-        } else {
-            state.majors.remove(0);
-            state.kinds.remove(0);
-            for (int slot = 15; slot > 0; slot -= 3) {
-                to = state.majors.containsKey(slot) ? to : slot;
-            }
-
-            if (to > 0) {
-                state.majors.put(to, id);
-                state.kinds.put(to, option.kind());
-            }
-
-            told = rule + names(List.of(id)) + (to > 0 ? " §7moved to " + to + " Spree" : " §7is gone, because you have no free slot for it")
-                + ". §eChoose a Privilege in §f/spree§e.";
-        }
-
-        // A Fate Sigil reroll follows the upgrade it was used on.
-        if (!state.reforgeKind.equals("P")) {
-            boolean first = state.reforge.remove(0);
-            boolean second = state.reforge.remove(to);
-            if (first && to > 0) {
-                state.reforge.add(to);
-            }
-
-            if (second) {
-                state.reforge.add(0);
-            }
-
-            if (state.reforge.isEmpty()) {
-                state.reforgeKind = "";
-            }
-        }
-
-        dropOffers(state, 0);
-        dropOffers(state, to);
-        return told;
-    }
-
-    private static void dropOffers(SeasonProgress.State state, int slot) {
-        state.offers.remove("m" + slot);
-        state.offers.remove("rm" + slot);
+        return left;
     }
 
     private static long period() {
@@ -397,12 +327,8 @@ public final class UpgradePool implements Listener {
         }
     }
 
-    private static void tell(Player player, Moves moves) {
-        if (!moves.zero().isEmpty()) {
-            Season3.msg(player, moves.zero());
-        }
-
-        if (moves.left().isEmpty()) {
+    private static void tell(Player player, Map<Integer, String> left) {
+        if (left.isEmpty()) {
             // Only with the replacement setting "none".
             Set<String> off = mine(player);
             off.retainAll(resting());
@@ -413,7 +339,7 @@ public final class UpgradePool implements Listener {
             return;
         }
 
-        Season3.msg(player, "§f" + names(moves.left().values()) + " §cleft the cycle. §ePick from 3 new options in §f/spree§e.");
+        Season3.msg(player, "§f" + names(left.values()) + " §cleft the cycle. §ePick from 3 new options in §f/spree§e.");
     }
 
     private static void warn(Player player) {
@@ -444,24 +370,24 @@ public final class UpgradePool implements Listener {
 
         return List.of(
             "§eCycle " + cycle + "§7, changes in §f" + remaining(),
-            "§dInfusions now: §f" + names(active, "I"),
-            "§6Talents now: §f" + names(active, "T"),
-            "§dNext Infusions: §f" + names(next, "I"),
-            "§6Next Talents: §f" + names(next, "T")
+            "§dPassive upgrades now: §f" + names(active, "I"),
+            "§dCombat upgrades now: §f" + names(active, "T"),
+            "§7Passive upgrades next: §f" + names(next, "I"),
+            "§7Combat upgrades next: §f" + names(next, "T")
         );
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void join(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Moves moves = settle(player);
-        if (!moves.none()) {
+        Map<Integer, String> left = settle(player);
+        if (!left.isEmpty()) {
             Season3.refresh(player);
         }
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline() && !PracticeBuilds.locked()) {
-                tell(player, moves);
+                tell(player, left);
                 if (running && warned) {
                     warn(player);
                 }

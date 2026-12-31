@@ -32,7 +32,7 @@ final class SpreeItemText implements Listener {
         SpreeLore.SIGIL,
         "&7Right-click to reroll one of these:",
         "&b• &7Up to &b3 Perks",
-        "&d• &71 &dPrivilege&7, &dTalent &7or &dInfusion"
+        "&d• &71 &dMajor Upgrade"
     );
     private final SpreeCorePlugin plugin;
 

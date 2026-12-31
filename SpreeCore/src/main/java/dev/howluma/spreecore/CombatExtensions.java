@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import io.papermc.paper.event.player.PlayerItemGroupCooldownEvent;
 import io.papermc.paper.event.player.PlayerShieldDisableEvent;
+import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -70,6 +71,9 @@ public final class CombatExtensions implements Listener {
     private final Map<UUID, CombatExtensions.Dash> dashes = new HashMap<>();
     private final Map<UUID, Long> crippled = new HashMap<>();
     private final Set<UUID> bashSource = new HashSet<>();
+    /** Ticks after lowering the shield in which a left-click still starts Shield Bash. */
+    private static final int LOWERED_TICKS = 6;
+    private final Map<UUID, Integer> shieldLowered = new HashMap<>();
     private int ticks;
     private static final NamespacedKey GUST_PRIME = new NamespacedKey("spreecore", "gust_prime");
 
@@ -707,16 +711,34 @@ public final class CombatExtensions implements Listener {
     private boolean canBash(Player var1) {
         return validAbility(var1, "shield_bash")
             && var1.isSneaking()
-            && var1.isBlocking()
+            && this.shieldUp(var1)
             && var1.getWorld().getPVP()
             && Season3.ready(var1, "shield_bash")
             && !var1.isInsideVehicle()
             && !var1.isFlying();
     }
 
+    /**
+     * Blocking only counts for the server a quarter second after the shield went up, and the game sends no attack while it is
+     * up. So a shield that is still going up counts, and one that was lowered a moment ago does too.
+     */
+    private boolean shieldUp(Player player) {
+        return player.isBlocking()
+            || player.isHandRaised() && player.getActiveItem().getType() == Material.SHIELD
+            || this.ticks - this.shieldLowered.getOrDefault(player.getUniqueId(), -100) <= LOWERED_TICKS && !player.hasCooldown(Material.SHIELD);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void shieldLowered(PlayerStopUsingItemEvent event) {
+        if (event.getItem().getType() == Material.SHIELD && has(event.getPlayer(), "shield_bash")) {
+            this.shieldLowered.put(event.getPlayer().getUniqueId(), this.ticks);
+        }
+    }
+
     private boolean beginBash(Player var1) {
-        if (this.canBash(var1) && Season3.proc(var1, "shield_bash", 12)) {
-            CombatExtensions.Dash var2 = new CombatExtensions.Dash(var1, v("shield_bash.distance"));
+        if (!this.dashes.containsKey(var1.getUniqueId()) && this.canBash(var1) && Season3.proc(var1, "shield_bash", 12)) {
+            CombatExtensions.Dash var2 = new CombatExtensions.Dash(var1, v("shield_bash.distance"), v("shield_bash.speed"));
+            this.shieldLowered.remove(var1.getUniqueId());
             this.dashes.put(var1.getUniqueId(), var2);
             var1.clearActiveItem();
             var1.getWorld().playSound(var1.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.8F, 0.75F);
@@ -749,78 +771,105 @@ public final class CombatExtensions implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void bashMelee(EntityDamageByEntityEvent var1) {
-        Entity var3;
-        if ((var3 = var1.getDamager()) instanceof Player) {
-            Player var2 = (Player)var3;
-            if (!this.bashSource.contains(var2.getUniqueId())
-                && (this.dashes.containsKey(var2.getUniqueId()) || this.beginBash(var2))) {
-                var1.setCancelled(true);
+    public void bashMelee(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player player
+            && (event.getCause() == DamageCause.ENTITY_ATTACK || event.getCause() == DamageCause.ENTITY_SWEEP_ATTACK)
+            && !this.bashSource.contains(player.getUniqueId())) {
+            boolean began = this.beginBash(player);
+            CombatExtensions.Dash dash = this.dashes.get(player.getUniqueId());
+            if (dash != null && event.getEntity() instanceof Player target && enemy(player, target) && !dash.hit.contains(target.getUniqueId())) {
+                dash.struck.add(target);
+                event.setCancelled(true);
+            } else if (began) {
+                event.setCancelled(true);
             }
         }
     }
 
     private void dashVelocity(Player var1, CombatExtensions.Dash var2) {
-        double var3 = Math.min(var2.remaining, v("shield_bash.speed"));
-        Vector var5 = var2.direction.clone().multiply(var3).setY(var1.getVelocity().getY());
-        var1.setVelocity(var5);
+        double var3 = Math.min(var2.speed, var2.distance - var2.speed * var2.pushes);
+        var2.pushes++;
+        var1.setVelocity(var2.direction.clone().multiply(var3).setY(var1.getVelocity().getY()));
     }
 
-    private boolean stepDash(Player var1, CombatExtensions.Dash var2) {
-        if (combat(var1) && has(var1, "shield_bash") && var1.getWorld() == var2.world && !var1.isInsideVehicle()) {
-            Location var3 = var1.getLocation();
-            Vector var4 = var3.toVector().subtract(var2.previous.toVector());
-            double var5 = var4.clone().setY(0).dot(var2.direction);
-            if (var4.lengthSquared() > 25.0) {
-                return false;
-            }
+    /**
+     * Whether an enemy stands in the way of the shield. The path of this tick counts, plus some blocks in front of the player
+     * and to both sides. Measured along the dash, so it is equally wide in every direction.
+     */
+    static boolean inBashPath(BoundingBox from, BoundingBox to, Vector direction, BoundingBox enemy, double reach, double side) {
+        Vector start = enemy.getCenter().subtract(from.getCenter()).setY(0);
+        Vector end = enemy.getCenter().subtract(to.getCenter()).setY(0);
+        double bodies = (from.getWidthX() + enemy.getWidthX()) / 2.0;
+        double off = Math.min(Math.abs(start.getX() * direction.getZ() - start.getZ() * direction.getX()), Math.abs(end.getX() * direction.getZ() - end.getZ() * direction.getX()));
+        return start.dot(direction) >= -bodies
+            && Math.min(start.dot(direction), end.dot(direction)) <= bodies + reach
+            && off <= bodies + side
+            && enemy.getMinY() <= Math.max(from.getMaxY(), to.getMaxY()) + 0.5
+            && enemy.getMaxY() >= Math.min(from.getMinY(), to.getMinY()) - 0.5;
+    }
 
-            BoundingBox var7 = var1.getBoundingBox().clone().shift(var4.clone().multiply(-1));
-            BoundingBox var8 = var7.clone().union(var1.getBoundingBox()).expand(0.18, 0.1, 0.18);
+    private void bash(Player player, Player target, CombatExtensions.Dash dash) {
+        dash.hit.add(target.getUniqueId());
+        // The hit counts right after another one too, and does not protect the enemy from the next one.
+        int immune = target.getNoDamageTicks();
+        double last = target.getLastDamage();
+        target.setNoDamageTicks(0);
+        this.bashSource.add(player.getUniqueId());
 
-            for (Entity var9 : var1.getWorld().getNearbyEntities(var8)) {
-                if (var9 instanceof Player var11 && enemy(var1, var11) && !var2.hit.contains(var11.getUniqueId())) {
-                    BoundingBox var12 = var11.getBoundingBox()
-                        .clone()
-                        .expand(var1.getWidth() / 2.0 + 0.18, var1.getHeight() / 2.0, 0.18 + var1.getWidth() / 2.0);
-                    Vector var13 = var7.getCenter();
-                    if ((
-                            var12.contains(var13)
-                                || !(var4.lengthSquared() < 1.0E-8)
-                                    && var12.rayTrace(var13, var4.clone().normalize(), var4.length()) != null
-                        )
-                        && var1.hasLineOfSight(var11)) {
-                        var2.hit.add(var11.getUniqueId());
-                        this.bashSource.add(var1.getUniqueId());
+        try {
+            target.damage(v("shield_bash.damage") * 2.0, player);
+        } finally {
+            this.bashSource.remove(player.getUniqueId());
+            target.setNoDamageTicks(immune);
+            target.setLastDamage(last);
+        }
 
-                        try {
-                            var11.damage(v("shield_bash.damage") * 2.0, var1);
-                        } finally {
-                            this.bashSource.remove(var1.getUniqueId());
-                        }
-                    }
-                }
-            }
+        target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.8F);
+    }
 
-            var2.remaining = var2.remaining - Math.max(0.0, var5);
-            var2.previous = var3;
-            var2.ticks++;
-            if (var2.remaining <= 0.05 || var2.ticks >= 10 || var2.ticks > 1 && var5 < 0.04) {
-                Vector var17 = var1.getVelocity();
-                double var18 = var17.clone().setY(0).dot(var2.direction);
-                if (var18 > 0.35) {
-                    var17.subtract(var2.direction.clone().multiply(var18 - 0.35));
-                }
-
-                var1.setVelocity(var17);
-                return false;
-            } else {
-                this.dashVelocity(var1, var2);
-                return true;
-            }
-        } else {
+    private boolean stepDash(Player player, CombatExtensions.Dash dash) {
+        if (!combat(player) || !has(player, "shield_bash") || player.getWorld() != dash.world || player.isInsideVehicle()) {
             return false;
         }
+
+        Location now = player.getLocation();
+        Vector moved = now.toVector().subtract(dash.previous.toVector());
+        if (moved.lengthSquared() > 25.0) {
+            return false;
+        }
+
+        BoundingBox to = player.getBoundingBox();
+        BoundingBox from = to.clone().shift(moved.clone().multiply(-1));
+        double reach = v("shield_bash.reach");
+        double side = v("shield_bash.width");
+        for (Player target : player.getWorld().getPlayers()) {
+            if (target.getLocation().distanceSquared(now) <= 100.0
+                && !dash.hit.contains(target.getUniqueId())
+                && enemy(player, target)
+                && (dash.struck.contains(target) || inBashPath(from, to, dash.direction, target.getBoundingBox(), reach, side))
+                && player.hasLineOfSight(target)) {
+                this.bash(player, target, dash);
+            }
+        }
+
+        dash.struck.clear();
+        dash.remaining -= Math.max(0.0, moved.clone().setY(0).dot(dash.direction));
+        dash.previous = now;
+        dash.ticks++;
+        if (dash.remaining > 0.05 && dash.pushes < dash.pushTicks()) {
+            this.dashVelocity(player, dash);
+        } else if (!dash.braked) {
+            dash.braked = true;
+            Vector velocity = player.getVelocity();
+            double forward = velocity.clone().setY(0).dot(dash.direction);
+            if (forward > 0.35) {
+                velocity.subtract(dash.direction.clone().multiply(forward - 0.35));
+            }
+
+            player.setVelocity(velocity);
+        }
+
+        return dash.remaining > 0.05 && dash.ticks < dash.lastTick(player.getPing());
     }
 
     private void cripple(Player var1) {
@@ -1264,6 +1313,7 @@ public final class CombatExtensions implements Listener {
         if (this.ticks % 20 == 0) {
             ShieldPolicy.prune();
             this.wear.entrySet().removeIf(var1x -> var1x.getValue().tick < this.ticks - 1);
+            this.shieldLowered.values().removeIf(tick -> tick < this.ticks - LOWERED_TICKS);
             this.grappleUntil.values().removeIf(var1x -> var1x <= this.ticks);
         }
 
@@ -1326,15 +1376,36 @@ public final class CombatExtensions implements Listener {
         final Vector direction;
         final World world;
         final Set<UUID> hit = new HashSet<>();
+        /** Enemies the player hit in melee during the dash. The bash takes the place of that hit. */
+        final Set<Player> struck = new HashSet<>();
+        final double distance;
+        final double speed;
         Location previous;
         double remaining;
         int ticks;
+        int pushes;
+        boolean braked;
 
-        Dash(Player var1, double var2) {
+        Dash(Player var1, double var2, double speed) {
             this.world = var1.getWorld();
             this.previous = var1.getLocation();
             this.direction = this.previous.getDirection().setY(0).normalize();
             this.remaining = var2;
+            this.distance = var2;
+            this.speed = speed;
+        }
+
+        /** Ticks in which the server pushes the player forward. */
+        int pushTicks() {
+            return (int)Math.ceil(this.distance / this.speed - 1.0E-6);
+        }
+
+        /**
+         * How long enemies in front can be hit. The player only starts to move once the push reached their game and the
+         * answer came back, so a slow connection gets that time on top.
+         */
+        int lastTick(int ping) {
+            return this.pushTicks() + 2 + Math.clamp((long)Math.ceil(ping / 50.0), 0, 10);
         }
     }
 

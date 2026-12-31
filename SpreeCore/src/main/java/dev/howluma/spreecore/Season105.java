@@ -41,6 +41,19 @@ final class Season105 {
             SeasonProgress.Option option = SeasonProgress.OPTIONS.get(state.majors.get(slot));
             return option == null ? kind : option.kind();
         });
+        // Until 3.106 a player first chose between Infusion, Talent and Privilege. Those selections start over with any major.
+        for (int slot : List.copyOf(state.kinds.keySet())) {
+            if (!state.majors.containsKey(slot)) {
+                state.kinds.remove(slot);
+                state.offers.remove("m" + slot);
+            }
+        }
+
+        if (Set.of("I", "T", "V", "?").contains(state.reforgeKind)) {
+            state.reforgeKind = SeasonProgress.MAJOR;
+            state.offers.keySet().removeIf(key -> key.startsWith("rm"));
+        }
+
         rename(state.cooldowns, "lunge", "lancer");
         rename(state.cooldowns, "riptide", "tidewalker");
         state.inherited.removeAll(REMOVED);

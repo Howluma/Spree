@@ -146,6 +146,14 @@ public final class SeasonProgress {
         }
     }
 
+    /** All major upgrades together. The kinds I, T and V only tell the plugin how an upgrade works. */
+    static final String MAJOR = "M";
+
+    /** Whether this upgrade belongs to a kind, or to the majors. */
+    static boolean fits(SeasonProgress.Option option, String kind) {
+        return option.kind.equals(kind) || kind.equals(MAJOR) && !option.kind.equals("P");
+    }
+
     public static final class State {
         public int rebirth;
         public double reserve;
@@ -243,19 +251,11 @@ public final class SeasonProgress {
         }
 
         public List<String> eligible(String var1, int var2, int var3) {
-            if (var3 == 0 && !var1.equals("V") && !PracticeBuilds.locked()) {
-                return List.of();
-            }
-
             Set var4 = this.owned();
-            if (var3 > 0) {
-                var4.remove(this.majors.get(var3));
-            }
+            var4.remove(this.majors.get(var3));
 
             Set var5 = this.active(Math.min(var2, var3));
-            if (var3 > 0) {
-                var5.remove(this.majors.get(var3));
-            }
+            var5.remove(this.majors.get(var3));
 
             String var6 = var1.equals("P") ? this.perks.get(var3) : this.majors.get(var3);
             return SeasonProgress.OPTIONS
@@ -263,7 +263,7 @@ public final class SeasonProgress {
                 .stream()
                 .filter(
                     var4x -> SeasonProgress.enabled(var4x)
-                        && var4x.kind.equals(var1)
+                        && SeasonProgress.fits(var4x, var1)
                         && !var4x.id.equals(var6)
                         && UpgradePool.offered(var4x.id)
                         && (var1.equals("P") ? this.roomFor(var4x.id, var3) : !var4.contains(var4x.id))
@@ -321,7 +321,7 @@ public final class SeasonProgress {
         public boolean choose(String var1, String var2, int var3, int var4, String var5) {
             SeasonProgress.Option var6 = SeasonProgress.OPTIONS.get(var5);
             if (SeasonProgress.enabled(var6)
-                && var6.kind.equals(var2)
+                && SeasonProgress.fits(var6, var2)
                 && var4 >= Season25.minChoice(this, var1, var2)
                 && var4 <= var3
                 && this.offers.getOrDefault(var1, List.of()).contains(var5)
@@ -339,7 +339,7 @@ public final class SeasonProgress {
                     }
 
                     this.majors.put(var4, var5);
-                    this.kinds.put(var4, var2);
+                    this.kinds.put(var4, var6.kind);
                 }
 
                 this.offers.remove(var1);
@@ -350,7 +350,7 @@ public final class SeasonProgress {
         }
 
         public boolean exhausted(int var1, int var2) {
-            return List.of("I", "T", "V").stream().allMatch(var3 -> this.eligible(var3, var1, var2).isEmpty());
+            return this.eligible(MAJOR, var1, var2).isEmpty();
         }
 
         public boolean skipExhausted(int var1, int var2) {
