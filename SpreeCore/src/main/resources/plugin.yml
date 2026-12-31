@@ -1,0 +1,84 @@
+name: SpreeCore
+version: '3.108'
+main: dev.howluma.spreecore.SpreeCorePlugin
+api-version: 1.21.11
+authors:
+- Howluma
+softdepend:
+- SMPCore
+- ZonePracticePro
+- ZonePractice
+- ZonePractice-Pro
+- TradeManager
+description: Spree progression, combat and legendary weapons.
+commands:
+  spreelaunch:
+    description: Prepare opening day
+    usage: /spreelaunch <setup|start|skip|end|reset|status>
+    permission: spree.admin
+  ghast:
+    description: Manage your claimed happy ghast
+    usage: /ghast [add|remove|list|unclaim] [player]
+  dragon:
+    description: See your Dragon fight stats and claim your reward
+    usage: /dragon [stats|settings|claim]
+  spreeteleport:
+    description: Turn spawn, home and vault controls on or off
+    usage: /spreeteleport <spawn|home|all|vaults> <on|off> | status | reload
+    permission: spreeteleport.admin
+  spreelog:
+    description: View a player's Spree history
+    usage: /spreelog <player|uuid> [count]
+    permission: spree.admin
+  spreezone:
+    description: Manage protected and decay zones
+    usage: /spreezone [pos1|pos2|create|remove|list|check]
+    permission: spree.admin
+  spreetrades:
+    description: Inspect or refresh villager trades
+    usage: /spreetrades [status|refresh|inspect [villager-uuid]]
+    permission: spree.trades.admin
+  spreerules:
+    description: View item limits or recover excess items
+    usage: /spreerules [check|claim|reload] [player]
+  spree:
+    description: Open your build and claim upgrades
+    usage: /spree [build|claim|upgrades|achievements|top|withdraw [amount|all]|hud|actionbar [on|off|toggle|status]|setall|hardreset|give]
+  spreeadmin:
+    description: Manage Spree, items, upgrades and freezes
+    permission: spree.admin
+    usage: /spreeadmin [set|setall|hardreset|editor|catalog|give|freeze|craftedstorage|mannequin|reload]
+  legendary:
+    description: Browse legendary weapons and who holds them
+    usage: /legendary [list|status|admin|hide|show|give|refresh]
+  devweapon:
+    description: Give the D.E.V. gravity cannon
+    usage: /devweapon give [player]
+    permission: spree.dev.give
+permissions:
+  spreeteleport.admin:
+    description: Use /spreeteleport
+    default: op
+  spree.trades.admin:
+    description: Use /spreetrades
+    default: op
+  spree.rules.bypass:
+    description: Ignore carry limits
+    default: false
+  spree.withdraw:
+    description: Turn Spree into items
+    default: true
+  spree.admin:
+    description: Use all Spree admin commands
+    default: op
+    children:
+      spree.alerts: true
+  spree.alerts:
+    description: See admin alerts about teaming and invisible kills
+    default: op
+  spree.legendary.give:
+    description: Give legendary test items
+    default: op
+  spree.dev.give:
+    description: Give the D.E.V. gravity cannon
+    default: op
