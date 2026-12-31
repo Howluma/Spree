@@ -46,11 +46,8 @@ final class DeathPenalty {
         return state.perks.size() + majorSlots(state).size();
     }
 
-    /** Slots with a major upgrade, also when it is out of the cycle and has no replacement yet. */
     private static List<Integer> majorSlots(SeasonProgress.State state) {
-        TreeMap<Integer, String> slots = new TreeMap<>(state.parked);
-        slots.putAll(state.majors);
-        return slots.entrySet().stream().filter(entry -> !EXHAUSTED.equals(entry.getValue())).map(Map.Entry::getKey).toList();
+        return state.majors.entrySet().stream().filter(entry -> !EXHAUSTED.equals(entry.getValue())).map(Map.Entry::getKey).toList();
     }
 
     /** Removes a random half, rounded down. An upgrade goes only after the ones that need it, so none is left useless. */
@@ -61,7 +58,7 @@ final class DeathPenalty {
             List<Integer> perks = new ArrayList<>(state.perks.keySet());
             List<Integer> majors = majorSlots(state)
                 .stream()
-                .filter(slot -> java.util.stream.Stream.of(state.majors.get(slot), state.parked.get(slot)).allMatch(id -> id == null || state.removable(id)))
+                .filter(slot -> state.removable(state.majors.get(slot)))
                 .toList();
             int pick = random.nextInt(perks.size() + majors.size());
             boolean perk = pick < perks.size();
@@ -94,9 +91,6 @@ final class DeathPenalty {
         state.offers.remove((perk ? "p" : "m") + slot);
         if (!perk) {
             state.kinds.remove(slot);
-            if (state.parked.containsKey(slot)) {
-                ids.add(state.parked.remove(slot));
-            }
         }
 
         // An unfinished Fate Sigil reroll of this slot is replaced by the new selection.

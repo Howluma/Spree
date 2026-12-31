@@ -11,23 +11,23 @@ P	stability	Stability	IRON_INGOT	+{percent} knockback resistance per selection; 
 -	insight					
 -	reach					
 P	leech	Leech	GHAST_TEAR	Melee, projectile and explosion damage to players heals you for {percent} of it per selection; up to {#max} copies		1
--	piercing					
+I	piercing	Piercing	FLINT	Melee hits remove {damage} more absorption		1
 -	explosive_power					
--	recovery					
+I	recovery	Recovery	CLOCK	Your Talent cooldowns are {reduction} shorter		1
 -	alchemy					
 -	scale					
 -	swiftness					
 -	consumption					
--	guard_recovery					
--	velocity					
+I	guard_recovery	Guard Recovery	IRON_INGOT	Your shield stays disabled {duration} shorter		1
+I	velocity	Velocity	FEATHER	Your projectiles and bobbers fly {speed} faster, and arrows hit harder		1
 -	capacity					
 -	impact					
 -	fieldcraft					
--	resilience					
--	blast_guard					
+I	resilience	Resilience	GHAST_TEAR	Harmful effects on you last {reduction} shorter, except Weaving		1
+I	blast_guard	Blast Guard	GUNPOWDER	{reduction} less explosion damage taken		1
 P	attrition	Attrition	IRON_INGOT	{percent} more durability damage to enemy shields and armor per selection; up to {#max} copies		1
--	quickload					
--	precision					
+I	quickload	Quickload	STRING	Bows and crossbows load in {reduction} less time		1
+I	precision	Precision	FLINT	{damage} more melee critical damage to players		1
 I	fleetfoot	Fleetfoot	IRON_INGOT	Permanent Speed {level}		1
 I	invigorated	Invigorated	IRON_INGOT	Permanent Haste {level}		1
 I	regeneration	Regeneration	GHAST_TEAR	Permanent Regeneration {level}		1
@@ -90,10 +90,10 @@ T	siphon	Siphon	PAPER	{#hits} fully charged melee hits on the same player, each 
 T	seismic_landing	Seismic Landing	PAPER	Landing after a fall of {fall} or more knocks back visible enemies within {radius} and deals up to {damage}, less with distance; 16s cooldown		1
 V	mace_wielder	Mace Wielder	IRON_INGOT	Unlock maces with a damage cap of {cap} and a smash cooldown of {cooldown}		1
 -	heavy_impact					
--	rapid_impact					
+I	rapid_impact	Rapid Impact	CLOCK	Mace smash cooldown is {percent} shorter	mace_wielder	1
 V	tnt_user	TNT User	GUNPOWDER	Unlock TNT. Players take less further from the center, up to {falloff} less at the edge		1
 -	unrestrained					
--	ricochet					
+T	ricochet	Ricochet	GUNPOWDER	TNT you light while sneaking hops and bounces off walls at {percent} speed until it explodes; 12s cooldown	tnt_user	1
 V	demolitionist	Demolitionist	GUNPOWDER	Unlock TNT minecarts with a damage cap of {cap}		1
 -	overload					
 -	spear_mastery					
@@ -101,8 +101,8 @@ V	netherite_specialist	Netherite Specialist	NETHERITE_INGOT	Unlock netherite wea
 -	ancient_edge					
 -	eternal_arsenal					
 V	undying	Undying	GOLD_INGOT	Unlock Totems of Undying in your hand; carry limit of {#carry}		1
--	deaths_defiance					
--	resurrection					
+T	deaths_defiance	Death's Defiance	GOLD_INGOT	A totem anywhere in your inventory saves you; 60s cooldown	undying	1
+T	resurrection	Resurrection	GOLD_INGOT	Your totem restores {percent} of your maximum health[retain? and you keep your beneficial effects|]; 60s cooldown	undying	1
 -	turtle_master					
 -	living_fortress					
 V	forbidden_fruit	Forbidden Fruit	GOLD_NUGGET	Unlock enchanted golden apples; carry limit of {#carry}. Effects last up to {duration}; {cooldown} cooldown		1

@@ -90,6 +90,10 @@ public final class TalentEffects implements Listener {
 
     private void start(Player p, String key, int seconds) {
         seconds = SeasonTalentBalance.legacyCooldown(key, seconds);
+        if (key.equals("escape_artist")) {
+            seconds = (int)Math.round(seconds * Season3.recovery(p));
+        }
+
         int bounded = Math.max(0, Math.min(3600, seconds));
         this.plugin.data().get(p).talentCooldowns.put(key, System.currentTimeMillis() + bounded * 1000L);
         this.plugin.data().dirty();
@@ -477,7 +481,7 @@ public final class TalentEffects implements Listener {
                     long timestamp = System.currentTimeMillis();
                     if (timers.getOrDefault("mace_smash", 0L) <= timestamp
                         && this.lastSmashFx.getOrDefault(attacker.getUniqueId(), Integer.MIN_VALUE) != tick) {
-                        int seconds = SeasonMechanics.aftershockSeconds(AbilityBalance.intValue("mace_wielder.cooldown"), attacker);
+                        int seconds = SeasonMechanics.aftershockSeconds(AbilityBalance.smashSeconds(attacker), attacker);
                         this.lastSmashFx.put(attacker.getUniqueId(), tick);
                         this.acceptedSmashes.remove(attacker.getUniqueId());
                         if (seconds > 0) {

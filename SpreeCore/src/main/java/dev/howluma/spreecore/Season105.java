@@ -13,13 +13,12 @@ import java.util.Set;
 import java.util.TreeMap;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Upgrades removed in 3.105. Their owners get those selections back and choose something else. */
+/** Upgrades removed in 3.105 and not brought back since. Their owners get those selections back and choose something else. */
 final class Season105 {
     static final Set<String> REMOVED = Set.of(
-        "insight", "efficiency", "preservation", "endurance", "swiftness", "quickload", "reach", "piercing",
-        "explosive_power", "recovery", "alchemy", "scale", "consumption", "guard_recovery", "velocity",
-        "capacity", "impact", "fieldcraft", "resilience", "blast_guard", "precision",
-        "heavy_impact", "rapid_impact", "unrestrained", "ricochet", "spear_mastery", "deaths_defiance", "resurrection",
+        "insight", "efficiency", "preservation", "endurance", "swiftness", "reach", "explosive_power", "alchemy", "scale",
+        "consumption", "capacity", "impact", "fieldcraft",
+        "heavy_impact", "unrestrained", "spear_mastery",
         "turtle_master", "living_fortress", "vanguard", "toxicologist", "shulker_crafter", "heavy_draw",
         "expanded_reserves", "ballistic_demolition", "ancient_edge", "ambrosia", "eternal_arsenal", "overload", "potency"
     );
@@ -28,7 +27,8 @@ final class Season105 {
     }
 
     static SeasonProgress.State migrate(SeasonProgress.State state) {
-        state.perks.values().removeIf(REMOVED::contains);
+        // Some Perks came back as Infusions in 3.106. Copies saved as Perks before that are gone too.
+        state.perks.values().removeIf(id -> SeasonProgress.OPTIONS.containsKey(id) ? !SeasonProgress.OPTIONS.get(id).kind().equals("P") : REMOVED.contains(id));
         for (int slot : List.copyOf(state.majors.keySet())) {
             if (REMOVED.contains(state.majors.get(slot))) {
                 state.majors.remove(slot);
@@ -36,7 +36,7 @@ final class Season105 {
             }
         }
 
-        // Lancer, Tidewalker, Shield Bash and Gust Chain were Privileges before 3.105 and are Talents now.
+        // Some Privileges from before 3.105 are Infusions or Talents now.
         state.kinds.replaceAll((slot, kind) -> {
             SeasonProgress.Option option = SeasonProgress.OPTIONS.get(state.majors.get(slot));
             return option == null ? kind : option.kind();

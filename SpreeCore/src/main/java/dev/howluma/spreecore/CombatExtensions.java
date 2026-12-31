@@ -230,6 +230,10 @@ public final class CombatExtensions implements Listener {
                 var10 *= 1.0 - reduction(var2);
             }
 
+            if ((var1.getCause() == DamageCause.ENTITY_EXPLOSION || var1.getCause() == DamageCause.BLOCK_EXPLOSION) && has(var2, "blast_guard")) {
+                var10 *= 1.0 - frac("blast_guard.reduction");
+            }
+
             scaleFinal(var1, var10 * TntSelfDamage.multiplier(var1));
             SpearCap.apply(var1);
             Season3.survive(var1);
@@ -263,7 +267,7 @@ public final class CombatExtensions implements Listener {
     }
 
     /** True for a direct melee hit on an enemy player with an ordinary weapon, not a bash or indirect hit. */
-    private static boolean ordinaryHit(EntityDamageByEntityEvent event, Player victim) {
+    static boolean ordinaryHit(EntityDamageByEntityEvent event, Player victim) {
         return event.getCause() == DamageCause.ENTITY_ATTACK
             && event.getDamager() instanceof Player attacker
             && !bashAttack(event)

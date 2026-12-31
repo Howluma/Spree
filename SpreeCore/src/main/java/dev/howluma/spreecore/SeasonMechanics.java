@@ -315,6 +315,7 @@ final class SeasonMechanics {
     static void shutdown() {
         SeismicLanding.shutdown();
         Season11Fix.shutdown();
+        RicochetTnt.clear();
         if (task != null) {
             Season3.maybe(task, "cancel");
         }
@@ -373,6 +374,7 @@ final class SeasonMechanics {
             GoldenAppleWeakness.prune(var0);
         }
 
+        RicochetTnt.tick();
         Season11Fix.prune();
     }
 
@@ -1052,6 +1054,7 @@ final class SeasonMechanics {
             Object var2 = owner(var1);
             if (Season3.player(var2)) {
                 tagEntity(var1, "owner", Season3.uuid(var2).toString());
+                RicochetTnt.lit((org.bukkit.entity.TNTPrimed)var1, (Player)var2);
             }
         }
     }
@@ -1467,7 +1470,7 @@ final class SeasonMechanics {
                     SeasonTalentBalance.i("mace_wielder.cooldown", 1.0, 0.0)
                 )
             );
-            int var1 = AbilityBalance.intValue("mace_wielder.cooldown");
+            int var1 = AbilityBalance.smashSeconds(var0);
             Map<String, Long> var2 = (Map)Season3.field(Season3.profile(var0), "talentCooldowns");
             var2.put("mace_smash", Math.max(var2.getOrDefault("mace_smash", 0L), now() + var1 * 1000L));
             Season3.call(var0, "setCooldown", mat("MACE"), var1 * 20);

@@ -111,7 +111,7 @@ public final class Season11Fix {
         return var0 != null && yes(maybe(maybe(var0, "getType"), "isSolid"));
     }
 
-    private static boolean solidAt(Object var0, double var1, double var3, double var5) {
+    static boolean solidAt(Object var0, double var1, double var3, double var5) {
         Object var7 = SeasonMechanics.cloneOf(var0);
         call(var7, "add", var1, var3, var5);
         return solid(maybe(var7, "getBlock"));
@@ -192,6 +192,8 @@ public final class Season11Fix {
                         setVel(var3, x(var15) + x(var14) * var16, y(var15) + y(var14) * var16, z(var15) + z(var14) * var16);
                     }
 
+                    // The bobber pulls the TNT right after this event, and that is not a bounce.
+                    RicochetTnt.pulled((org.bukkit.entity.TNTPrimed)var3, new org.bukkit.util.Vector(x(var14), y(var14), z(var14)).multiply(0.1));
                 } else if (var3 == null && yes(maybe(var1, "isSneaking")) && Season3.has(var1, "__retired_grapple")) {
                     if (var4.equals("IN_GROUND") || var4.equals("REEL_IN") && anchored(var2, var6)) {
                         Object var7 = loc(var1);

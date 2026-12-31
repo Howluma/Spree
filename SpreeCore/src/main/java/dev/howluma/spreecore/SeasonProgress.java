@@ -152,8 +152,6 @@ public final class SeasonProgress {
         public final TreeMap<Integer, String> perks = new TreeMap<>();
         public final TreeMap<Integer, String> majors = new TreeMap<>();
         public final TreeMap<Integer, String> kinds = new TreeMap<>();
-        /** Infusions and Talents that left the cycle. Their slot holds a replacement, or is open, until they are back. */
-        public final TreeMap<Integer, String> parked = new TreeMap<>();
         public final LinkedHashSet<String> inherited = new LinkedHashSet<>();
         public final TreeMap<String, List<String>> offers = new TreeMap<>();
         public final TreeMap<String, Long> cooldowns = new TreeMap<>();
@@ -207,7 +205,6 @@ public final class SeasonProgress {
         public Set<String> owned() {
             LinkedHashSet var1 = new LinkedHashSet<>(this.inherited);
             var1.addAll(this.majors.values());
-            var1.addAll(this.parked.values());
             var1.remove("__exhausted__");
             return var1;
         }
@@ -343,10 +340,6 @@ public final class SeasonProgress {
 
                     this.majors.put(var4, var5);
                     this.kinds.put(var4, var2);
-                    if (var1.startsWith("rm")) {
-                        // A Fate Sigil is a new choice for good.
-                        this.parked.remove(var4);
-                    }
                 }
 
                 this.offers.remove(var1);
@@ -391,7 +384,6 @@ public final class SeasonProgress {
             this.perks.forEach((var2x, var3) -> var1.setProperty(var2 + "p." + var2x, var3));
             this.majors.forEach((var2x, var3) -> var1.setProperty(var2 + "m." + var2x, var3));
             this.kinds.forEach((var2x, var3) -> var1.setProperty(var2 + "k." + var2x, var3));
-            this.parked.forEach((var2x, var3) -> var1.setProperty(var2 + "x." + var2x, var3));
             this.offers.forEach((var2x, var3) -> var1.setProperty(var2 + "o." + var2x, String.join(",", var3)));
             this.cooldowns.forEach((var2x, var3) -> var1.setProperty(var2 + "c." + var2x, var3 + ""));
             var1.setProperty(
@@ -425,8 +417,6 @@ public final class SeasonProgress {
                         var2.majors.put(Integer.parseInt(var5.substring(2)), var6);
                     } else if (var5.startsWith("k.")) {
                         var2.kinds.put(Integer.parseInt(var5.substring(2)), var6);
-                    } else if (var5.startsWith("x.")) {
-                        var2.parked.put(Integer.parseInt(var5.substring(2)), var6);
                     } else if (var5.startsWith("o.")) {
                         var2.offers.put(var5.substring(2), var6.isEmpty() ? List.of() : List.of(var6.split(",")));
                     } else if (var5.startsWith("c.")) {

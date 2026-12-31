@@ -495,6 +495,22 @@ public final class SeasonTalentBalance {
         field("gust_chain.window", "Second throw window", 3.0, 0.25, 10.0, 0.25, "s");
         field("gust_chain.strength", "Directed launch impulse", 1.1, 0.1, 3.0, 0.05, " blocks/tick");
         field("gust_chain.max_speed", "Safety speed cap", 3.5, 0.5, 8.0, 0.25, " blocks/tick");
+        field("precision.damage", "Bonus critical damage", 15.0, 0.0, 100.0, 1.0, "%");
+        field("piercing.damage", "Extra damage to absorption", 50.0, 0.0, 300.0, 5.0, "%");
+        field("recovery.reduction", "Talent cooldown reduction", 20.0, 0.0, 80.0, 1.0, "%");
+        field("blast_guard.reduction", "Explosion damage reduction", 20.0, 0.0, 80.0, 1.0, "%");
+        field("resilience.reduction", "Harmful effect time reduction", 35.0, 0.0, 90.0, 1.0, "%");
+        field("velocity.speed", "Projectile speed", 25.0, 0.0, 100.0, 1.0, "%");
+        field("quickload.reduction", "Loading time reduction", 25.0, 0.0, 70.0, 1.0, "%");
+        field("guard_recovery.duration", "Shorter shield disable", 1.5, 0.0, 10.0, 0.25, "s");
+        field("rapid_impact.percent", "Smash cooldown reduction", 50.0, 0.0, 95.0, 1.0, "%");
+        field("resurrection.percent", "Maximum health restored", 100.0, 0.0, 100.0, 1.0, "%");
+        field("resurrection.retain", "Keep beneficial effects", 1.0, 0.0, 1.0, 1.0, " (1=yes)");
+        field("ricochet.percent", "Bounce speed kept", 75.0, 0.0, 150.0, 1.0, "%");
+        field("ricochet.ground_restitution", "Ground impact rebound", 60.0, 0.0, 100.0, 1.0, "%");
+        field("ricochet.ground_momentum", "Forward momentum lift", 20.0, 0.0, 50.0, 1.0, "%");
+        field("ricochet.ground_retention", "Minimum ground speed kept", 88.0, 0.0, 100.0, 1.0, "%");
+        field("ricochet.ground_cap", "Maximum custom upward speed", 0.48, 0.1, 0.85, 0.01, "");
         FIELDS.remove("airburst.fuse");
     }
 

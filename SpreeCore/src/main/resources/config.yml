@@ -72,9 +72,9 @@ season3:
     days: 7
     infusions: 15
     talents: 15
-    # temporary: the old upgrade comes back when it is in the cycle again, and the replacement goes.
-    # permanent: the old upgrade is gone. none: no replacement, the old upgrade is off until it is back.
-    replacement: temporary
+    # permanent: the old upgrade is gone and the player picks 1 of 3 new ones for its slot.
+    # none: no replacement, the old upgrade is off until it is in the cycle again.
+    replacement: permanent
     # The upgrades of the first cycle. Use ids from /spreeadmin catalog. Changes apply while the first
     # cycle runs. Missing ones are filled in at random. airburst is Breach Charge, rebound is Blastlift.
     first-cycle: [fleetfoot, regeneration, overflow, resolve, flowstate, replenishment, windrunner,

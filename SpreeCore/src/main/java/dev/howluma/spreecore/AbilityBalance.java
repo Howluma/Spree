@@ -112,6 +112,12 @@ public final class AbilityBalance {
         return (int)Math.round(v(var0));
     }
 
+    /** The smash cooldown of this player's maces, with Rapid Impact. */
+    static int smashSeconds(Object player) {
+        double left = Season3.has(player, "rapid_impact") ? 1.0 - v("rapid_impact.percent") / 100.0 : 1.0;
+        return Math.max(1, (int)Math.round(intValue("mace_wielder.cooldown") * left));
+    }
+
     public static int carryLimit(Object player, Object material) {
         return switch (Season3.str(material)) {
             case "TNT" -> 128;

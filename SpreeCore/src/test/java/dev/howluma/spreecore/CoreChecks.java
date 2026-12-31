@@ -126,8 +126,8 @@ public final class CoreChecks {
             }
         }
         check(UpgradePool.pick("I", 3, List.of("power", "nothing", "riposte", "weaver"), Map.of(), new Random(1)).contains("weaver"));
-        check(UpgradePool.pick("T", 99, List.of(), Map.of(), new Random(1)).size() == 34);
-        check(UpgradePool.others(Set.copyOf(first)).size() == 34);
+        check(UpgradePool.pick("T", 99, List.of(), Map.of(), new Random(1)).size() == 37);
+        check(UpgradePool.others(Set.copyOf(first)).size() == 46);
         check(UpgradePool.time(1).equals("1 minute") && UpgradePool.time(3600000L).equals("60 minutes") && UpgradePool.time(86400000L).equals("24 hours") && UpgradePool.time(604800000L).equals("7 days"));
 
         var state = new SeasonProgress.State();
@@ -148,67 +148,73 @@ public final class CoreChecks {
         check(state.active(15).size() == 5);
     }
 
-    private static void replacements() throws Exception {
-        var saved = new Properties();
+    private static SeasonProgress.State majors(Map<Integer, String> majors) {
         var state = new SeasonProgress.State();
-        state.majors.putAll(Map.of(0, "harpoon", 3, "fleetfoot", 6, "mace_wielder", 9, "aftershock", 12, "riposte"));
-        state.kinds.putAll(Map.of(0, "T", 3, "I", 6, "V", 9, "T", 12, "T"));
+        state.majors.putAll(majors);
+        majors.forEach((slot, id) -> state.kinds.put(slot, SeasonProgress.OPTIONS.get(id).kind()));
+        return state;
+    }
+
+    private static void replacements() throws Exception {
+        var state = majors(Map.of(0, "mace_wielder", 3, "fleetfoot", 9, "aftershock", 12, "riposte"));
         UpgradePool.rest(Set.of("harpoon", "fleetfoot", "aftershock"));
         try {
-            var moves = UpgradePool.settle(state, "temporary");
-            check(moves.left().equals(Map.of(0, "harpoon", 3, "fleetfoot", 9, "aftershock")) && moves.back().isEmpty());
-            check(state.majors.equals(Map.of(6, "mace_wielder", 12, "riposte")) && state.parked.equals(Map.of(3, "fleetfoot", 9, "aftershock")));
-            // The replacement has the same kind. At 0 Spree it is a Privilege, and that change is for good.
-            check(state.kinds.equals(Map.of(3, "I", 6, "V", 9, "T", 12, "T")) && state.eligible("I", 15, 0).isEmpty() && state.eligible("T", 15, 0).isEmpty() && state.eligible("V", 15, 0).size() == 5);
-            check(UpgradePool.settle(state, "temporary").left().isEmpty() && !state.removable("mace_wielder") && state.pending(12) == 15);
+            check(UpgradePool.settle(state, true).left().equals(Map.of(3, "fleetfoot", 9, "aftershock")));
+            // Each slot offers three new ones of the same kind.
+            check(state.majors.equals(Map.of(0, "mace_wielder", 12, "riposte")) && state.kinds.equals(Map.of(0, "V", 3, "I", 9, "T", 12, "T")));
+            check(UpgradePool.settle(state, true).none() && state.owned().equals(Set.of("mace_wielder", "riposte")));
+            var saved = new Properties();
             state.write(saved, "");
+            // 3.105 saved the old upgrade to give it back later.
+            saved.setProperty("x.3", "fleetfoot");
             state = SeasonProgress.State.read(saved, "");
-            check(state.parked.equals(Map.of(3, "fleetfoot", 9, "aftershock")));
             var roll = state.roll("m3", "I", 12, 3, new Random(1));
             check(roll.size() == 3 && !roll.contains("fleetfoot") && state.choose("m3", "I", 12, 3, roll.get(0)));
-            // Lost upgrades take their replacement with them.
-            check(DeathPenalty.owned(state) == 4);
-            var copy = SeasonProgress.State.read(saved, "");
-            for (int seed = 0; seed < 50; seed++) {
-                var dead = SeasonProgress.State.read(saved, "");
-                DeathPenalty.lose(dead, 12, new Random(seed));
-                check(DeathPenalty.owned(dead) == 2 && (dead.owned().contains("mace_wielder") || !dead.owned().contains("aftershock")));
-            }
-            // The replacement can leave the cycle too. The first upgrade is still the one that comes back.
-            UpgradePool.rest(Set.of("harpoon", "fleetfoot", "aftershock", roll.get(0)));
-            check(UpgradePool.settle(state, "temporary").left().equals(Map.of(3, roll.get(0))) && state.parked.get(3).equals("fleetfoot"));
-            String second = state.roll("m3", "I", 12, 3, new Random(2)).get(0);
-            check(state.choose("m3", "I", 12, 3, second));
+            // The old one does not come back by itself, but can be chosen again.
             UpgradePool.rest(Set.of("harpoon"));
-            var back = UpgradePool.settle(state, "temporary").back();
-            check(back.equals(Map.of("fleetfoot", second, "aftershock", "")) && state.parked.isEmpty());
-            check(state.majors.equals(Map.of(3, "fleetfoot", 6, "mace_wielder", 9, "aftershock", 12, "riposte")));
-            // A Fate Sigil ends the wait for the old upgrade.
-            UpgradePool.rest(Set.of("fleetfoot"));
-            UpgradePool.settle(state, "temporary");
-            state.choose("m3", "I", 12, 3, state.roll("m3", "I", 12, 3, new Random(3)).get(0));
-            state.reforge.add(3);
-            state.reforgeKind = "T";
-            check(state.choose("rm3", "T", 12, 3, state.roll("rm3", "T", 12, 3, new Random(3)).get(0)) && state.parked.isEmpty());
-            // The other two settings.
-            check(copy.parked.size() == 2 && UpgradePool.settle(copy, "permanent").back().isEmpty() && copy.parked.isEmpty() && !copy.majors.containsKey(3));
-            state.majors.put(9, "fleetfoot");
-            check(UpgradePool.settle(state, "none").left().isEmpty() && state.majors.get(9).equals("fleetfoot"));
-            // A swap moves the waiting upgrade with its slot.
-            var trade = new SeasonProgress.State();
-            trade.majors.putAll(Map.of(3, "riposte", 9, "weaver"));
-            trade.kinds.putAll(Map.of(3, "T", 9, "I"));
-            trade.parked.put(9, "fleetfoot");
-            check(UpgradeSwap.swap(trade, 3, "weaver", 9, 3) && trade.parked.equals(Map.of(3, "fleetfoot")));
+            check(UpgradePool.settle(state, true).none() && state.majors.get(3).equals(roll.get(0)) && state.eligible("I", 12, 6).contains("fleetfoot"));
+            UpgradePool.rest(Set.of(roll.get(0)));
+            check(UpgradePool.settle(state, false).none() && state.majors.get(3).equals(roll.get(0)) && !state.active(15).contains(roll.get(0)));
         } finally {
             UpgradePool.rest(Set.of());
         }
     }
 
+    private static void privilegeFirst() {
+        // Trades places with the first Privilege.
+        var state = majors(Map.of(0, "fleetfoot", 3, "riposte", 6, "mace_wielder", 9, "tnt_user"));
+        state.offers.put("m0", List.of("weaver"));
+        state.reforge.add(0);
+        state.reforgeKind = "?";
+        check(UpgradePool.settle(state, true).zero().contains("6 Spree") && state.majors.equals(Map.of(0, "mace_wielder", 3, "riposte", 6, "fleetfoot", 9, "tnt_user")));
+        check(state.kinds.equals(Map.of(0, "V", 3, "T", 6, "I", 9, "V")) && state.offers.isEmpty() && state.reforge.equals(Set.of(6)));
+        check(UpgradePool.settle(state, true).none());
+        // Without a Privilege the player has to choose one. The upgrade goes to the first free slot.
+        state = majors(Map.of(0, "aftershock", 3, "riposte", 9, "weaver"));
+        state.reforge.addAll(Set.of(6, 7));
+        state.reforgeKind = "P";
+        state.perks.putAll(Map.of(6, "power", 7, "power"));
+        check(UpgradePool.settle(state, true).zero().contains("Choose a Privilege") && state.majors.equals(Map.of(3, "riposte", 6, "aftershock", 9, "weaver")));
+        check(!state.kinds.containsKey(0) && state.pending(0) == 1 && state.eligible("V", 3, 0).size() == 6 && state.reforge.equals(Set.of(6, 7)));
+        // No free slot.
+        state = majors(Map.of(0, "harpoon", 3, "riposte", 6, "weaver", 9, "reflex", 12, "mastery", 15, "sunder"));
+        check(UpgradePool.settle(state, false).zero().contains("is gone") && state.majors.size() == 5 && !state.owned().contains("harpoon"));
+        // One that left the cycle is replaced where it went.
+        state = majors(Map.of(0, "harpoon", 3, "tnt_user"));
+        UpgradePool.rest(Set.of("harpoon"));
+        try {
+            check(UpgradePool.settle(state, true).left().equals(Map.of(3, "harpoon")) && state.majors.equals(Map.of(0, "tnt_user")) && state.kinds.get(3).equals("T"));
+        } finally {
+            UpgradePool.rest(Set.of());
+        }
+        // An empty slot and a Privilege stay as they are.
+        check(UpgradePool.settle(majors(Map.of(3, "tnt_user")), true).none() && UpgradePool.settle(majors(Map.of(0, "tnt_user", 3, "weaver")), true).none());
+    }
+
     private static void removedUpgrades() {
         var saved = new Properties();
         var state = new SeasonProgress.State();
-        state.perks.putAll(Map.of(1, "insight", 2, "power", 3, "reach"));
+        state.perks.putAll(Map.of(1, "insight", 2, "power", 3, "reach", 4, "precision", 5, "recovery"));
         state.majors.putAll(Map.of(0, "tnt_user", 3, "ricochet", 6, "riposte", 9, "potency", 12, "lancer", 15, "deep_reserve"));
         state.kinds.putAll(Map.of(0, "V", 3, "V", 6, "T", 9, "V", 12, "V", 15, "I"));
         state.reserve = 4;
@@ -219,17 +225,17 @@ public final class CoreChecks {
         state.reforgeKind = "?";
         state.write(saved, "");
         var read = SeasonProgress.State.read(saved, "");
-        check(read.perks.equals(Map.of(2, "power")) && read.majors.equals(Map.of(0, "tnt_user", 6, "riposte", 12, "lancer", 15, "deep_reserve")));
-        check(read.kinds.equals(Map.of(0, "V", 6, "T", 12, "T", 15, "I")) && read.offers.equals(Map.of("m18", List.of("undying"))) && read.reserve == 4);
-        check(read.cooldowns.equals(Map.of("failsafe_IRON_BOOTS", 5L, "riposte", 6L, "lancer", 7L, "tidewalker", 8L)) && read.reforge.equals(Set.of(6)) && read.reforgeKind.equals("?"));
-        check(read.pending(9) == 10);
+        check(read.perks.equals(Map.of(2, "power")) && read.majors.equals(Map.of(0, "tnt_user", 3, "ricochet", 6, "riposte", 12, "lancer", 15, "deep_reserve")));
+        check(read.kinds.equals(Map.of(0, "V", 3, "T", 6, "T", 12, "T", 15, "I")) && read.offers.equals(Map.of("m18", List.of("undying"))) && read.reserve == 4);
+        check(read.cooldowns.equals(Map.of("failsafe_IRON_BOOTS", 5L, "riposte", 6L, "lancer", 7L, "tidewalker", 8L)) && read.reforge.equals(Set.of(3, 6)) && read.reforgeKind.equals("?"));
+        check(read.pending(9) == 9);
 
         // Balance numbers changed in the menu move with their upgrades.
         var balance = new Properties();
         balance.putAll(Map.of("lancer.cooldown", "20", "spear_mastery.cap", "4.0", "spear_mastery.wear", "bad", "unrestrained.falloff", "55", "power.percent", "7"));
         check(Season105.takeOld(balance).equals(Map.of("lancer.cooldown", 20.0, "spear_mastery.cap", 4.0)));
         check(balance.equals(Map.of("tnt_user.falloff", "55", "power.percent", "7")));
-        for (var count : Map.of("P", 9, "I", 30, "T", 34, "V", 6).entrySet()) {
+        for (var count : Map.of("P", 9, "I", 39, "T", 37, "V", 6).entrySet()) {
             check(SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals(count.getKey())).count() == count.getValue());
         }
     }
@@ -668,8 +674,8 @@ public final class CoreChecks {
         }
         for (String kind : List.of("P", "I", "T", "V")) {
             var slots = new HashSet<Integer>();
-            for (int i = 0; i < UpgradeGuide.options(kind).size(); i++) slots.add(UpgradeGuide.slot(i));
-            check(slots.size() == UpgradeGuide.options(kind).size() && Collections.max(slots) < 45);
+            for (int i = 0; i < UpgradeGuide.options(kind).size(); i++) slots.add(i / 35 * 54 + UpgradeGuide.slot(i % 35));
+            check(slots.size() == UpgradeGuide.options(kind).size() && slots.stream().allMatch(slot -> slot % 54 < 45));
         }
         check(new SpreeHelp.Entry("/spree withdraw <amount>", "", "").typed().equals("/spree withdraw "));
     }
@@ -695,7 +701,7 @@ public final class CoreChecks {
     /** Balance settings that no description shows, because they are fine tuning a player cannot use. */
     private static final Set<String> HIDDEN_SETTINGS = Set.of(
         "phoenix.level", "repulse.strength", "grapple.speed", "grapple.base", "grapple.acceleration", "grapple.vertical", "grapple.lift",
-        "flame_rod.tolerance",
+        "flame_rod.tolerance", "ricochet.ground_restitution", "ricochet.ground_momentum", "ricochet.ground_retention", "ricochet.ground_cap",
         "webbreaker.launch", "shield_bash.speed", "gust_chain.strength", "gust_chain.max_speed"
     );
 
@@ -723,7 +729,7 @@ public final class CoreChecks {
             check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get("riposte")).getLast().equals("§7Cooldown: §f12s"));
             // Only abilities that count melee hits get the line about which weapons count.
             String melee = "§8No mace, spear, trident, legendary";
-            for (var id : List.of("power", "leech", "executioner", "riposte", "bloodlust")) check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get(id)).contains(melee));
+            for (var id : List.of("power", "leech", "precision", "piercing", "executioner", "riposte", "bloodlust")) check(SeasonUI.effectLines(SeasonProgress.OPTIONS.get(id)).contains(melee));
             for (var id : List.of("attrition", "flowstate", "onslaught", "aftershock", "breakthrough")) check(!SeasonUI.effectLines(SeasonProgress.OPTIONS.get(id)).contains(melee));
         } finally {
             SeasonProgress.settings = before;
@@ -778,6 +784,7 @@ public final class CoreChecks {
         catalog();
         rotation();
         replacements();
+        privilegeFirst();
         removedUpgrades();
         descriptions();
         airSteering();

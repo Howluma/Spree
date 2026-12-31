@@ -1,5 +1,39 @@
 # Changelog
 
+## SpreeCore 3.106 (2026-12-31)
+
+### 0 Spree is a Privilege for everyone
+
+- Players who still have an Infusion or Talent at 0 Spree trade it with their first Privilege. For example, Weaver at 0 and Mace Wielder at 6 become Mace Wielder at 0 and Weaver at 6. This happens when they join or when the plugin starts, and they get a message.
+- Players without a Privilege have to choose one for 0 Spree in /spree. Their Infusion or Talent moves to the first free major slot. If all slots are full, it is gone.
+
+### Replacements stay
+
+- When an upgrade leaves the cycle, its owner picks 1 of 3 new ones for that slot, and that choice is final. The old upgrade no longer comes back by itself. It can be offered again when it is in the cycle.
+- season3.rotation.replacement is now permanent or none. A saved "temporary" counts as permanent. Upgrades that 3.105 kept waiting are dropped.
+
+### 12 upgrades are back
+
+They join the pool for later cycles and are not in the first one. The pool now has 39 Infusions and 37 Talents. The 9 Perks and 6 Privileges do not change.
+
+- Infusions that were Perks. You can have each once, so they are stronger than one copy was: Precision (15% more melee critical damage), Piercing (melee hits remove 50% more absorption), Recovery (Talent cooldowns 20% shorter), Guard Recovery (your shield stays disabled 1.5s shorter), Velocity (projectiles and bobbers 25% faster), Resilience (harmful effects 35% shorter), Blast Guard (20% less explosion damage) and Quickload (bows and crossbows load in 25% less time).
+- Infusion that was a Privilege: Rapid Impact (mace smash cooldown 50% shorter, needs Mace Wielder).
+- Talents that were Privileges: Ricochet (TNT you light while sneaking hops and bounces off walls, 12s cooldown, needs TNT User), Death's Defiance (a totem anywhere in your inventory saves you, 60s cooldown, needs Undying) and Resurrection (your totem restores all of your health and you keep your good effects, 60s cooldown, needs Undying).
+- Players who saved Ricochet, Rapid Impact, Death's Defiance or Resurrection in 3.104 and skip 3.105 keep them, but they leave the cycle right away and are replaced.
+- All numbers can be changed in the balance menu.
+
+### Other
+
+- /help: Your Build says that a replacement is for good. Pages of a help.yml that were edited by hand are kept.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.105. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder, because saved upgrades change when the server starts.
+
+SpreePractice 1.7.14 needs SpreeCore 3.104, so it does not work with this version.
+
+Tested on a Purpur 1.21.11 server with simulated players: every returned upgrade with and without it, the trade at 0 Spree, choosing a Privilege, cycle changes, and loading 3.104 data. Not tried with a real game client.
+
+Files: ReturnedUpgrades.java, TotemTalents.java and RicochetTnt.java (new), UpgradePool.java, UpgradeSwap.java, SeasonProgress.java, Season3.java, Season105.java, SeasonMechanics.java, CombatExtensions.java, TalentEffects.java, AbilityBalance.java, SeasonTalentBalance.java, DeathPenalty.java, SeasonAdmin.java, config.yml, help.yml and catalog.tsv.
+
 ## SpreeCore 3.105 (2026-12-31)
 
 ### Upgrades take turns

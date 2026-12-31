@@ -103,20 +103,10 @@ final class UpgradeSwap {
         return true;
     }
 
-    private static void trade(SeasonProgress.State state, int from, int to) {
+    static void trade(SeasonProgress.State state, int from, int to) {
         String major = state.majors.get(from);
         state.majors.put(from, state.majors.get(to));
         state.majors.put(to, major);
-        String waiting = state.parked.remove(from);
-        String other = state.parked.remove(to);
-        if (waiting != null) {
-            state.parked.put(to, waiting);
-        }
-
-        if (other != null) {
-            state.parked.put(from, other);
-        }
-
         for (int slot : new int[]{from, to}) {
             state.kinds.put(slot, SeasonProgress.OPTIONS.get(state.majors.get(slot)).kind());
         }

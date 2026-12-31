@@ -182,10 +182,6 @@ final class SeasonAdmin {
                     Season3.msg(var0, Season24.inspect(var6, var5.rebirth, var5.pending(var6)));
                     Season3.msg(var0, "Perks: " + var5.perks);
                     Season3.msg(var0, "Majors: " + var5.majors);
-                    if (!var5.parked.isEmpty()) {
-                        Season3.msg(var0, "Waiting for their cycle: " + var5.parked);
-                    }
-
                     Season24.ignoreMsg(var0, "Inherited: " + var5.inherited);
                     Season3.msg(var0, "Active major upgrades: " + var5.active(var6));
                     Season3.msg(var0, "TNT access: " + (Season3.canUseTnt(var4) ? "Allowed" : Season3.tntDenial(var4)));
@@ -217,7 +213,6 @@ final class SeasonAdmin {
                             var12.remove(var26);
                             if (!var10) {
                                 var5.kinds.remove(var26);
-                                var5.parked.remove(var26);
                             }
                         } else {
                             SeasonProgress.Option var14 = optionById(var11);
@@ -234,7 +229,6 @@ final class SeasonAdmin {
                             var12.put(var26, var11);
                             if (!var10) {
                                 var5.kinds.put(var26, var14.kind());
-                                var5.parked.remove(var26);
                             }
                         }
 
@@ -283,8 +277,7 @@ final class SeasonAdmin {
 
                     var5.inherited.remove(var24);
                     var5.majors.values().removeIf(var24::equals);
-                    var5.parked.values().removeIf(var24::equals);
-                    var5.kinds.keySet().removeIf(slot -> !var5.majors.containsKey(slot) && !var5.parked.containsKey(slot));
+                    var5.kinds.keySet().retainAll(var5.majors.keySet());
                     var5.perks.values().removeIf(var24::equals);
                     var5.offers.clear();
                     update(var4);

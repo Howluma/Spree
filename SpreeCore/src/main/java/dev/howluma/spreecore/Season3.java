@@ -824,6 +824,11 @@ public final class Season3 {
             .contains(var3);
     }
 
+    /** What Recovery leaves of this player's Talent cooldowns. */
+    static double recovery(Object player) {
+        return has(player, "recovery") ? SeasonTalentBalance.d("recovery.reduction", -0.01, 1.0) : 1.0;
+    }
+
     static boolean proc(Object var0, String var1, int var2) {
         if (!has(var0, var1)) {
             return false;
@@ -836,7 +841,7 @@ public final class Season3 {
         }
 
         long var6 = Math.round(
-            SeasonProgress.COOLDOWNS.getOrDefault(var1, var2) * 1000
+            SeasonProgress.COOLDOWNS.getOrDefault(var1, var2) * 1000 * recovery(var0)
         );
         var3.cooldowns.put(var1, var4 + var6);
         dirty = true;
@@ -1218,6 +1223,8 @@ public final class Season3 {
         if (player(var1)) {
             if (!has(var1, "undying")) {
                 call(var0, "setCancelled", true);
+            } else {
+                TotemTalents.resurrect((org.bukkit.event.entity.EntityResurrectEvent)var0);
             }
         }
     }
@@ -1246,7 +1253,7 @@ public final class Season3 {
                     var1,
                     "setCooldown",
                     constant("org.bukkit.Material", "TRIDENT"),
-                    SeasonProgress.COOLDOWNS.getOrDefault("tidewalker", 30) * 20
+                    (int)((state(var1).cooldowns.get("tidewalker") - System.currentTimeMillis() + 49L) / 50L)
                 );
             } else {
                 maybe(var0, "setCancelled", true);
@@ -1283,10 +1290,16 @@ public final class Season3 {
         Season14Absorption.effectChange(var0);
     }
 
-    /** How long a shield stays disabled, with the attacker's Sunder. */
+    /** How long a shield stays disabled, with the attacker's Sunder and the victim's Guard Recovery. */
     static int disableTicks(Object victim, Object attacker, int ticks) {
         boolean sunder = player(attacker) && has(attacker, "sunder");
-        return ticks + (sunder ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0);
+        boolean guard = player(victim) && has(victim, "guard_recovery");
+        return Math.max(
+            1,
+            ticks
+                + (sunder ? SeasonTalentBalance.i("sunder.duration", 20.0, 0.0) : 0)
+                - (guard ? SeasonTalentBalance.i("guard_recovery.duration", 20.0, 0.0) : 0)
+        );
     }
 
     /** Starts Tenacity and Pursuit. Called for every shield disable: axes, Breakthrough, Breach Charge and Cart Breach. */
@@ -1701,7 +1714,7 @@ public final class Season3 {
                     } else if (var2.inherited.contains(var16)) {
                         var18 = var4.contains(var16) ? "Inherited | Active" : "Inherited | Inactive";
                     } else {
-                        int var24 = java.util.stream.Stream.concat(var2.majors.entrySet().stream(), var2.parked.entrySet().stream())
+                        int var24 = var2.majors.entrySet().stream()
                             .filter(var1x -> var1x.getValue().equals(var16))
                             .mapToInt(Entry::getKey)
                             .findFirst()
