@@ -88,6 +88,8 @@ public final class PlayerDataStore {
         public int deaths;
         public int ended;
         public boolean hideHud;
+        /** Set with /spree particles. See OwnParticles. */
+        public boolean hideOwnParticles;
         public UUID revengeAgainst;
         public final Map<UUID, Long> recentVictims = new HashMap<>();
         public long lastDeath;

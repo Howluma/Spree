@@ -13,14 +13,16 @@ import java.util.Set;
 import java.util.TreeMap;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Upgrades removed in 3.105 and not brought back since. Their owners get those selections back and choose something else. */
+/** Upgrades removed in 3.105 or later and not brought back since. Their owners get those selections back and choose something else. */
 final class Season105 {
     static final Set<String> REMOVED = Set.of(
         "insight", "efficiency", "preservation", "endurance", "swiftness", "reach", "explosive_power", "alchemy", "scale",
         "consumption", "capacity", "impact", "fieldcraft",
         "heavy_impact", "unrestrained", "spear_mastery",
         "turtle_master", "living_fortress", "vanguard", "toxicologist", "shulker_crafter", "heavy_draw",
-        "expanded_reserves", "ballistic_demolition", "ancient_edge", "ambrosia", "eternal_arsenal", "overload", "potency"
+        "expanded_reserves", "ballistic_demolition", "ancient_edge", "ambrosia", "eternal_arsenal", "overload", "potency",
+        // 3.110: everyone can use Riptide.
+        "tidewalker"
     );
 
     private Season105() {
@@ -55,7 +57,7 @@ final class Season105 {
         }
 
         rename(state.cooldowns, "lunge", "lancer");
-        rename(state.cooldowns, "riptide", "tidewalker");
+        state.cooldowns.remove("riptide");
         state.inherited.removeAll(REMOVED);
         state.cooldowns.keySet().removeAll(REMOVED);
         state.offers.replaceAll((key, ids) -> ids.stream().filter(id -> !REMOVED.contains(id)).toList());
@@ -122,8 +124,9 @@ final class Season105 {
             saved.putIfAbsent("tnt_user.falloff", falloff);
         }
 
+        saved.remove("tidewalker.cooldown");
         Map<String, Double> old = new TreeMap<>();
-        for (String id : List.of("lancer.cooldown", "tidewalker.cooldown", "shield_bash.cooldown", "gust_chain.cooldown", "spear_mastery.cap", "spear_mastery.wear")) {
+        for (String id : List.of("lancer.cooldown", "shield_bash.cooldown", "gust_chain.cooldown", "spear_mastery.cap", "spear_mastery.wear")) {
             if (saved.remove(id) instanceof String value) {
                 try {
                     double number = Double.parseDouble(value);

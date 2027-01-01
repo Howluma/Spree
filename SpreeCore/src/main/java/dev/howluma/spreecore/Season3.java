@@ -320,8 +320,6 @@ public final class Season3 {
             reg("player.PlayerItemConsumeEvent", "MONITOR", true, Season3::consume);
             reg("entity.PotionSplashEvent", "HIGH", true, Season3::splash);
             reg("entity.EntityResurrectEvent", "HIGHEST", false, Season3::resurrect);
-            reg("player.PlayerRiptideEvent", "HIGHEST", true, Season3::riptide);
-            reg("player.PlayerInteractEvent", "HIGH", false, Season3::interact);
             reg("entity.EntityShootBowEvent", "HIGH", true, Season3::bow);
             reg("entity.EntityPotionEffectEvent", "HIGH", true, Season3::potionChange);
             reg("io.papermc.paper.event.player.PlayerShieldDisableEvent", "HIGH", true, Season3::shieldDisable);
@@ -1244,38 +1242,6 @@ public final class Season3 {
         }
 
         return false;
-    }
-
-    static void riptide(Object var0) {
-        Object var1 = call(var0, "getPlayer");
-        if (!yes(maybe(var0, "isCancelled"))) {
-            if (proc(var1, "tidewalker", 30)) {
-                call(
-                    var1,
-                    "setCooldown",
-                    constant("org.bukkit.Material", "TRIDENT"),
-                    (int)((state(var1).cooldowns.get("tidewalker") - System.currentTimeMillis() + 49L) / 50L)
-                );
-            } else {
-                maybe(var0, "setCancelled", true);
-            }
-        }
-    }
-
-    static void interact(Object var0) {
-        Object var1 = call(var0, "getPlayer");
-        if (str(call(var0, "getAction")).startsWith("RIGHT_CLICK")) {
-            Object var2 = call(var0, "getItem");
-            String var3 = material(var2);
-            if (var3.equals("TRIDENT")
-                && enchant(var2, "riptide")
-                && !ready(var1, "tidewalker")
-                )
-             {
-                call(var0, "setCancelled", true);
-                msg(var1, "Riptide requires Tidewalker and a ready cooldown.");
-            }
-        }
     }
 
     static void bow(Object var0) {

@@ -216,29 +216,33 @@ public final class LegendaryRepair217 {
     }
 
     public static void fullInventoryCue(Object var0) {
-        LegendaryFx216.sound(var0, "minecraft:block.amethyst_block.chime", 0.9F, 0.8F);
-        LegendaryFx216.entity(var0, "parallax_charge");
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            LegendaryFx216.sound(var0, "minecraft:block.amethyst_block.chime", 0.9F, 0.8F);
+            LegendaryFx216.entity(var0, "parallax_charge");
+        }
     }
 
     public static void crossfireLaunch(Object var0, Object var1) {
-        try {
-            Object var2 = call(var0, "getEyeLocation");
-            Object var3 = call(var2, "getDirection");
-            double var4 = ((Number)call(var3, "getX")).doubleValue();
-            double var6 = ((Number)call(var3, "getZ")).doubleValue();
-            double var8 = Math.max(0.01, Math.hypot(var4, var6));
-            Object var10 = call(
-                call(var2, "clone"), "add", var4 * 3.0, ((Number)call(var3, "getY")).doubleValue() * 3.0, var6 * 3.0
-            );
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            try {
+                Object var2 = call(var0, "getEyeLocation");
+                Object var3 = call(var2, "getDirection");
+                double var4 = ((Number)call(var3, "getX")).doubleValue();
+                double var6 = ((Number)call(var3, "getZ")).doubleValue();
+                double var8 = Math.max(0.01, Math.hypot(var4, var6));
+                Object var10 = call(
+                    call(var2, "clone"), "add", var4 * 3.0, ((Number)call(var3, "getY")).doubleValue() * 3.0, var6 * 3.0
+                );
 
-            for (int var14 : new int[]{-1, 1}) {
-                Object var15 = call(call(var2, "clone"), "add", var14 * var6 / var8 * 1.45, -0.35, -var14 * var4 / var8 * 1.45);
-                LegendaryFx216.segment(var15, var10, 16764261, 16777215, 0.16, 28);
+                for (int var14 : new int[]{-1, 1}) {
+                    Object var15 = call(call(var2, "clone"), "add", var14 * var6 / var8 * 1.45, -0.35, -var14 * var4 / var8 * 1.45);
+                    LegendaryFx216.segment(var15, var10, 16764261, 16777215, 0.16, 28);
+                }
+
+                LegendaryFx216.sound(var0, "minecraft:entity.illusioner.cast_spell", 1.25F, 1.2F);
+            } catch (Throwable var16) {
+                warn("Crossfire convergence", var16);
             }
-
-            LegendaryFx216.sound(var0, "minecraft:entity.illusioner.cast_spell", 1.25F, 1.2F);
-        } catch (Throwable var16) {
-            warn("Crossfire convergence", var16);
         }
     }
 
@@ -253,39 +257,43 @@ public final class LegendaryRepair217 {
     }
 
     public static void bowImpact(Object var0, Object var1) {
-        LegendaryFx216.entity(var1, "parallax_ricochet");
-        LegendaryFx216.sound(var1, "minecraft:entity.arrow.hit_player", 1.0F, 1.2F);
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            LegendaryFx216.entity(var1, "parallax_ricochet");
+            LegendaryFx216.sound(var1, "minecraft:entity.arrow.hit_player", 1.0F, 1.2F);
+        }
     }
 
     public static void bladeOrbit(Object var0, Map<UUID, Integer> var1, Map<UUID, Long> var2) {
-        try {
-            UUID var3 = (UUID)call(var0, "getUniqueId");
-            int var4 = var1.getOrDefault(var3, 0);
-            if (var4 <= 0
-                || var2.getOrDefault(var3, 0L) < System.currentTimeMillis()
-                || !"crescendo".equals(tag(main(var0), "relic"))) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            try {
+                UUID var3 = (UUID)call(var0, "getUniqueId");
+                int var4 = var1.getOrDefault(var3, 0);
+                if (var4 <= 0
+                    || var2.getOrDefault(var3, 0L) < System.currentTimeMillis()
+                    || !"crescendo".equals(tag(main(var0), "relic"))) {
+                    return;
+                }
 
-            Object var5 = call(var0, "getLocation");
-            Object var6 = call(var5, "getDirection");
-            double var7 = ((Number)call(var6, "getX")).doubleValue();
-            double var9 = ((Number)call(var6, "getZ")).doubleValue();
-            double var11 = Math.max(0.01, Math.hypot(var7, var9));
+                Object var5 = call(var0, "getLocation");
+                Object var6 = call(var5, "getDirection");
+                double var7 = ((Number)call(var6, "getX")).doubleValue();
+                double var9 = ((Number)call(var6, "getZ")).doubleValue();
+                double var11 = Math.max(0.01, Math.hypot(var7, var9));
 
-            for (int var13 = 0; var13 < var4; var13++) {
-                double var14 = (var13 - (var4 - 1) * 0.5) * 0.82;
-                Object var16 = call(
-                    call(var5, "clone"),
-                    "add",
-                    (-var7 * Math.cos(var14) + var9 * Math.sin(var14)) / var11 * 1.25,
-                    1.85,
-                    (-var9 * Math.cos(var14) - var7 * Math.sin(var14)) / var11 * 1.25
-                );
-                LegendaryFx216.location(var16, "crescendo_blade");
+                for (int var13 = 0; var13 < var4; var13++) {
+                    double var14 = (var13 - (var4 - 1) * 0.5) * 0.82;
+                    Object var16 = call(
+                        call(var5, "clone"),
+                        "add",
+                        (-var7 * Math.cos(var14) + var9 * Math.sin(var14)) / var11 * 1.25,
+                        1.85,
+                        (-var9 * Math.cos(var14) - var7 * Math.sin(var14)) / var11 * 1.25
+                    );
+                    LegendaryFx216.location(var16, "crescendo_blade");
+                }
+            } catch (Throwable var17) {
+                warn("Grand Finale blades", var17);
             }
-        } catch (Throwable var17) {
-            warn("Grand Finale blades", var17);
         }
     }
 

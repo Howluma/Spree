@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 18
+version: 19
 pages:
 - title: Commands
   sections:
@@ -20,13 +20,12 @@ pages:
     - {command: /spree withdraw <amount>, text: Turn Spree into items, permission: spree.withdraw}
     - {command: /spree top, text: See who has the most Spree}
     - {command: /spree hud, text: Show or hide your Spree HUD}
+    - {command: /spree particles, text: Show or hide your own ability particles}
     - {command: /spree achievements, text: Press L to open achievements}
-  - title: ITEMS
+  - title: MORE
     commands:
     - {command: /legendary, text: Browse legendary weapons}
     - {command: /recipes, text: See the custom recipes}
-  - title: PLAYTIME
-    commands:
     - {command: /playtime, text: See how long you have played}
     - {command: /playtime top, text: See who has played the most}
 - title: Chat, Voice & Images
@@ -135,7 +134,6 @@ pages:
     - 'Totems of Undying &8» &dUndying'
     - 'Enchanted golden apples &8» &dForbidden Fruit'
     - 'Lunge on spears &8» &dLancer'
-    - 'Riptide on tridents &8» &dTidewalker'
   - title: ALWAYS BANNED
     lines:
     - 'Netherite armor, crystal PvP and bed bombs'

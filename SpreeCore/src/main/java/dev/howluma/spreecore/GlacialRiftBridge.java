@@ -322,26 +322,28 @@ public final class GlacialRiftBridge {
     }
 
     private static void draw(GlacialRiftBridge.Rift var0, double var1, double var3, double var5, boolean var7) {
-        try {
-            Object var8 = call(var0.owner, "getLocation");
-            double var9 = var1 - pos(var8, "getX");
-            double var11 = var5 - pos(var8, "getZ");
-            if (var9 * var9 + var11 * var11 > 8100.0) {
-                return;
-            }
-
-            Object var13 = at(var8, var1 - pos(var8, "getX"), var3 - pos(var8, "getY") + 0.1, var5 - pos(var8, "getZ"));
-            if (DUST_DATA != null) {
-                particle(var0.world, var13, "DUST", var7 ? 2 : 1, 0.18, DUST_DATA);
-                if (var7) {
-                    particle(var0.world, at(var13, 0.7, 0.0, -0.45), "DUST", 1, 0.08, DUST_DATA);
-                    particle(var0.world, at(var13, -0.65, 0.0, 0.55), "DUST", 1, 0.08, DUST_DATA);
+        try (OwnParticles.Scope own = OwnParticles.by(var0.ownerId)) {
+            try {
+                Object var8 = call(var0.owner, "getLocation");
+                double var9 = var1 - pos(var8, "getX");
+                double var11 = var5 - pos(var8, "getZ");
+                if (var9 * var9 + var11 * var11 > 8100.0) {
+                    return;
                 }
-            }
 
-            particle(var0.world, var13, "SNOWFLAKE", var7 ? 3 : 1, var7 ? 0.45 : 0.2, null);
-        } catch (Exception var14) {
-            warn("render frost", var14);
+                Object var13 = at(var8, var1 - pos(var8, "getX"), var3 - pos(var8, "getY") + 0.1, var5 - pos(var8, "getZ"));
+                if (DUST_DATA != null) {
+                    particle(var0.world, var13, "DUST", var7 ? 2 : 1, 0.18, DUST_DATA);
+                    if (var7) {
+                        particle(var0.world, at(var13, 0.7, 0.0, -0.45), "DUST", 1, 0.08, DUST_DATA);
+                        particle(var0.world, at(var13, -0.65, 0.0, 0.55), "DUST", 1, 0.08, DUST_DATA);
+                    }
+                }
+
+                particle(var0.world, var13, "SNOWFLAKE", var7 ? 3 : 1, var7 ? 0.45 : 0.2, null);
+            } catch (Exception var14) {
+                warn("render frost", var14);
+            }
         }
     }
 
@@ -413,7 +415,7 @@ public final class GlacialRiftBridge {
                 }
 
                 if (online(var5.owner, var5.world) && var5.buffFraction > 0.0 && inside(var5, var5.owner)) {
-                    var3.put(var5.ownerId, new GlacialRiftBridge.Affected(var5.owner, var5.buffFraction));
+                    var3.put(var5.ownerId, new GlacialRiftBridge.Affected(var5.owner, var5.buffFraction, var5.ownerId));
                 }
 
                 Collection var16 = (Collection)call(var5.world, "getPlayers");
@@ -428,7 +430,7 @@ public final class GlacialRiftBridge {
                         var17.add(var10);
                         GlacialRiftBridge.Affected var11 = (GlacialRiftBridge.Affected)var2.get(var10);
                         if (var11 == null || var11.fraction < var5.slowFraction) {
-                            var2.put(var10, new GlacialRiftBridge.Affected(var9, var5.slowFraction));
+                            var2.put(var10, new GlacialRiftBridge.Affected(var9, var5.slowFraction, var5.ownerId));
                         }
 
                         long var12 = var5.entered.computeIfAbsent(var10, var2x -> var0);
@@ -609,8 +611,10 @@ public final class GlacialRiftBridge {
     private static final class Affected {
         final Object player;
         final double fraction;
+        final UUID owner;
 
-        Affected(Object var1, double var2) {
+        Affected(Object var1, double var2, UUID owner) {
+            this.owner = owner;
             this.player = var1;
             this.fraction = var2;
         }

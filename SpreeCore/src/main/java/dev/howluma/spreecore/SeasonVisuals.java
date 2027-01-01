@@ -30,29 +30,31 @@ final class SeasonVisuals {
     }
 
     private static void show(Object var0, String var1, int var2, boolean var3, boolean var4) {
-        SeasonVisuals.Cue var5 = CUES.get(var1);
-        if (var5 != null && Season3.player(var0) && setting("enabled")) {
-            Object var6 = Season3.call(var0, "getLocation");
-            Object var7 = Season3.call(var0, "getWorld");
-            if (setting("particles")) {
-                try {
-                    Object var8 = PARTICLES.computeIfAbsent(
-                        var5.particle(), var0x -> Season3.constant("org.bukkit.Particle", var0x)
-                    );
-                    Object var9 = Season3.call(Season3.call(var6, "clone"), "add", 0.0, 1.05, 0.0);
-                    int var10 = var5.particle().equals("SWEEP_ATTACK") ? (var4 ? 1 : 3) : var2;
-                    double var11 = var4 ? 0.22 : 0.45;
-                    Season3.call(var7, "spawnParticle", var8, var9, var10, var11, 0.35, var11, 0.025);
-                } catch (RuntimeException | LinkageError var14) {
-                    Season3.warn("vanilla ability particles: " + var5.particle(), var14);
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            SeasonVisuals.Cue var5 = CUES.get(var1);
+            if (var5 != null && Season3.player(var0) && setting("enabled")) {
+                Object var6 = Season3.call(var0, "getLocation");
+                Object var7 = Season3.call(var0, "getWorld");
+                if (setting("particles")) {
+                    try {
+                        Object var8 = PARTICLES.computeIfAbsent(
+                            var5.particle(), var0x -> Season3.constant("org.bukkit.Particle", var0x)
+                        );
+                        Object var9 = Season3.call(Season3.call(var6, "clone"), "add", 0.0, 1.05, 0.0);
+                        int var10 = var5.particle().equals("SWEEP_ATTACK") ? (var4 ? 1 : 3) : var2;
+                        double var11 = var4 ? 0.22 : 0.45;
+                        Season3.call(var7, "spawnParticle", var8, var9, var10, var11, 0.35, var11, 0.025);
+                    } catch (RuntimeException | LinkageError var14) {
+                        Season3.warn("vanilla ability particles: " + var5.particle(), var14);
+                    }
                 }
-            }
 
-            if (var3 && setting("sounds")) {
-                try {
-                    Season3.call(var7, "playSound", var6, var5.sound(), var4 ? 0.45F : 0.8F, var5.pitch());
-                } catch (RuntimeException | LinkageError var13) {
-                    Season3.warn("vanilla ability sound: " + var5.sound(), var13);
+                if (var3 && setting("sounds")) {
+                    try {
+                        Season3.call(var7, "playSound", var6, var5.sound(), var4 ? 0.45F : 0.8F, var5.pitch());
+                    } catch (RuntimeException | LinkageError var13) {
+                        Season3.warn("vanilla ability sound: " + var5.sound(), var13);
+                    }
                 }
             }
         }

@@ -189,77 +189,81 @@ public final class BloodVisual1854 {
     }
 
     public static void afterHit(Object var0, Object var1, Object var2, Object var3) {
-        try {
-            if (!available(var1) || !available(var2) || !init()) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (!available(var1) || !available(var2) || !init()) {
+                    return;
+                }
 
-            if (!BaneRuntime1848.isHeldUsable(var0, var1)) {
-                return;
-            }
+                if (!BaneRuntime1848.isHeldUsable(var0, var1)) {
+                    return;
+                }
 
-            if (Boolean.TRUE.equals(call(var3, "isCancelled"))) {
-                return;
-            }
+                if (Boolean.TRUE.equals(call(var3, "isCancelled"))) {
+                    return;
+                }
 
-            if (!(((Number)call(var3, "getFinalDamage")).doubleValue() > 0.0)) {
-                return;
-            }
+                if (!(((Number)call(var3, "getFinalDamage")).doubleValue() > 0.0)) {
+                    return;
+                }
 
-            if (BloodsBaneTierBridge.isEchoDamage(var3)) {
-                return;
-            }
+                if (BloodsBaneTierBridge.isEchoDamage(var3)) {
+                    return;
+                }
 
-            long var4 = System.currentTimeMillis();
-            UUID var6 = id(var1);
-            if (var4 - LAST_HIT.getOrDefault(var6, 0L) < 90L) {
-                return;
-            }
+                long var4 = System.currentTimeMillis();
+                UUID var6 = id(var1);
+                if (var4 - LAST_HIT.getOrDefault(var6, 0L) < 90L) {
+                    return;
+                }
 
-            LAST_HIT.put(var6, var4);
-            slash(var2);
-            burst(var2, 8, CRIMSON);
-            Object var7 = map(BloodsBaneTierBridge.class, "STORMS").get(var6);
-            if (var7 != null && ((Number)reflect(var7, "expires")).longValue() > var4) {
-                ring(var2, 1.05, 0.82, 15, SOFT);
-                burst(var2, 15, PURPLE);
+                LAST_HIT.put(var6, var4);
+                slash(var2);
+                burst(var2, 8, CRIMSON);
+                Object var7 = map(BloodsBaneTierBridge.class, "STORMS").get(var6);
+                if (var7 != null && ((Number)reflect(var7, "expires")).longValue() > var4) {
+                    ring(var2, 1.05, 0.82, 15, SOFT);
+                    burst(var2, 15, PURPLE);
+                }
+            } catch (Throwable var8) {
+                warn("hit FX", var8);
             }
-        } catch (Throwable var8) {
-            warn("hit FX", var8);
         }
     }
 
     public static void afterSwap(Object var0, Object var1) {
-        try {
-            Object var2 = call(var1, "getPlayer");
-            if (!available(var2) || !BaneRuntime1848.isHeldUsable(var0, var2) || !init()) {
-                return;
-            }
-
-            UUID var3 = id(var2);
-            long var4 = System.currentTimeMillis();
-            Object var6 = map(BloodsBaneTierBridge.class, "STORMS").get(var3);
-            if (var6 != null && ((Number)reflect(var6, "expires")).longValue() > var4 && SEEN_STORM.put(var3, var6) != var6) {
-                ring(var2, 0.3, 1.55, 24, PURPLE);
-                ring(var2, 1.25, 1.08, 18, CRIMSON);
-                burst(var2, 25, SOFT);
-                CrimsonThreadBridge.sound(var2, "minecraft:entity.warden.sonic_boom", 0.5F, 1.7F);
-            }
-
-            Object var7 = map(CrimsonThreadBridge.class, "THREADS").get(var3);
-            if (var7 != null) {
-                Object var8 = SEEN_THREAD.put(var3, var7);
-                if (var8 != var7) {
-                    ring(var2, 0.25, 0.9, 14, CRIMSON);
-                    burst(var2, 20, PURPLE);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                Object var2 = call(var1, "getPlayer");
+                if (!available(var2) || !BaneRuntime1848.isHeldUsable(var0, var2) || !init()) {
+                    return;
                 }
 
-                if (Boolean.TRUE.equals(reflect(var7, "dashed"))) {
-                    burst(var2, 16, SOFT);
+                UUID var3 = id(var2);
+                long var4 = System.currentTimeMillis();
+                Object var6 = map(BloodsBaneTierBridge.class, "STORMS").get(var3);
+                if (var6 != null && ((Number)reflect(var6, "expires")).longValue() > var4 && SEEN_STORM.put(var3, var6) != var6) {
+                    ring(var2, 0.3, 1.55, 24, PURPLE);
+                    ring(var2, 1.25, 1.08, 18, CRIMSON);
+                    burst(var2, 25, SOFT);
+                    CrimsonThreadBridge.sound(var2, "minecraft:entity.warden.sonic_boom", 0.5F, 1.7F);
                 }
+
+                Object var7 = map(CrimsonThreadBridge.class, "THREADS").get(var3);
+                if (var7 != null) {
+                    Object var8 = SEEN_THREAD.put(var3, var7);
+                    if (var8 != var7) {
+                        ring(var2, 0.25, 0.9, 14, CRIMSON);
+                        burst(var2, 20, PURPLE);
+                    }
+
+                    if (Boolean.TRUE.equals(reflect(var7, "dashed"))) {
+                        burst(var2, 16, SOFT);
+                    }
+                }
+            } catch (Throwable var9) {
+                warn("activation FX", var9);
             }
-        } catch (Throwable var9) {
-            warn("activation FX", var9);
         }
     }
 
@@ -282,8 +286,10 @@ public final class BloodVisual1854 {
                     if (((Number)reflect(var3.getValue(), "until")).longValue() > var0) {
                         Object var4 = player((UUID)var3.getKey());
                         if (available(var4)) {
-                            ring(var4, 0.23, 0.52, 8, SOFT);
-                            burst(var4, 3, CRIMSON);
+                            try (OwnParticles.Scope own = OwnParticles.by(var4)) {
+                                ring(var4, 0.23, 0.52, 8, SOFT);
+                                burst(var4, 3, CRIMSON);
+                            }
                         }
                     }
                 }
@@ -292,9 +298,11 @@ public final class BloodVisual1854 {
                     if (((Number)reflect(var9.getValue(), "expires")).longValue() > var0) {
                         Object var11 = player((UUID)var9.getKey());
                         if (available(var11)) {
-                            ring(var11, 0.4, 1.3, 14, PURPLE);
-                            ring(var11, 1.5, 0.8, 12, CRIMSON);
-                            burst(var11, 4, SOFT);
+                            try (OwnParticles.Scope own = OwnParticles.by(var11)) {
+                                ring(var11, 0.4, 1.3, 14, PURPLE);
+                                ring(var11, 1.5, 0.8, 12, CRIMSON);
+                                burst(var11, 4, SOFT);
+                            }
                         }
                     }
                 }
@@ -303,8 +311,10 @@ public final class BloodVisual1854 {
                     Object var12 = var10.getValue();
                     Object var5 = reflect(var12, "target");
                     if (var5 != null && ((Number)reflect(var12, "markedUntil")).longValue() > var0 && available(var5)) {
-                        ring(var5, 0.24, 0.75, 12, PURPLE);
-                        ring(var5, 1.65, 0.6, 9, CRIMSON);
+                        try (OwnParticles.Scope own = OwnParticles.by(var10.getKey())) {
+                            ring(var5, 0.24, 0.75, 12, PURPLE);
+                            ring(var5, 1.65, 0.6, 9, CRIMSON);
+                        }
                     }
                 }
 

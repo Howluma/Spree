@@ -1,5 +1,6 @@
 package dev.howluma.spreecore.expansion;
 
+import dev.howluma.spreecore.OwnParticles;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
@@ -25,38 +26,34 @@ public final class ParticleCalls {
         int var6 = (Integer)var2[2];
         switch (var2.length) {
             case 3:
-                var3.spawnParticle(var4, var5, var6);
+                OwnParticles.spawn(var3, var4, var5, var6);
                 break;
             case 4:
-                var3.spawnParticle(var4, var5, var6, var2[3]);
+                OwnParticles.spawn(var3, var4, var5, var6, var2[3]);
                 break;
             case 5:
             default:
                 throw new IllegalArgumentException("Unsupported particle argument count: " + var2.length);
             case 6:
-                var3.spawnParticle(var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5));
+                OwnParticles.spawn(var3, var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5));
                 break;
             case 7:
                 if (var2[6] instanceof Number && var4.getDataType() == Void.class) {
-                    var3.spawnParticle(
-                        var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), doubleAt(var2, 6), null
+                    OwnParticles.spawn(var3, var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), doubleAt(var2, 6), null
                     );
                 } else if (var2[6] instanceof Number && !var4.getDataType().isInstance(var2[6])) {
-                    var3.spawnParticle(
-                        var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), doubleAt(var2, 6), null
+                    OwnParticles.spawn(var3, var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), doubleAt(var2, 6), null
                     );
                 } else {
-                    var3.spawnParticle(var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), var2[6]);
+                    OwnParticles.spawn(var3, var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), var2[6]);
                 }
                 break;
             case 8:
-                var3.spawnParticle(
-                    var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), doubleAt(var2, 6), var2[7]
+                OwnParticles.spawn(var3, var4, var5, var6, doubleAt(var2, 3), doubleAt(var2, 4), doubleAt(var2, 5), doubleAt(var2, 6), var2[7]
                 );
                 break;
             case 9:
-                var3.spawnParticle(
-                    var4,
+                OwnParticles.spawn(var3, var4,
                     var5,
                     var6,
                     doubleAt(var2, 3),

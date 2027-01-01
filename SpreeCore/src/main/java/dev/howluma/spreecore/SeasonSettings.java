@@ -82,6 +82,7 @@ final class SeasonSettings {
                 "container-history.",
                 "wandering-traders.",
                 "villagers.",
+                "oak-saplings.",
                 "teleport-control.spawn-enabled",
                 "teleport-control.home-enabled",
                 "trial-vaults.enabled",
@@ -153,6 +154,8 @@ final class SeasonSettings {
                 return "Mace | " + var2;
             } else if (var0.startsWith("season3.rotation.")) {
                 return "Upgrade Rotation | " + var2;
+            } else if (var0.startsWith("oak-saplings.")) {
+                return "Oak Saplings | " + var2;
             } else if (var0.startsWith("container-history.")) {
                 return "Container History | " + var2;
             } else if (var0.startsWith("enchanting.")) {

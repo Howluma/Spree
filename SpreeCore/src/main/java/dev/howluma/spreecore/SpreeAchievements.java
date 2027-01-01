@@ -75,7 +75,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 public final class SpreeAchievements implements Listener {
     private static final List<String> MOVEMENT = List.of(
-        "lancer", "tidewalker", "gust_chain", "shield_bash", "grapple", "windrunner", "escape_artist"
+        "lancer", "gust_chain", "shield_bash", "grapple", "windrunner", "escape_artist"
     );
     private static SpreeAchievements live;
     private final SpreeCorePlugin core;

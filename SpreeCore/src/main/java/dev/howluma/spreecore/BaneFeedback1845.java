@@ -55,43 +55,45 @@ public final class BaneFeedback1845 {
     }
 
     public static void afterHit(Object var0, Object var1, Object var2, Object var3) {
-        try {
-            if (Boolean.TRUE.equals(call(var3, "isCancelled"))) {
-                return;
-            }
-
-            if (((Number)call(var3, "getFinalDamage")).doubleValue() <= 0.0) {
-                return;
-            }
-
-            UUID var4 = id(var1);
-            Object var5 = ((Map)field(var0, "baneCombos")).get(var4);
-            if (var5 == null) {
-                return;
-            }
-
-            int var6 = ((Number)field(var5, "count")).intValue();
-            int var7 = LAST_COUNT.getOrDefault(var4, 0);
-            if (var6 < var7) {
-                LAST_COUNT.put(var4, var6);
-            } else if (var6 > var7) {
-                LAST_COUNT.put(var4, var6);
-                if (var6 == 3 || var6 == 5 || var6 == 10) {
-                    burst(var2, var6 == 10 ? 15 : 7);
-                    sound(var1, "minecraft:block.amethyst_cluster.hit", 0.55F, var6 == 10 ? 0.7F : 1.2F);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (Boolean.TRUE.equals(call(var3, "isCancelled"))) {
+                    return;
                 }
-            }
 
-            Object var8 = map("SPEED").get(var4);
-            if (var8 != null && ACTIVE_SPEED.add(var4)) {
-                CrimsonThreadBridge.action(var1, "&d&lRELENTLESS &8| &f+20% movement speed!");
-                CrimsonThreadBridge.action(var2, "&d&lRELENTLESS &8| &7Your opponent is empowered!");
-                burst(var1, 18);
-                sound(var1, "minecraft:entity.player.attack.sweep", 0.75F, 1.35F);
-                sound(var2, "minecraft:block.respawn_anchor.charge", 0.55F, 1.25F);
+                if (((Number)call(var3, "getFinalDamage")).doubleValue() <= 0.0) {
+                    return;
+                }
+
+                UUID var4 = id(var1);
+                Object var5 = ((Map)field(var0, "baneCombos")).get(var4);
+                if (var5 == null) {
+                    return;
+                }
+
+                int var6 = ((Number)field(var5, "count")).intValue();
+                int var7 = LAST_COUNT.getOrDefault(var4, 0);
+                if (var6 < var7) {
+                    LAST_COUNT.put(var4, var6);
+                } else if (var6 > var7) {
+                    LAST_COUNT.put(var4, var6);
+                    if (var6 == 3 || var6 == 5 || var6 == 10) {
+                        burst(var2, var6 == 10 ? 15 : 7);
+                        sound(var1, "minecraft:block.amethyst_cluster.hit", 0.55F, var6 == 10 ? 0.7F : 1.2F);
+                    }
+                }
+
+                Object var8 = map("SPEED").get(var4);
+                if (var8 != null && ACTIVE_SPEED.add(var4)) {
+                    CrimsonThreadBridge.action(var1, "&d&lRELENTLESS &8| &f+20% movement speed!");
+                    CrimsonThreadBridge.action(var2, "&d&lRELENTLESS &8| &7Your opponent is empowered!");
+                    burst(var1, 18);
+                    sound(var1, "minecraft:entity.player.attack.sweep", 0.75F, 1.35F);
+                    sound(var2, "minecraft:block.respawn_anchor.charge", 0.55F, 1.25F);
+                }
+            } catch (Throwable var9) {
+                warn("combo hit", var9);
             }
-        } catch (Throwable var9) {
-            warn("combo hit", var9);
         }
     }
 
@@ -110,11 +112,15 @@ public final class BaneFeedback1845 {
                 if (ACTIVE_SPEED.add(var6)) {
                     CrimsonThreadBridge.action(var5, "&d&lRELENTLESS &8| &f+20% movement speed!");
                     sound(var5, "minecraft:entity.player.attack.sweep", 0.75F, 1.35F);
-                    burst(var5, 18);
+                    try (OwnParticles.Scope own = OwnParticles.by(var5)) {
+                        burst(var5, 18);
+                    }
                 }
 
                 if (ticks % 8 == 0) {
-                    burst(var5, 3);
+                    try (OwnParticles.Scope own = OwnParticles.by(var5)) {
+                        burst(var5, 3);
+                    }
                 }
             }
 
@@ -126,11 +132,15 @@ public final class BaneFeedback1845 {
                         CrimsonThreadBridge.action(var11, "&d&lBLOODSTORM &8| &7Crimson echoes are active!");
                         sound(var11, "minecraft:entity.wither.spawn", 0.55F, 1.4F);
                         sound(var11, "minecraft:block.respawn_anchor.charge", 0.8F, 0.85F);
-                        burst(var11, 26);
+                        try (OwnParticles.Scope own = OwnParticles.by(var11)) {
+                            burst(var11, 26);
+                        }
                     }
 
                     if (ticks % 7 == 0) {
-                        burst(var11, 4);
+                        try (OwnParticles.Scope own = OwnParticles.by(var11)) {
+                            burst(var11, 4);
+                        }
                     }
                 }
             }

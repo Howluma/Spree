@@ -225,6 +225,10 @@ public final class CrimsonThreadGlow1866 {
         }
 
         void marker() {
+            if (OwnParticles.hidden(this.caster)) {
+                return;
+            }
+
             try {
                 Location var1 = this.target.getLocation().add(0.0, 0.12, 0.0);
 

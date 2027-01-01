@@ -418,23 +418,25 @@ public final class TalentEffects implements Listener {
     }
 
     private void maceImpact(Player attacker, Entity target) {
-        Location center = target.getLocation().add(0.0, 0.9, 0.0);
-        World world = center.getWorld();
-        if (this.plugin.getConfig().getBoolean("combat.mace.impact-particles", true)) {
-            world.spawnParticle(Particle.GUST_EMITTER_SMALL, center, 1);
-            world.spawnParticle(Particle.CLOUD, center, 26, 0.42, 0.32, 0.42, 0.06);
-            DustOptions blue = new DustOptions(Color.fromRGB(3768298), 1.45F);
-            world.spawnParticle(Particle.DUST, center, 17, 0.65, 0.35, 0.65, 0.025, blue);
+        try (OwnParticles.Scope own = OwnParticles.by(attacker)) {
+            Location center = target.getLocation().add(0.0, 0.9, 0.0);
+            World world = center.getWorld();
+            if (this.plugin.getConfig().getBoolean("combat.mace.impact-particles", true)) {
+                OwnParticles.spawn(world, Particle.GUST_EMITTER_SMALL, center, 1);
+                OwnParticles.spawn(world, Particle.CLOUD, center, 26, 0.42, 0.32, 0.42, 0.06);
+                DustOptions blue = new DustOptions(Color.fromRGB(3768298), 1.45F);
+                OwnParticles.spawn(world, Particle.DUST, center, 17, 0.65, 0.35, 0.65, 0.025, blue);
 
-            for (int step = 0; step < 16; step++) {
-                double angle = (Math.PI * 2) * step / 16.0;
-                Location ring = center.clone().add(Math.cos(angle) * 1.65, -0.67, Math.sin(angle) * 1.65);
-                world.spawnParticle(Particle.DUST, ring, 1, 0.0, 0.0, 0.0, 0.0, blue);
+                for (int step = 0; step < 16; step++) {
+                    double angle = (Math.PI * 2) * step / 16.0;
+                    Location ring = center.clone().add(Math.cos(angle) * 1.65, -0.67, Math.sin(angle) * 1.65);
+                    OwnParticles.spawn(world, Particle.DUST, ring, 1, 0.0, 0.0, 0.0, 0.0, blue);
+                }
             }
-        }
 
-        if (this.plugin.getConfig().getBoolean("combat.mace.impact-sound", true)) {
-            world.playSound(center, Sound.ITEM_MACE_SMASH_GROUND, 0.75F, 1.13F);
+            if (this.plugin.getConfig().getBoolean("combat.mace.impact-sound", true)) {
+                world.playSound(center, Sound.ITEM_MACE_SMASH_GROUND, 0.75F, 1.13F);
+            }
         }
     }
 

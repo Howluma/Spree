@@ -238,7 +238,9 @@ public final class LegendaryCombat216 {
                         && !yes(call(var12.event, "isCancelled"))
                         && num(var12.event, "getFinalDamage") > 0.0;
                     if (var13) {
-                        LegendaryFx216.entity(var1, "true_hit");
+                        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+                            LegendaryFx216.entity(var1, "true_hit");
+                        }
                     }
 
                     return var13;
@@ -272,7 +274,9 @@ public final class LegendaryCombat216 {
             BLEED_CASTER.set(var5);
 
             try {
-                LegendaryCopperBridge.replaceWither(var0, var1, var2);
+                try (OwnParticles.Scope own = OwnParticles.by(var5)) {
+                    LegendaryCopperBridge.replaceWither(var0, var1, var2);
+                }
             } finally {
                 if (var7 == null) {
                     BLEED_CASTER.remove();
@@ -297,18 +301,20 @@ public final class LegendaryCombat216 {
     }
 
     public static void bleedTick(UUID var0, long var1, Object var3, double var4, boolean var6) {
-        LegendaryCombat216.Bleed var7 = BLEEDS.get(var0);
-        if (var7 != null && var7.epoch == var1) {
-            try {
-                Object var8 = staticCall(api("org.bukkit.Bukkit"), "getPlayer", var7.caster);
-                if (deal(var8, var3, var4 * 2.0)) {
-                    BloodButcherFeedback.bleedPulse(var3);
-                }
-            } catch (Throwable var12) {
-                warn(var12);
-            } finally {
-                if (var6) {
-                    BLEEDS.remove(var0, var7);
+        try (OwnParticles.Scope own = OwnParticles.by(BLEEDS.get(var0) instanceof LegendaryCombat216.Bleed bleed ? bleed.caster : null)) {
+            LegendaryCombat216.Bleed var7 = BLEEDS.get(var0);
+            if (var7 != null && var7.epoch == var1) {
+                try {
+                    Object var8 = staticCall(api("org.bukkit.Bukkit"), "getPlayer", var7.caster);
+                    if (deal(var8, var3, var4 * 2.0)) {
+                        BloodButcherFeedback.bleedPulse(var3);
+                    }
+                } catch (Throwable var12) {
+                    warn(var12);
+                } finally {
+                    if (var6) {
+                        BLEEDS.remove(var0, var7);
+                    }
                 }
             }
         }

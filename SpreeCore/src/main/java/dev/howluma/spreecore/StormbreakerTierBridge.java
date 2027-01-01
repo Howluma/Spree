@@ -174,7 +174,7 @@ public final class StormbreakerTierBridge {
 
     private static void later(Runnable var0, long var1) throws ReflectiveOperationException {
         Object var3 = api("org.bukkit.Bukkit").getMethod("getScheduler").invoke(null);
-        call(var3, "runTaskLater", plugin, var0, Math.max(1L, var1));
+        call(var3, "runTaskLater", plugin, OwnParticles.carry(var0), Math.max(1L, var1));
     }
 
     private static void cue(Object var0, String var1) {
@@ -441,83 +441,87 @@ public final class StormbreakerTierBridge {
     }
 
     private static void chargedAfterEvent(StormbreakerTierBridge.Charge var0, Object var1, Object var2, Object var3) {
-        try {
-            var0.pending = false;
-            if (CHARGES.get(id(var2)) != var0 || !validHit(var1) || !online(var2)) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var2)) {
+            try {
+                var0.pending = false;
+                if (CHARGES.get(id(var2)) != var0 || !validHit(var1) || !online(var2)) {
+                    return;
+                }
 
-            long var4 = System.currentTimeMillis();
-            var0.chargedUntil = 0L;
-            var0.distance = 0.0;
-            var0.nextCharge = var4 + configInt("static-momentum-cooldown-seconds", 4, 0, 60) * 1000L;
-            cue(var2, "&b&lSTATIC MOMENTUM &8| &7Charged hit unleashed!");
-            cue(var3, "&b&lSHOCKED &8| &7A charged Stormbreaker hit struck you!");
-            sound(var2, "minecraft:entity.lightning_bolt.impact", 0.7F, 1.65F);
-            sound(var3, "minecraft:block.beacon.power_select", 0.65F, 1.8F);
-            flash(var3);
-            sparks(var3, 22);
-            glowBurst(var3, 10);
-            LegendaryTune1854.staticStrike(var3);
-            if (streak(var2) >= configInt("stormbrand-unlock", 10, 0, 100)) {
-                BRANDS.put(
-                    id(var2),
-                    new StormbreakerTierBridge.Brand(
-                        id(var2), id(var3), var4 + configInt("stormbrand-duration-seconds", 5, 1, 30) * 1000L
-                    )
-                );
-                cue(var2, "&b&lSTORMBRAND &8| &7Your target is electrically marked");
-                cue(var3, "&b&lSTORMBRAND &8| &7Hitting the wielder will discharge this mark!");
+                long var4 = System.currentTimeMillis();
+                var0.chargedUntil = 0L;
+                var0.distance = 0.0;
+                var0.nextCharge = var4 + configInt("static-momentum-cooldown-seconds", 4, 0, 60) * 1000L;
+                cue(var2, "&b&lSTATIC MOMENTUM &8| &7Charged hit unleashed!");
+                cue(var3, "&b&lSHOCKED &8| &7A charged Stormbreaker hit struck you!");
+                sound(var2, "minecraft:entity.lightning_bolt.impact", 0.7F, 1.65F);
+                sound(var3, "minecraft:block.beacon.power_select", 0.65F, 1.8F);
                 flash(var3);
-                sparks(var3, 18);
-                glowBurst(var3, 8);
-                sound(var3, "minecraft:block.respawn_anchor.charge", 0.65F, 1.4F);
+                sparks(var3, 22);
+                glowBurst(var3, 10);
+                LegendaryTune1854.staticStrike(var3);
+                if (streak(var2) >= configInt("stormbrand-unlock", 10, 0, 100)) {
+                    BRANDS.put(
+                        id(var2),
+                        new StormbreakerTierBridge.Brand(
+                            id(var2), id(var3), var4 + configInt("stormbrand-duration-seconds", 5, 1, 30) * 1000L
+                        )
+                    );
+                    cue(var2, "&b&lSTORMBRAND &8| &7Your target is electrically marked");
+                    cue(var3, "&b&lSTORMBRAND &8| &7Hitting the wielder will discharge this mark!");
+                    flash(var3);
+                    sparks(var3, 18);
+                    glowBurst(var3, 8);
+                    sound(var3, "minecraft:block.respawn_anchor.charge", 0.65F, 1.4F);
+                }
+            } catch (Throwable var6) {
+                warn("charged hit confirmation", var6);
             }
-        } catch (Throwable var6) {
-            warn("charged hit confirmation", var6);
         }
     }
 
     private static void dischargeAfterEvent(StormbreakerTierBridge.Brand var0, Object var1, Object var2, Object var3) {
-        try {
-            var0.pending = false;
-            if (BRANDS.get(var0.owner) != var0 || !validHit(var1) || !online(var2) || !online(var3)) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var2)) {
+            try {
+                var0.pending = false;
+                if (BRANDS.get(var0.owner) != var0 || !validHit(var1) || !online(var2) || !online(var3)) {
+                    return;
+                }
 
-            if (!enemy(var2, var3)) {
-                return;
-            }
+                if (!enemy(var2, var3)) {
+                    return;
+                }
 
-            long var4 = System.currentTimeMillis();
-            long var6 = BRAND_COOLDOWNS.getOrDefault(var0.target, 0L);
-            if (var6 > var4) {
-                return;
-            }
+                long var4 = System.currentTimeMillis();
+                long var6 = BRAND_COOLDOWNS.getOrDefault(var0.target, 0L);
+                if (var6 > var4) {
+                    return;
+                }
 
-            if (!trueHit(var2, var3, configDouble("stormbrand-damage-hearts", 1.0, 0.0, 10.0) * 2.0)) {
-                return;
-            }
+                if (!trueHit(var2, var3, configDouble("stormbrand-damage-hearts", 1.0, 0.0, 10.0) * 2.0)) {
+                    return;
+                }
 
-            BRANDS.remove(var0.owner);
-            BRAND_COOLDOWNS.put(var0.target, var4 + configInt("stormbrand-per-target-cooldown-seconds", 7, 1, 60) * 1000L);
-            cue(var2, "&b&lSTORMBRAND &8| &7Counterattack discharged!");
-            cue(var3, "&b&lSTORMBRAND &8| &71 heart true damage");
-            sound(var3, "minecraft:entity.lightning_bolt.thunder", 0.45F, 1.5F);
-            flash(var3);
-            sparks(var3, 20);
-            cloud(var3, 8);
-            Object var8 = loc(var2);
-            Object var9 = loc(var3);
-            double var10 = num(var9, "getX") - num(var8, "getX");
-            double var12 = num(var9, "getZ") - num(var8, "getZ");
-            double var14 = Math.max(0.001, Math.hypot(var10, var12));
-            Object var16 = api("org.bukkit.util.Vector")
-                .getConstructor(double.class, double.class, double.class)
-                .newInstance(var10 / var14 * 0.45, 0.16, var12 / var14 * 0.45);
-            call(var3, "setVelocity", var16);
-        } catch (Throwable var17) {
-            warn("Stormbrand discharge", var17);
+                BRANDS.remove(var0.owner);
+                BRAND_COOLDOWNS.put(var0.target, var4 + configInt("stormbrand-per-target-cooldown-seconds", 7, 1, 60) * 1000L);
+                cue(var2, "&b&lSTORMBRAND &8| &7Counterattack discharged!");
+                cue(var3, "&b&lSTORMBRAND &8| &71 heart true damage");
+                sound(var3, "minecraft:entity.lightning_bolt.thunder", 0.45F, 1.5F);
+                flash(var3);
+                sparks(var3, 20);
+                cloud(var3, 8);
+                Object var8 = loc(var2);
+                Object var9 = loc(var3);
+                double var10 = num(var9, "getX") - num(var8, "getX");
+                double var12 = num(var9, "getZ") - num(var8, "getZ");
+                double var14 = Math.max(0.001, Math.hypot(var10, var12));
+                Object var16 = api("org.bukkit.util.Vector")
+                    .getConstructor(double.class, double.class, double.class)
+                    .newInstance(var10 / var14 * 0.45, 0.16, var12 / var14 * 0.45);
+                call(var3, "setVelocity", var16);
+            } catch (Throwable var17) {
+                warn("Stormbrand discharge", var17);
+            }
         }
     }
 
@@ -530,57 +534,59 @@ public final class StormbreakerTierBridge {
     }
 
     private static void thunderclap(Object var0) throws ReflectiveOperationException {
-        int var1 = configInt("thunderclap-unlock", 5, 0, 100);
-        if (streak(var0) < var1) {
-            locked(var0, var1, "Thunderclap");
-        } else {
-            UUID var2 = id(var0);
-            long var3 = remaining(CLAP_COOLDOWNS, var2);
-            if (var3 > 0L) {
-                cue(var0, "&7Thunderclap ready in &f" + (var3 + 999L) / 1000L + "s");
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            int var1 = configInt("thunderclap-unlock", 5, 0, 100);
+            if (streak(var0) < var1) {
+                locked(var0, var1, "Thunderclap");
             } else {
-                int var5 = configInt("thunderclap-cooldown-seconds", 35, 1, 300);
-                CLAP_COOLDOWNS.put(var2, System.currentTimeMillis() + var5 * 1000L);
-                double var6 = configDouble("thunderclap-radius-blocks", 4.0, 1.0, 12.0);
-                double var8 = configDouble("thunderclap-damage-hearts", 2.0, 0.0, 20.0);
-                cue(var0, "&b&lTHUNDERCLAP &8| &7Shockwave unleashed!");
-                sound(var0, "minecraft:item.trident.thunder", 1.0F, 0.75F);
-                sound(var0, "minecraft:entity.generic.explode", 0.7F, 1.25F);
-                flash(var0);
-                ring(var0, var6, 36);
-                ring(var0, Math.max(0.8, var6 * 0.66), 28);
-                cloud(var0, 16);
-                sparks(var0, 32);
-                glowBurst(var0, 12);
+                UUID var2 = id(var0);
+                long var3 = remaining(CLAP_COOLDOWNS, var2);
+                if (var3 > 0L) {
+                    cue(var0, "&7Thunderclap ready in &f" + (var3 + 999L) / 1000L + "s");
+                } else {
+                    int var5 = configInt("thunderclap-cooldown-seconds", 35, 1, 300);
+                    CLAP_COOLDOWNS.put(var2, System.currentTimeMillis() + var5 * 1000L);
+                    double var6 = configDouble("thunderclap-radius-blocks", 4.0, 1.0, 12.0);
+                    double var8 = configDouble("thunderclap-damage-hearts", 2.0, 0.0, 20.0);
+                    cue(var0, "&b&lTHUNDERCLAP &8| &7Shockwave unleashed!");
+                    sound(var0, "minecraft:item.trident.thunder", 1.0F, 0.75F);
+                    sound(var0, "minecraft:entity.generic.explode", 0.7F, 1.25F);
+                    flash(var0);
+                    ring(var0, var6, 36);
+                    ring(var0, Math.max(0.8, var6 * 0.66), 28);
+                    cloud(var0, 16);
+                    sparks(var0, 32);
+                    glowBurst(var0, 12);
 
-                for (Object var11 : new ArrayList<>(players())) {
-                    if (enemy(var0, var11)) {
-                        try {
-                            Object var12 = loc(var0);
-                            Object var13 = loc(var11);
-                            double var14 = num(var13, "getX") - num(var12, "getX");
-                            double var16 = num(var13, "getZ") - num(var12, "getZ");
-                            double var18 = num(var13, "getY") - num(var12, "getY");
-                            double var20 = Math.hypot(var14, var16);
-                            if (!(var20 > var6) && !(Math.abs(var18) > 2.7) && trueHit(var0, var11, var8 * 2.0)) {
-                                if (var20 < 0.01) {
-                                    var14 = 1.0;
-                                    var16 = 0.0;
-                                    var20 = 1.0;
+                    for (Object var11 : new ArrayList<>(players())) {
+                        if (enemy(var0, var11)) {
+                            try {
+                                Object var12 = loc(var0);
+                                Object var13 = loc(var11);
+                                double var14 = num(var13, "getX") - num(var12, "getX");
+                                double var16 = num(var13, "getZ") - num(var12, "getZ");
+                                double var18 = num(var13, "getY") - num(var12, "getY");
+                                double var20 = Math.hypot(var14, var16);
+                                if (!(var20 > var6) && !(Math.abs(var18) > 2.7) && trueHit(var0, var11, var8 * 2.0)) {
+                                    if (var20 < 0.01) {
+                                        var14 = 1.0;
+                                        var16 = 0.0;
+                                        var20 = 1.0;
+                                    }
+
+                                    Class var22 = api("org.bukkit.util.Vector");
+                                    Object var23 = var22.getConstructor(double.class, double.class, double.class)
+                                        .newInstance(var14 / var20 * 2.25, 0.84, var16 / var20 * 2.25);
+                                    call(var11, "setVelocity", var23);
+                                    call(var11, "setSprinting", false);
+                                    cue(var11, "&b&lTHUNDERCLAP &8| &73 hearts true damage and knockback!");
+                                    sound(var11, "minecraft:entity.player.attack.knockback", 0.8F, 1.0F);
+                                    flash(var11);
+                                    sparks(var11, 18);
                                 }
-
-                                Class var22 = api("org.bukkit.util.Vector");
-                                Object var23 = var22.getConstructor(double.class, double.class, double.class)
-                                    .newInstance(var14 / var20 * 2.25, 0.84, var16 / var20 * 2.25);
-                                call(var11, "setVelocity", var23);
-                                call(var11, "setSprinting", false);
-                                cue(var11, "&b&lTHUNDERCLAP &8| &73 hearts true damage and knockback!");
-                                sound(var11, "minecraft:entity.player.attack.knockback", 0.8F, 1.0F);
-                                flash(var11);
-                                sparks(var11, 18);
+                            } catch (Throwable var24) {
+                                warn("thunderclap target", var24);
                             }
-                        } catch (Throwable var24) {
-                            warn("thunderclap target", var24);
                         }
                     }
                 }
@@ -589,25 +595,27 @@ public final class StormbreakerTierBridge {
     }
 
     private static void tempest(Object var0) throws ReflectiveOperationException {
-        int var1 = configInt("tempest-unlock", 15, 0, 100);
-        if (streak(var0) < var1) {
-            locked(var0, var1, "Tempest");
-        } else {
-            UUID var2 = id(var0);
-            long var3 = remaining(TEMPEST_COOLDOWNS, var2);
-            if (var3 > 0L) {
-                cue(var0, "&7Tempest ready in &f" + (var3 + 999L) / 1000L + "s");
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            int var1 = configInt("tempest-unlock", 15, 0, 100);
+            if (streak(var0) < var1) {
+                locked(var0, var1, "Tempest");
             } else {
-                int var5 = configInt("tempest-cooldown-seconds", 75, 1, 600);
-                TEMPEST_COOLDOWNS.put(var2, System.currentTimeMillis() + var5 * 1000L);
-                StormbreakerTierBridge.Tempest var6 = new StormbreakerTierBridge.Tempest(var0, var2, world(var0));
-                STORMS.put(var2, var6);
-                cue(var0, "&b&lTEMPEST &8| &7Storm active for 8 seconds!");
-                sound(var0, "minecraft:entity.lightning_bolt.thunder", 0.75F, 0.8F);
-                flash(var0);
-                sparks(var0, 35);
-                cloud(var0, 16);
-                glowBurst(var0, 10);
+                UUID var2 = id(var0);
+                long var3 = remaining(TEMPEST_COOLDOWNS, var2);
+                if (var3 > 0L) {
+                    cue(var0, "&7Tempest ready in &f" + (var3 + 999L) / 1000L + "s");
+                } else {
+                    int var5 = configInt("tempest-cooldown-seconds", 75, 1, 600);
+                    TEMPEST_COOLDOWNS.put(var2, System.currentTimeMillis() + var5 * 1000L);
+                    StormbreakerTierBridge.Tempest var6 = new StormbreakerTierBridge.Tempest(var0, var2, world(var0));
+                    STORMS.put(var2, var6);
+                    cue(var0, "&b&lTEMPEST &8| &7Storm active for 8 seconds!");
+                    sound(var0, "minecraft:entity.lightning_bolt.thunder", 0.75F, 0.8F);
+                    flash(var0);
+                    sparks(var0, 35);
+                    cloud(var0, 16);
+                    glowBurst(var0, 10);
+                }
             }
         }
     }
@@ -745,48 +753,50 @@ public final class StormbreakerTierBridge {
     }
 
     private static void tickCharge(Object var0, long var1) throws ReflectiveOperationException {
-        UUID var3 = id(var0);
-        if (!qualifies(var0, 0)) {
-            CHARGES.remove(var3);
-        } else {
-            StormbreakerTierBridge.Charge var4 = CHARGES.computeIfAbsent(var3, var0x -> new StormbreakerTierBridge.Charge());
-            Object var5 = loc(var0);
-            Object var6 = world(var0);
-            double var7 = num(var5, "getX");
-            double var9 = num(var5, "getZ");
-            if (var4.initialized && var4.world == var6) {
-                double var11 = Math.hypot(var7 - var4.x, var9 - var4.z);
-                var4.x = var7;
-                var4.z = var9;
-                if (var4.chargedUntil > 0L && var4.chargedUntil <= var1) {
-                    var4.chargedUntil = 0L;
-                    var4.distance = 0.0;
-                    cue(var0, "&8Static Momentum charge faded");
-                }
-
-                if (var4.chargedUntil > var1) {
-                    if (var1 % 500L < 45L) {
-                        sparks(var0, 3);
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            UUID var3 = id(var0);
+            if (!qualifies(var0, 0)) {
+                CHARGES.remove(var3);
+            } else {
+                StormbreakerTierBridge.Charge var4 = CHARGES.computeIfAbsent(var3, var0x -> new StormbreakerTierBridge.Charge());
+                Object var5 = loc(var0);
+                Object var6 = world(var0);
+                double var7 = num(var5, "getX");
+                double var9 = num(var5, "getZ");
+                if (var4.initialized && var4.world == var6) {
+                    double var11 = Math.hypot(var7 - var4.x, var9 - var4.z);
+                    var4.x = var7;
+                    var4.z = var9;
+                    if (var4.chargedUntil > 0L && var4.chargedUntil <= var1) {
+                        var4.chargedUntil = 0L;
+                        var4.distance = 0.0;
+                        cue(var0, "&8Static Momentum charge faded");
                     }
-                } else if (var4.nextCharge <= var1 && !var4.pending) {
-                    if (!(var11 < 0.005) && !(var11 > 1.9) && yes(call(var0, "isSprinting"))) {
-                        var4.distance += var11;
-                        if (var4.distance >= configDouble("static-momentum-distance-blocks", 10.0, 2.0, 50.0)) {
-                            var4.distance = 0.0;
-                            var4.chargedUntil = var1 + configInt("static-momentum-charge-expiry-seconds", 8, 1, 60) * 1000L;
-                            cue(var0, "&b&lSTATIC MOMENTUM &8| &7Next hit is charged!");
-                            sound(var0, "minecraft:block.amethyst_cluster.chime", 0.8F, 1.45F);
-                            sparks(var0, 16);
+
+                    if (var4.chargedUntil > var1) {
+                        if (var1 % 500L < 45L) {
+                            sparks(var0, 3);
+                        }
+                    } else if (var4.nextCharge <= var1 && !var4.pending) {
+                        if (!(var11 < 0.005) && !(var11 > 1.9) && yes(call(var0, "isSprinting"))) {
+                            var4.distance += var11;
+                            if (var4.distance >= configDouble("static-momentum-distance-blocks", 10.0, 2.0, 50.0)) {
+                                var4.distance = 0.0;
+                                var4.chargedUntil = var1 + configInt("static-momentum-charge-expiry-seconds", 8, 1, 60) * 1000L;
+                                cue(var0, "&b&lSTATIC MOMENTUM &8| &7Next hit is charged!");
+                                sound(var0, "minecraft:block.amethyst_cluster.chime", 0.8F, 1.45F);
+                                sparks(var0, 16);
+                            }
                         }
                     }
+                } else {
+                    var4.world = var6;
+                    var4.x = var7;
+                    var4.z = var9;
+                    var4.distance = 0.0;
+                    var4.chargedUntil = 0L;
+                    var4.initialized = true;
                 }
-            } else {
-                var4.world = var6;
-                var4.x = var7;
-                var4.z = var9;
-                var4.distance = 0.0;
-                var4.chargedUntil = 0L;
-                var4.initialized = true;
             }
         }
     }
@@ -831,8 +841,10 @@ public final class StormbreakerTierBridge {
                     try {
                         Object var14 = player(var12.target);
                         if (var14 != null && online(var14) && var0 % 250L < 50L) {
-                            sparks(var14, 6);
-                            glowBurst(var14, 3);
+                            try (OwnParticles.Scope own = OwnParticles.by(var12.owner)) {
+                                sparks(var14, 6);
+                                glowBurst(var14, 3);
+                            }
                         }
 
                         if (var14 != null && online(var14) && var0 % 1000L < 50L) {
@@ -949,8 +961,10 @@ public final class StormbreakerTierBridge {
     }
 
     private static void tickStorm(StormbreakerTierBridge.Tempest var0) throws ReflectiveOperationException {
-        tickStormOriginal1853(var0);
-        StormVisual1853.tick(var0);
+        try (OwnParticles.Scope own = OwnParticles.by(var0.caster)) {
+            tickStormOriginal1853(var0);
+            StormVisual1853.tick(var0);
+        }
     }
 
     public static List loreFor(Object var0, int var1, Object var2) {

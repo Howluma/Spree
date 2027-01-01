@@ -262,7 +262,7 @@ public final class TundraMotionFix {
                 double var8 = Math.min(0.8, Math.max(0.01, setting(var0, "frostbite-slow-percent", 20) / 100.0));
                 NEXT_FROST.put(var5, var3 + var7 * 1000L);
                 UUID var10 = id(var2);
-                FROST.put(var10, new TundraMotionFix.Frost(var2, var3 + var6 * 1000L, var8));
+                FROST.put(var10, new TundraMotionFix.Frost(var2, var3 + var6 * 1000L, var8, var5));
                 ensureTicking(var0);
                 updateNative();
                 LegendaryCueBridge.onFrostbite(var0, var1, var2);
@@ -717,8 +717,10 @@ public final class TundraMotionFix {
         final Object target;
         final long expires;
         final double fraction;
+        final UUID owner;
 
-        Frost(Object var1, long var2, double var4) {
+        Frost(Object var1, long var2, double var4, UUID owner) {
+            this.owner = owner;
             this.target = var1;
             this.expires = var2;
             this.fraction = var4;

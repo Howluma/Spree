@@ -618,78 +618,80 @@ public final class BloodButcherTierBridge {
     }
 
     private static void crimsonCleave(Object var0, Object var1, Object var2) throws ReflectiveOperationException {
-        int var3 = Math.max(1, integer(var2, "legendary.weapons.butcherer.crimson-cleave-cooldown-seconds", 60));
-        UUID var4 = uuid(var1);
-        long var5 = System.currentTimeMillis();
-        Object var7 = plugin(var0);
-        double var8 = 1.0;
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            int var3 = Math.max(1, integer(var2, "legendary.weapons.butcherer.crimson-cleave-cooldown-seconds", 60));
+            UUID var4 = uuid(var1);
+            long var5 = System.currentTimeMillis();
+            Object var7 = plugin(var0);
+            double var8 = 1.0;
 
-        try {
-            var8 = ((Number)invoke(call0(var7, "events"), "cooldownMultiplier", var1)).doubleValue();
-        } catch (ReflectiveOperationException var55) {
-        }
+            try {
+                var8 = ((Number)invoke(call0(var7, "events"), "cooldownMultiplier", var1)).doubleValue();
+            } catch (ReflectiveOperationException var55) {
+            }
 
-        long var10 = (long)(Math.max(0.1, var8) * var3 * 1000.0);
-        long var12 = CLEAVE_COOLDOWNS.getOrDefault(var4, 0L);
-        if (var12 > var5) {
-            action(var1, "&cCrimson Cleave &7recharges in &e" + (var12 - var5 + 999L) / 1000L + "s");
-        } else {
-            double var14 = Math.max(1.0, number(var2, "legendary.weapons.butcherer.crimson-cleave-reach-blocks", 6.0));
-            double var16 = Math.max(0.25, number(var2, "legendary.weapons.butcherer.crimson-cleave-half-width-blocks", 3.0));
-            double var18 = Math.max(1.0, number(var2, "legendary.weapons.butcherer.crimson-cleave-height-blocks", 2.5));
-            double var20 = Math.max(0.0, number(var2, "legendary.weapons.butcherer.crimson-cleave-damage-hearts", 4.0) * 2.0);
-            if (!(var20 <= 0.0)) {
-                Object var22 = call0(var1, "getLocation");
-                Object var23 = call0(var1, "getEyeLocation");
-                double var24 = ((Number)call0(var22, "getX")).doubleValue();
-                double var26 = ((Number)call0(var22, "getY")).doubleValue();
-                double var28 = ((Number)call0(var22, "getZ")).doubleValue();
-                Object var30 = call0(var23, "getDirection");
-                double var31 = ((Number)call0(var30, "getX")).doubleValue();
-                double var33 = ((Number)call0(var30, "getZ")).doubleValue();
-                Object var35 = call0(var1, "getWorld");
-                Collection var36 = (Collection)invoke(
-                    var35, "getNearbyEntities", var22, var14 + var16, var18 + 2.0, var14 + var16
-                );
-                int var37 = 0;
-                IN_CLEAVE.set(true);
+            long var10 = (long)(Math.max(0.1, var8) * var3 * 1000.0);
+            long var12 = CLEAVE_COOLDOWNS.getOrDefault(var4, 0L);
+            if (var12 > var5) {
+                action(var1, "&cCrimson Cleave &7recharges in &e" + (var12 - var5 + 999L) / 1000L + "s");
+            } else {
+                double var14 = Math.max(1.0, number(var2, "legendary.weapons.butcherer.crimson-cleave-reach-blocks", 6.0));
+                double var16 = Math.max(0.25, number(var2, "legendary.weapons.butcherer.crimson-cleave-half-width-blocks", 3.0));
+                double var18 = Math.max(1.0, number(var2, "legendary.weapons.butcherer.crimson-cleave-height-blocks", 2.5));
+                double var20 = Math.max(0.0, number(var2, "legendary.weapons.butcherer.crimson-cleave-damage-hearts", 4.0) * 2.0);
+                if (!(var20 <= 0.0)) {
+                    Object var22 = call0(var1, "getLocation");
+                    Object var23 = call0(var1, "getEyeLocation");
+                    double var24 = ((Number)call0(var22, "getX")).doubleValue();
+                    double var26 = ((Number)call0(var22, "getY")).doubleValue();
+                    double var28 = ((Number)call0(var22, "getZ")).doubleValue();
+                    Object var30 = call0(var23, "getDirection");
+                    double var31 = ((Number)call0(var30, "getX")).doubleValue();
+                    double var33 = ((Number)call0(var30, "getZ")).doubleValue();
+                    Object var35 = call0(var1, "getWorld");
+                    Collection var36 = (Collection)invoke(
+                        var35, "getNearbyEntities", var22, var14 + var16, var18 + 2.0, var14 + var16
+                    );
+                    int var37 = 0;
+                    IN_CLEAVE.set(true);
 
-                try {
-                    for (Object var39 : var36) {
-                        if (klass("org.bukkit.entity.LivingEntity").isInstance(var39) && allowedTarget(var1, var39)) {
-                            Object var40 = call0(var39, "getLocation");
-                            double var41 = ((Number)call0(var40, "getX")).doubleValue() - var24;
-                            double var43 = ((Number)call0(var40, "getY")).doubleValue() - var26;
-                            double var45 = ((Number)call0(var40, "getZ")).doubleValue() - var28;
-                            if (inSlashArc(var41, var43, var45, var31, var33, var14, var16, var18)
-                                && Boolean.TRUE.equals(invoke(var1, "hasLineOfSight", var39))) {
-                                try {
-                                    if (applyTrueDamage(var1, var39, var20)) {
-                                        var37++;
-                                        BloodHitFeedback1866.cleaveHit(var39, var1);
+                    try {
+                        for (Object var39 : var36) {
+                            if (klass("org.bukkit.entity.LivingEntity").isInstance(var39) && allowedTarget(var1, var39)) {
+                                Object var40 = call0(var39, "getLocation");
+                                double var41 = ((Number)call0(var40, "getX")).doubleValue() - var24;
+                                double var43 = ((Number)call0(var40, "getY")).doubleValue() - var26;
+                                double var45 = ((Number)call0(var40, "getZ")).doubleValue() - var28;
+                                if (inSlashArc(var41, var43, var45, var31, var33, var14, var16, var18)
+                                    && Boolean.TRUE.equals(invoke(var1, "hasLineOfSight", var39))) {
+                                    try {
+                                        if (applyTrueDamage(var1, var39, var20)) {
+                                            var37++;
+                                            BloodHitFeedback1866.cleaveHit(var39, var1);
+                                        }
+                                    } catch (ReflectiveOperationException var54) {
+                                        warn("crimson cleave damage", var54);
                                     }
-                                } catch (ReflectiveOperationException var54) {
-                                    warn("crimson cleave damage", var54);
                                 }
                             }
                         }
+                    } finally {
+                        IN_CLEAVE.set(false);
                     }
-                } finally {
-                    IN_CLEAVE.set(false);
+
+                    CLEAVE_COOLDOWNS.put(var4, var5 + var10);
+                    BloodButcherFeedback.crimsonCast(
+                        var1, Math.max(0.0, number(var2, "legendary.weapons.butcherer.feedback-alert-radius-blocks", 14.0))
+                    );
+
+                    try {
+                        crimsonParticles(var1, var22, var24, var26, var28, var31, var33, var14, var16);
+                    } catch (ReflectiveOperationException var53) {
+                        warn("cleave particles", var53);
+                    }
+
+                    action(var1, "&4&lCRIMSON CLEAVE &8| &f" + var37 + " &7confirmed hits");
                 }
-
-                CLEAVE_COOLDOWNS.put(var4, var5 + var10);
-                BloodButcherFeedback.crimsonCast(
-                    var1, Math.max(0.0, number(var2, "legendary.weapons.butcherer.feedback-alert-radius-blocks", 14.0))
-                );
-
-                try {
-                    crimsonParticles(var1, var22, var24, var26, var28, var31, var33, var14, var16);
-                } catch (ReflectiveOperationException var53) {
-                    warn("cleave particles", var53);
-                }
-
-                action(var1, "&4&lCRIMSON CLEAVE &8| &f" + var37 + " &7confirmed hits");
             }
         }
     }

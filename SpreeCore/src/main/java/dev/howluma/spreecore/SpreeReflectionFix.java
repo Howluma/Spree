@@ -1,5 +1,6 @@
 package dev.howluma.spreecore;
 
+import dev.howluma.spreecore.expansion.ParticleCalls;
 import java.lang.reflect.InaccessibleObjectException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -82,25 +83,10 @@ public final class SpreeReflectionFix {
     }
 
     public static Object spawnParticle(Object var0, String var1, Object[] var2) throws ReflectiveOperationException {
-        if (var0 != null && "spawnParticle".equals(var1) && var2 != null && var2.length == 8) {
-            Class var3 = Class.forName("org.bukkit.World");
-            Class var4 = Class.forName("org.bukkit.Particle");
-            Class var5 = Class.forName("org.bukkit.Location");
-            if (!var3.isInstance(var0)) {
-                throw new NoSuchMethodException("spawnParticle target is not a World");
-            }
-
-            Method var6 = var3.getMethod(
-                "spawnParticle", var4, var5, int.class, double.class, double.class, double.class, double.class, Object.class
-            );
-
-            try {
-                return invoke(var6, var0, var2);
-            } catch (InvocationTargetException var8) {
-                throw new ReflectiveOperationException("spawnParticle", var8.getCause());
-            }
-        } else {
-            throw new NoSuchMethodException("spawnParticle expected 8 arguments");
+        if (var2 == null || var2.length != 8 || !ParticleCalls.accepts(var0, var1, var2)) {
+            throw new NoSuchMethodException("spawnParticle expected a World and 8 arguments");
         }
+
+        return ParticleCalls.spawn(var0, var1, var2);
     }
 }

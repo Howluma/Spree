@@ -53,7 +53,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class EnchantTable implements Listener {
     /** Enchantments that do nothing without their Privilege or Talent, so players who lack it never roll them. */
     static final Map<String, String> PRIVILEGES = Map.of(
-        "riptide", "tidewalker",
         "density", "mace_wielder",
         "breach", "mace_wielder",
         "wind_burst", "mace_wielder"

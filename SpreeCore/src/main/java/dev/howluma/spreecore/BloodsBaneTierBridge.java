@@ -285,15 +285,11 @@ public final class BloodsBaneTierBridge {
                 .getConstructor(clazz("org.bukkit.Color"), float.class)
                 .newInstance(var2, 1.1F);
             Object var9 = clazz("org.bukkit.Particle").getField("DUST").get(null);
-            Method var5 = clazz("org.bukkit.World")
-                .getMethod("spawnParticle", clazz("org.bukkit.Particle"), clazz("org.bukkit.Location"), int.class, Object.class);
-            invoke(var0, var5, var9, var1, 3, var8);
+            CrimsonThreadBridge.call(var0, "spawnParticle", var9, var1, 3, var8);
         } catch (Throwable var7) {
             try {
                 Object var3 = clazz("org.bukkit.Particle").getField("SWEEP_ATTACK").get(null);
-                Method var4 = clazz("org.bukkit.World")
-                    .getMethod("spawnParticle", clazz("org.bukkit.Particle"), clazz("org.bukkit.Location"), int.class);
-                invoke(var0, var4, var3, var1, 1);
+                CrimsonThreadBridge.call(var0, "spawnParticle", var3, var1, 1);
             } catch (Throwable var6) {
                 warn("spectral particles", var6);
             }
@@ -454,53 +450,55 @@ public final class BloodsBaneTierBridge {
     }
 
     private static void activateStorm(Object var0, Object var1) throws ReflectiveOperationException {
-        UUID var2 = id(var1);
-        long var3 = System.currentTimeMillis();
-        if (NEXT_STORM.getOrDefault(var2, 0L) > var3) {
-            action(var1, "&cBloodstorm: " + (NEXT_STORM.get(var2) - var3 + 999L) / 1000L + "s cooldown");
-        } else {
-            BloodsBaneTierBridge.Storm var5 = STORMS.get(var2);
-            if (stormLive(var5, var3)) {
-                action(var1, "&cBloodstorm is already active");
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            UUID var2 = id(var1);
+            long var3 = System.currentTimeMillis();
+            if (NEXT_STORM.getOrDefault(var2, 0L) > var3) {
+                action(var1, "&cBloodstorm: " + (NEXT_STORM.get(var2) - var3 + 999L) / 1000L + "s cooldown");
             } else {
-                int var6 = intVal(var0, "bloodstorm-duration-seconds", 8, 1, 30);
-                int var7 = intVal(var0, "bloodstorm-cooldown-seconds", 75, 1, 3600);
-                Object var8 = getCombo(var0, var2);
-                if (var8 != null) {
-                    long var9 = var3 - comboAt(var8);
-                    int var11 = streak(var0, var1) >= intVal(var0, "relentless-unlock", 10, 0, 100) && comboCount(var8) >= 3
-                        ? intVal(var0, "relentless-combo-window-seconds", 10, 7, 30)
-                        : 7;
-                    if (var9 >= var11 * 1000L) {
-                        clearCombo(var0, var2);
-                        stopSpeed(var2);
-                        var8 = null;
+                BloodsBaneTierBridge.Storm var5 = STORMS.get(var2);
+                if (stormLive(var5, var3)) {
+                    action(var1, "&cBloodstorm is already active");
+                } else {
+                    int var6 = intVal(var0, "bloodstorm-duration-seconds", 8, 1, 30);
+                    int var7 = intVal(var0, "bloodstorm-cooldown-seconds", 75, 1, 3600);
+                    Object var8 = getCombo(var0, var2);
+                    if (var8 != null) {
+                        long var9 = var3 - comboAt(var8);
+                        int var11 = streak(var0, var1) >= intVal(var0, "relentless-unlock", 10, 0, 100) && comboCount(var8) >= 3
+                            ? intVal(var0, "relentless-combo-window-seconds", 10, 7, 30)
+                            : 7;
+                        if (var9 >= var11 * 1000L) {
+                            clearCombo(var0, var2);
+                            stopSpeed(var2);
+                            var8 = null;
+                        }
                     }
+
+                    BloodsBaneTierBridge.Storm var14 = new BloodsBaneTierBridge.Storm(var2, var3 + var6 * 1000L);
+                    if (var8 != null) {
+                        var14.targetId = comboTarget(var8);
+                        var14.comboCount = comboCount(var8);
+                        var14.lastHit = comboAt(var8);
+                    }
+
+                    STORMS.put(var2, var14);
+                    double var10 = 1.0;
+
+                    try {
+                        var10 = ((Number)call(call(plugin(var0), "events"), "cooldownMultiplier", var1)).doubleValue();
+                    } catch (Throwable var13) {
+                    }
+
+                    NEXT_STORM.put(var2, var3 + (long)(var7 * 1000.0 * Math.max(0.05, var10)));
+                    Object var12 = call(var1, "getLocation");
+                    sound(call(var1, "getWorld"), var12, "ENTITY_WITHER_AMBIENT", 1.5F);
+                    particle(call(var1, "getWorld"), var12);
+                    action(
+                        var1,
+                        "&4&lBLOODSTORM &8| &7" + var6 + "s • " + intVal(var0, "bloodstorm-max-echoes", 5, 1, 20) + " echo strikes"
+                    );
                 }
-
-                BloodsBaneTierBridge.Storm var14 = new BloodsBaneTierBridge.Storm(var2, var3 + var6 * 1000L);
-                if (var8 != null) {
-                    var14.targetId = comboTarget(var8);
-                    var14.comboCount = comboCount(var8);
-                    var14.lastHit = comboAt(var8);
-                }
-
-                STORMS.put(var2, var14);
-                double var10 = 1.0;
-
-                try {
-                    var10 = ((Number)call(call(plugin(var0), "events"), "cooldownMultiplier", var1)).doubleValue();
-                } catch (Throwable var13) {
-                }
-
-                NEXT_STORM.put(var2, var3 + (long)(var7 * 1000.0 * Math.max(0.05, var10)));
-                Object var12 = call(var1, "getLocation");
-                sound(call(var1, "getWorld"), var12, "ENTITY_WITHER_AMBIENT", 1.5F);
-                particle(call(var1, "getWorld"), var12);
-                action(
-                    var1,
-                    "&4&lBLOODSTORM &8| &7" + var6 + "s • " + intVal(var0, "bloodstorm-max-echoes", 5, 1, 20) + " echo strikes"
-                );
             }
         }
     }

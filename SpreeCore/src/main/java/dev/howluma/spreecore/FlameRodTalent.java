@@ -221,55 +221,57 @@ public final class FlameRodTalent implements Listener {
     }
 
     private boolean ignite(Projectile source, Player owner, LivingEntity target) {
-        if (!this.empowered(owner) || target.isDead()) {
-            return false;
-        }
-
-        if (target instanceof Player player) {
-            Team team = owner.getScoreboard().getEntryTeam(owner.getName());
-            boolean teammate = team != null && team.hasEntry(player.getName()) && !team.allowFriendlyFire();
-            if (!player.isOnline()
-                || AbilityBalance.intValue("flame_rod.players") == 0
-                || !FlameRodRules.canIgnitePlayer(
-                    true,
-                    owner.getWorld().getPVP() && owner.getWorld().equals(player.getWorld()),
-                    owner.getUniqueId().equals(player.getUniqueId()),
-                    teammate,
-                    player.getGameMode() == GameMode.SPECTATOR,
-                    false
-                )) {
+        try (OwnParticles.Scope own = OwnParticles.by(owner)) {
+            if (!this.empowered(owner) || target.isDead()) {
                 return false;
             }
-        }
 
-        double duration = seconds();
-        if (FlameRodRules.fireTicks(duration) <= 0) {
-            return false;
-        }
+            if (target instanceof Player player) {
+                Team team = owner.getScoreboard().getEntryTeam(owner.getName());
+                boolean teammate = team != null && team.hasEntry(player.getName()) && !team.allowFriendlyFire();
+                if (!player.isOnline()
+                    || AbilityBalance.intValue("flame_rod.players") == 0
+                    || !FlameRodRules.canIgnitePlayer(
+                        true,
+                        owner.getWorld().getPVP() && owner.getWorld().equals(player.getWorld()),
+                        owner.getUniqueId().equals(player.getUniqueId()),
+                        teammate,
+                        player.getGameMode() == GameMode.SPECTATOR,
+                        false
+                    )) {
+                    return false;
+                }
+            }
 
-        EntityCombustByEntityEvent combust = new EntityCombustByEntityEvent(source, target, (float)duration);
-        Bukkit.getPluginManager().callEvent(combust);
-        int ticks = FlameRodRules.fireTicks(combust.getDuration());
-        if (combust.isCancelled() || ticks <= 0) {
-            return false;
-        }
+            double duration = seconds();
+            if (FlameRodRules.fireTicks(duration) <= 0) {
+                return false;
+            }
 
-        target.setFireTicks(Math.max(target.getFireTicks(), ticks));
-        if (target instanceof Player player) {
-            this.plugin.combat().recordFlameRodIgnition(owner, player);
-        }
+            EntityCombustByEntityEvent combust = new EntityCombustByEntityEvent(source, target, (float)duration);
+            Bukkit.getPluginManager().callEvent(combust);
+            int ticks = FlameRodRules.fireTicks(combust.getDuration());
+            if (combust.isCancelled() || ticks <= 0) {
+                return false;
+            }
 
-        if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-particles", true)) {
-            Location location = target.getLocation().add(0.0, 1.0, 0.0);
-            location.getWorld().spawnParticle(Particle.FLAME, location, 20, 0.24, 0.4, 0.24, 0.045);
-        }
+            target.setFireTicks(Math.max(target.getFireTicks(), ticks));
+            if (target instanceof Player player) {
+                this.plugin.combat().recordFlameRodIgnition(owner, player);
+            }
 
-        if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-sound", true)) {
-            target.getWorld().playSound(target.getLocation(), Sound.ITEM_FIRECHARGE_USE, 0.65F, 1.35F);
-        }
+            if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-particles", true)) {
+                Location location = target.getLocation().add(0.0, 1.0, 0.0);
+                OwnParticles.spawn(location.getWorld(), Particle.FLAME, location, 20, 0.24, 0.4, 0.24, 0.045);
+            }
 
-        this.plugin.talentFeedback().passive(owner, "flame_rod");
-        return true;
+            if (this.plugin.getConfig().getBoolean("talents.flame-rod.player-fire-sound", true)) {
+                target.getWorld().playSound(target.getLocation(), Sound.ITEM_FIRECHARGE_USE, 0.65F, 1.35F);
+            }
+
+            this.plugin.talentFeedback().passive(owner, "flame_rod");
+            return true;
+        }
     }
 
     private String positionKey(Block block) {
@@ -284,38 +286,40 @@ public final class FlameRodTalent implements Listener {
     }
 
     private boolean prime(Block block, FlameRodTalent.ActiveHook active, Player owner) {
-        if (block.getType() != Material.TNT) {
-            return false;
-        }
-
-        TNTPrimeEvent permission = new TNTPrimeEvent(block, PrimeCause.PROJECTILE, active.hook, null);
-        Bukkit.getPluginManager().callEvent(permission);
-        if (!permission.isCancelled() && block.getType() == Material.TNT) {
-            BlockData old = block.getBlockData();
-            Location center = block.getLocation().add(0.5, 0.0, 0.5);
-            block.setType(Material.AIR, false);
-
-            try {
-                TNTPrimed tnt = block.getWorld().spawn(center, TNTPrimed.class);
-                tnt.setSource(owner);
-                this.plugin.getConfig().getInt("talents.flame-rod.tnt-fuse-ticks", 80);
-                tnt.setFuseTicks(Math.max(1, Math.min(72000, AbilityBalance.fuseTicks("flame_rod.fuse"))));
-            } catch (RuntimeException ex) {
-                if (block.getType() == Material.AIR) {
-                    block.setBlockData(old, false);
-                }
-
-                this.plugin.getLogger().warning("Flame Rod could not ignite TNT at " + center + ": " + ex);
+        try (OwnParticles.Scope own = OwnParticles.by(owner)) {
+            if (block.getType() != Material.TNT) {
                 return false;
             }
 
-            World world = block.getWorld();
-            world.spawnParticle(Particle.FLAME, center.clone().add(0.0, 0.45, 0.0), 19, 0.35, 0.3, 0.35, 0.025);
-            world.playSound(center, Sound.ENTITY_TNT_PRIMED, 0.75F, 1.15F);
-            this.plugin.talentFeedback().passive(owner, "flame_rod");
-            return true;
-        } else {
-            return false;
+            TNTPrimeEvent permission = new TNTPrimeEvent(block, PrimeCause.PROJECTILE, active.hook, null);
+            Bukkit.getPluginManager().callEvent(permission);
+            if (!permission.isCancelled() && block.getType() == Material.TNT) {
+                BlockData old = block.getBlockData();
+                Location center = block.getLocation().add(0.5, 0.0, 0.5);
+                block.setType(Material.AIR, false);
+
+                try {
+                    TNTPrimed tnt = block.getWorld().spawn(center, TNTPrimed.class);
+                    tnt.setSource(owner);
+                    this.plugin.getConfig().getInt("talents.flame-rod.tnt-fuse-ticks", 80);
+                    tnt.setFuseTicks(Math.max(1, Math.min(72000, AbilityBalance.fuseTicks("flame_rod.fuse"))));
+                } catch (RuntimeException ex) {
+                    if (block.getType() == Material.AIR) {
+                        block.setBlockData(old, false);
+                    }
+
+                    this.plugin.getLogger().warning("Flame Rod could not ignite TNT at " + center + ": " + ex);
+                    return false;
+                }
+
+                World world = block.getWorld();
+                OwnParticles.spawn(world, Particle.FLAME, center.clone().add(0.0, 0.45, 0.0), 19, 0.35, 0.3, 0.35, 0.025);
+                world.playSound(center, Sound.ENTITY_TNT_PRIMED, 0.75F, 1.15F);
+                this.plugin.talentFeedback().passive(owner, "flame_rod");
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 
@@ -364,40 +368,42 @@ public final class FlameRodTalent implements Listener {
     }
 
     private void updateHook(FlameRodTalent.ActiveHook active) {
-        FishHook hook = active.hook;
-        if (hook.isValid()) {
-            Location current = hook.getLocation();
-            if (hook.getHookedEntity() instanceof Player target) {
-                this.ignitePlayer(active, target);
-            }
-
-            if (this.plugin.getConfig().getBoolean("talents.flame-rod.bobber-particles", true)) {
-                current.getWorld().spawnParticle(Particle.FLAME, current, 4, 0.065, 0.065, 0.065, 0.008);
-            }
-
-            this.plugin.getConfig().getInt("talents.flame-rod.max-ignitions-per-cast", 1);
-            int max = Math.max(1, Math.min(16, AbilityBalance.intValue("flame_rod.ignitions")));
-            if (active.ignited < max
-                && active.previous.getWorld() != null
-                && active.previous.getWorld().equals(current.getWorld())) {
-                double dx = current.getX() - active.previous.getX();
-                double dy = current.getY() - active.previous.getY();
-                double dz = current.getZ() - active.previous.getZ();
-                double squared = dx * dx + dy * dy + dz * dz;
-                int samples = squared > 144.0 ? 1 : FlameRodMath.samples(dx, dy, dz);
-
-                for (int i = 1; i <= samples; i++) {
-                    double f = (double)i / samples;
-                    Location step = active.previous.clone().add(dx * f, dy * f, dz * f);
-                    if (this.searchTnt(active, step)) {
-                        break;
-                    }
+        try (OwnParticles.Scope own = OwnParticles.by(active.owner)) {
+            FishHook hook = active.hook;
+            if (hook.isValid()) {
+                Location current = hook.getLocation();
+                if (hook.getHookedEntity() instanceof Player target) {
+                    this.ignitePlayer(active, target);
                 }
-            } else if (active.ignited < max) {
-                this.searchTnt(active, current);
-            }
 
-            active.previous = current.clone();
+                if (this.plugin.getConfig().getBoolean("talents.flame-rod.bobber-particles", true)) {
+                    OwnParticles.spawn(current.getWorld(), Particle.FLAME, current, 4, 0.065, 0.065, 0.065, 0.008);
+                }
+
+                this.plugin.getConfig().getInt("talents.flame-rod.max-ignitions-per-cast", 1);
+                int max = Math.max(1, Math.min(16, AbilityBalance.intValue("flame_rod.ignitions")));
+                if (active.ignited < max
+                    && active.previous.getWorld() != null
+                    && active.previous.getWorld().equals(current.getWorld())) {
+                    double dx = current.getX() - active.previous.getX();
+                    double dy = current.getY() - active.previous.getY();
+                    double dz = current.getZ() - active.previous.getZ();
+                    double squared = dx * dx + dy * dy + dz * dz;
+                    int samples = squared > 144.0 ? 1 : FlameRodMath.samples(dx, dy, dz);
+
+                    for (int i = 1; i <= samples; i++) {
+                        double f = (double)i / samples;
+                        Location step = active.previous.clone().add(dx * f, dy * f, dz * f);
+                        if (this.searchTnt(active, step)) {
+                            break;
+                        }
+                    }
+                } else if (active.ignited < max) {
+                    this.searchTnt(active, current);
+                }
+
+                active.previous = current.clone();
+            }
         }
     }
 

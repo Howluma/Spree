@@ -492,88 +492,90 @@ public final class DevWeapon implements Listener, CommandExecutor, TabCompleter 
     }
 
     private void right(Player var1) {
-        UUID var2 = var1.getUniqueId();
-        DevWeapon.Shot var3 = this.active.get(var2);
-        if (var3 != null && !var3.tnt.isValid()) {
-            this.active.remove(var2);
-            var3 = null;
-        }
-
-        if (var3 != null && !var3.held) {
-            boolean var8 = !DevPhysics.pullInputFresh(this.tick, var3.lastGuideInput);
-            if (var8) {
-                var3.firstGuideInput = this.tick;
-                var3.guiding = true;
-                var3.locking = false;
-                fx(var3.tnt.getLocation(), Particle.ELECTRIC_SPARK, 10, 0.3, 0.02);
-                sound(var1.getLocation(), "minecraft:block.beacon.activate", 0.6F, 1.4F);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            UUID var2 = var1.getUniqueId();
+            DevWeapon.Shot var3 = this.active.get(var2);
+            if (var3 != null && !var3.tnt.isValid()) {
+                this.active.remove(var2);
+                var3 = null;
             }
 
-            if (var3.lastGuideInput != this.tick && !DevPhysics.lockRequested(var3.firstGuideInput, this.tick)) {
-                DevPhysics.Vec var9 = look(var1);
-                DevPhysics.Vec var10 = this.aimTarget(var1, var9);
-                if (var10 != null) {
-                    var3.velocity = DevPhysics.redirect(var3.velocity, center(var3.tnt), var9, var10);
+            if (var3 != null && !var3.held) {
+                boolean var8 = !DevPhysics.pullInputFresh(this.tick, var3.lastGuideInput);
+                if (var8) {
+                    var3.firstGuideInput = this.tick;
+                    var3.guiding = true;
+                    var3.locking = false;
+                    fx(var3.tnt.getLocation(), Particle.ELECTRIC_SPARK, 10, 0.3, 0.02);
+                    sound(var1.getLocation(), "minecraft:block.beacon.activate", 0.6F, 1.4F);
                 }
-            }
 
-            var3.lastGuideInput = this.tick;
-            this.lastRight.put(var2, this.tick);
-        } else if (this.tick - this.lastRight.getOrDefault(var2, -100) >= 3) {
-            this.lastRight.put(var2, this.tick);
-            if (var3 == null) {
-                if (this.tick - this.lastShot.getOrDefault(var2, -100) >= 12) {
-                    Location var4 = this.holdLocation(var1);
-                    if (var4 == null) {
-                        Text.actionDirect(var1, "&cD.E.V. &8| &7No room to contain TNT");
-                    } else {
-                        TNTPrimed var5 = this.catchTarget(var1);
-                        boolean var6 = var5 != null;
-                        if (!var6) {
-                            if (!this.ammo(var1, false)) {
-                                Text.actionDirect(var1, "&cD.E.V. &8| &7Requires TNT in inventory");
-                                return;
-                            }
+                if (var3.lastGuideInput != this.tick && !DevPhysics.lockRequested(var3.firstGuideInput, this.tick)) {
+                    DevPhysics.Vec var9 = look(var1);
+                    DevPhysics.Vec var10 = this.aimTarget(var1, var9);
+                    if (var10 != null) {
+                        var3.velocity = DevPhysics.redirect(var3.velocity, center(var3.tnt), var9, var10);
+                    }
+                }
 
-                            var5 = var1.getWorld().spawn(var4, TNTPrimed.class);
-                            if (!var5.isValid()) {
-                                return;
-                            }
-
-                            if (!this.ammo(var1, true)) {
-                                var5.remove();
-                                return;
-                            }
-                        }
-
-                        DevWeapon.Shot var7 = new DevWeapon.Shot(
-                            var2,
-                            var5,
-                            var6,
-                            var6 ? var5.getSource() : null,
-                            var6 ? var5.getPersistentDataContainer().get(this.combatOwnerKey, PersistentDataType.STRING) : null,
-                            var6 ? var5.getFuseTicks() : 80
-                        );
-                        var5.setSource(var1);
-                        var5.getPersistentDataContainer().set(this.ownerKey, PersistentDataType.STRING, var2.toString());
-                        var5.getPersistentDataContainer().set(this.combatOwnerKey, PersistentDataType.STRING, var2.toString());
-                        var5.setGravity(false);
-                        var5.setPersistent(false);
-                        var5.setFuseTicks(80);
-                        var5.setVelocity(bv(DevPhysics.ZERO));
-                        if (!var5.teleport(var4)) {
-                            this.cleanup(var7);
+                var3.lastGuideInput = this.tick;
+                this.lastRight.put(var2, this.tick);
+            } else if (this.tick - this.lastRight.getOrDefault(var2, -100) >= 3) {
+                this.lastRight.put(var2, this.tick);
+                if (var3 == null) {
+                    if (this.tick - this.lastShot.getOrDefault(var2, -100) >= 12) {
+                        Location var4 = this.holdLocation(var1);
+                        if (var4 == null) {
+                            Text.actionDirect(var1, "&cD.E.V. &8| &7No room to contain TNT");
                         } else {
-                            this.active.put(var2, var7);
-                            sound(
-                                var1.getLocation(),
-                                var6 ? "minecraft:block.beacon.activate" : "minecraft:block.piston.extend",
-                                0.85F,
-                                var6 ? 1.5F : 1.0F
+                            TNTPrimed var5 = this.catchTarget(var1);
+                            boolean var6 = var5 != null;
+                            if (!var6) {
+                                if (!this.ammo(var1, false)) {
+                                    Text.actionDirect(var1, "&cD.E.V. &8| &7Requires TNT in inventory");
+                                    return;
+                                }
+
+                                var5 = var1.getWorld().spawn(var4, TNTPrimed.class);
+                                if (!var5.isValid()) {
+                                    return;
+                                }
+
+                                if (!this.ammo(var1, true)) {
+                                    var5.remove();
+                                    return;
+                                }
+                            }
+
+                            DevWeapon.Shot var7 = new DevWeapon.Shot(
+                                var2,
+                                var5,
+                                var6,
+                                var6 ? var5.getSource() : null,
+                                var6 ? var5.getPersistentDataContainer().get(this.combatOwnerKey, PersistentDataType.STRING) : null,
+                                var6 ? var5.getFuseTicks() : 80
                             );
-                            fx(var5.getLocation(), Particle.ELECTRIC_SPARK, 18, 0.42, 0.1);
-                            if (var6) {
-                                Text.actionDirect(var1, "&bD.E.V. &8| &fGRAVITY CATCH");
+                            var5.setSource(var1);
+                            var5.getPersistentDataContainer().set(this.ownerKey, PersistentDataType.STRING, var2.toString());
+                            var5.getPersistentDataContainer().set(this.combatOwnerKey, PersistentDataType.STRING, var2.toString());
+                            var5.setGravity(false);
+                            var5.setPersistent(false);
+                            var5.setFuseTicks(80);
+                            var5.setVelocity(bv(DevPhysics.ZERO));
+                            if (!var5.teleport(var4)) {
+                                this.cleanup(var7);
+                            } else {
+                                this.active.put(var2, var7);
+                                sound(
+                                    var1.getLocation(),
+                                    var6 ? "minecraft:block.beacon.activate" : "minecraft:block.piston.extend",
+                                    0.85F,
+                                    var6 ? 1.5F : 1.0F
+                                );
+                                fx(var5.getLocation(), Particle.ELECTRIC_SPARK, 18, 0.42, 0.1);
+                                if (var6) {
+                                    Text.actionDirect(var1, "&bD.E.V. &8| &fGRAVITY CATCH");
+                                }
                             }
                         }
                     }
@@ -693,49 +695,53 @@ public final class DevWeapon implements Listener, CommandExecutor, TabCompleter 
     }
 
     private void launch(Player var1) {
-        DevWeapon.Shot var2 = this.active.get(var1.getUniqueId());
-        if (var2 != null && var2.held && var2.tnt.isValid()) {
-            Location var3 = this.holdLocation(var1);
-            if (var3 != null) {
-                if (var2.tnt.teleport(var3)) {
-                    double var4 = DevPhysics.charge(var2.charge);
-                    var2.held = false;
-                    var2.velocity = DevPhysics.launch(look(var1), vec(var1.getVelocity()), var4);
-                    var2.flight = 0;
-                    clearGuide(var2);
-                    DevPhysics.Vec var6 = vec(var1.getVelocity());
-                    DevPhysics.Vec var7 = DevPhysics.recoil(look(var1), var6, var4);
-                    if (DevPhysics.recoilLandingProtection(var6, var7, var1.isOnGround())) {
-                        this.protectLanding(var1);
-                    }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            DevWeapon.Shot var2 = this.active.get(var1.getUniqueId());
+            if (var2 != null && var2.held && var2.tnt.isValid()) {
+                Location var3 = this.holdLocation(var1);
+                if (var3 != null) {
+                    if (var2.tnt.teleport(var3)) {
+                        double var4 = DevPhysics.charge(var2.charge);
+                        var2.held = false;
+                        var2.velocity = DevPhysics.launch(look(var1), vec(var1.getVelocity()), var4);
+                        var2.flight = 0;
+                        clearGuide(var2);
+                        DevPhysics.Vec var6 = vec(var1.getVelocity());
+                        DevPhysics.Vec var7 = DevPhysics.recoil(look(var1), var6, var4);
+                        if (DevPhysics.recoilLandingProtection(var6, var7, var1.isOnGround())) {
+                            this.protectLanding(var1);
+                        }
 
-                    var1.setVelocity(bv(var7));
-                    var2.tnt.setFuseTicks(80);
-                    sound(var1.getLocation(), "minecraft:entity.firework_rocket.launch", 1.0F, 0.75F + (float)var4 * 0.35F);
-                    fx(var2.tnt.getLocation(), Particle.ELECTRIC_SPARK, 24, 0.4, 0.18);
-                    fx(var2.tnt.getLocation(), Particle.SMOKE, 8, 0.25, 0.06);
-                    Text.actionDirect(var1, "&bD.E.V. &8| &fDISCHARGED");
+                        var1.setVelocity(bv(var7));
+                        var2.tnt.setFuseTicks(80);
+                        sound(var1.getLocation(), "minecraft:entity.firework_rocket.launch", 1.0F, 0.75F + (float)var4 * 0.35F);
+                        fx(var2.tnt.getLocation(), Particle.ELECTRIC_SPARK, 24, 0.4, 0.18);
+                        fx(var2.tnt.getLocation(), Particle.SMOKE, 8, 0.25, 0.06);
+                        Text.actionDirect(var1, "&bD.E.V. &8| &fDISCHARGED");
+                    }
                 }
             }
         }
     }
 
     private void detonate(DevWeapon.Shot var1) {
-        this.active.remove(var1.owner, var1);
-        this.lastShot.put(var1.owner, this.tick);
-        if (var1.tnt.isValid()) {
-            this.blastMomentum
-                .put(
-                    var1.tnt.getUniqueId(),
-                    new DevWeapon.BlastMomentum(
-                        this.tick, DevPhysics.flightMomentum(var1.held, var1.velocity, vec(var1.tnt.getVelocity()))
-                    )
-                );
-            var1.tnt.setVelocity(bv(DevPhysics.ZERO));
-            var1.tnt.setGravity(false);
-            var1.tnt.setFuseTicks(1);
-            sound(var1.tnt.getLocation(), "minecraft:block.respawn_anchor.deplete", 0.9F, 1.7F);
-            fx(var1.tnt.getLocation(), Particle.ELECTRIC_SPARK, 24, 0.5, 0.15);
+        try (OwnParticles.Scope own = OwnParticles.by(var1.owner)) {
+            this.active.remove(var1.owner, var1);
+            this.lastShot.put(var1.owner, this.tick);
+            if (var1.tnt.isValid()) {
+                this.blastMomentum
+                    .put(
+                        var1.tnt.getUniqueId(),
+                        new DevWeapon.BlastMomentum(
+                            this.tick, DevPhysics.flightMomentum(var1.held, var1.velocity, vec(var1.tnt.getVelocity()))
+                        )
+                    );
+                var1.tnt.setVelocity(bv(DevPhysics.ZERO));
+                var1.tnt.setGravity(false);
+                var1.tnt.setFuseTicks(1);
+                sound(var1.tnt.getLocation(), "minecraft:block.respawn_anchor.deplete", 0.9F, 1.7F);
+                fx(var1.tnt.getLocation(), Particle.ELECTRIC_SPARK, 24, 0.5, 0.15);
+            }
         }
     }
 
@@ -762,195 +768,197 @@ public final class DevWeapon implements Listener, CommandExecutor, TabCompleter 
     }
 
     private void update(DevWeapon.Shot var1) {
-        Player var2 = Bukkit.getPlayer(var1.owner);
-        TNTPrimed var3 = var1.tnt;
-        if (!var3.isValid()) {
-            this.active.remove(var1.owner, var1);
-            this.lastShot.put(var1.owner, this.tick);
-        } else if (var2 != null && var2.isOnline() && !var2.isDead() && var2.getWorld().equals(var3.getWorld())) {
-            if (var1.held) {
-                if (!this.equipped(var2)) {
-                    var1.held = false;
-                    var1.flight = 0;
-                    var1.velocity = vec(var2.getVelocity()).mul(0.35).add(new DevPhysics.Vec(0.0, -0.1, 0.0));
-                } else {
-                    Location var4 = this.holdLocation(var2);
-                    if (var4 != null) {
-                        if (!var3.teleport(var4)) {
-                            this.detonate(var1);
-                            return;
-                        }
-
-                        var3.setVelocity(bv(DevPhysics.ZERO));
-                        var3.setFuseTicks(80);
-                        var1.charge = Math.min(25, var1.charge + 1);
-                        if (var1.charge == 25 && this.tick % 25 == 0) {
-                            sound(var2.getLocation(), "minecraft:block.amethyst_block.chime", 0.45F, 1.8F);
-                        }
-
-                        if (this.tick % 2 == 0) {
-                            Location var23 = var3.getLocation().add(0.0, 0.49, 0.0);
-                            fx(var23, Particle.ELECTRIC_SPARK, 3 + var1.charge / 8, 0.4, 0.015);
-                            DevPhysics.Vec var25 = look(var2);
-                            DevPhysics.Vec var26 = var25.cross(
-                                    Math.abs(var25.y()) > 0.95 ? new DevPhysics.Vec(1.0, 0.0, 0.0) : DevPhysics.UP
-                                )
-                                .unit();
-                            DevPhysics.Vec var28 = var26.cross(var25).unit();
-
-                            for (int var29 = 0; var29 < 6; var29++) {
-                                double var10 = this.tick * 0.18 + var29 * Math.PI / 3.0;
-                                DevPhysics.Vec var30 = var26.mul(Math.cos(var10) * 0.68).add(var28.mul(Math.sin(var10) * 0.68));
-                                dust(at(var3.getWorld(), pos(var23).add(var30)), 1, 0.025);
-                            }
-                        }
-
-                        if (this.tick % 5 == 0) {
-                            int var24 = (int)Math.round(10.0 * DevPhysics.charge(var1.charge));
-                            Text.actionDirect(
-                                var2,
-                                "&bD.E.V. &8| &b"
-                                    + "|".repeat(var24)
-                                    + "&8"
-                                    + "|".repeat(10 - var24)
-                                    + " &f"
-                                    + (var1.charge == 25 ? "READY" : (int)(100.0 * DevPhysics.charge(var1.charge)) + "%")
-                            );
-                        }
-
-                        return;
-                    }
-
-                    var1.held = false;
-                    var1.flight = 0;
-                    var1.velocity = new DevPhysics.Vec(0.0, -0.08, 0.0);
-                }
-            }
-
-            if (++var1.flight >= 200) {
-                this.detonate(var1);
-            } else {
-                DevPhysics.Vec var22 = vec(var3.getVelocity()).cap(1.4);
-                var1.velocity = var1.velocity.add(var22);
-                var3.setVelocity(bv(DevPhysics.ZERO));
-                var3.setFuseTicks(80);
-                World var5 = var3.getWorld();
-                DevPhysics.Vec var6 = center(var3);
-                var1.guiding = DevPhysics.overrideEngaged(this.equipped(var2), this.tick, var1.lastGuideInput);
-                if (!var1.guiding) {
-                    clearGuide(var1);
-                }
-
-                DevPhysics.Vec var7 = null;
-                var1.locking = false;
-                if (var1.guiding) {
-                    DevPhysics.Vec var8 = look(var2);
-                    var7 = this.aimTarget(var2, var8);
-                    var1.locking = DevPhysics.positionLock(var7, var1.firstGuideInput, var1.lastGuideInput);
-                    var1.velocity = DevPhysics.overrideVelocity(
-                        var1.velocity, pos(var2.getEyeLocation()), var8, var6, var7, var1.firstGuideInput, var1.lastGuideInput
-                    );
-                    if (var1.locking && this.tick % 4 == 0) {
-                        dust(at(var5, var7), 2, 0.035);
-                    }
-                }
-
-                if (!var1.locking) {
-                    var1.velocity = var1.velocity.add(new DevPhysics.Vec(0.0, -0.035, 0.0)).mul(0.995).cap(2.8);
-                }
-
-                DevPhysics.Vec var27 = var1.velocity;
-                double var9 = var27.len();
-                if (!(var9 < 0.005) || var1.locking && !(var9 < 1.0E-6)) {
-                    DevPhysics.Vec var11 = var27.unit();
-                    DevPhysics.Vec var12 = var6.add(var27);
-                    if (loaded(var5, var6) && loaded(var5, var12)) {
-                        DevWeapon.Impact var13 = this.collision(var5, var6, var11, var9);
-                        if (var13 != null) {
-                            DevPhysics.Vec var14 = var6.add(var11.mul(Math.max(0.0, var13.distance - 0.055)));
-                            boolean var15 = DevPhysics.guidedFloor(var1.guiding, var13.normal);
-                            var1.velocity = DevPhysics.collisionVelocity(var27, var13.normal, var1.guiding);
-                            if (!var15 && var1.velocity.len() < 0.15 && var13.normal.y() > 0.5) {
-                                var1.velocity = new DevPhysics.Vec(var1.velocity.x(), 0.1, var1.velocity.z());
-                            }
-
-                            var12 = var14.add(var13.normal.mul(0.035));
-                            if (var15) {
-                                DevPhysics.Vec var16 = DevPhysics.remainingGlide(var1.velocity, var13.distance, var9);
-                                double var17 = var16.len();
-                                if (var17 > 0.005) {
-                                    DevPhysics.Vec var19 = var12.add(var16);
-                                    DevPhysics.Vec var20 = var16.unit();
-                                    if (!loaded(var5, var12) || !loaded(var5, var19)) {
-                                        this.detonate(var1);
-                                        return;
-                                    }
-
-                                    DevWeapon.Impact var21 = this.collision(var5, var12, var20, var17);
-                                    if (var21 == null) {
-                                        var12 = var19;
-                                    } else {
-                                        var12 = var12.add(var20.mul(Math.max(0.0, var21.distance - 0.055)))
-                                            .add(var21.normal.mul(0.035));
-                                        var1.velocity = DevPhysics.collisionVelocity(var1.velocity, var21.normal, var1.guiding);
-                                    }
-                                }
-                            }
-
-                            if ((!var15 || var27.y() < -0.165) && this.tick - var1.lastBounce > 2) {
-                                var1.bounces++;
-                                var1.lastBounce = this.tick;
-                                fx(at(var5, var12), Particle.ELECTRIC_SPARK, 12, 0.2, 0.1);
-                                sound(at(var5, var12), "minecraft:block.anvil.hit", 0.55F, 1.65F);
-                            }
-                        }
-
-                        if (!var3.teleport(at(var5, var12.sub(new DevPhysics.Vec(0.0, 0.49, 0.0))))) {
-                            this.detonate(var1);
-                        } else {
-                            if (var1.locking && DevPhysics.arrived(var12, var7)) {
-                                var1.velocity = DevPhysics.ZERO;
+        try (OwnParticles.Scope own = OwnParticles.by(var1.owner)) {
+            Player var2 = Bukkit.getPlayer(var1.owner);
+            TNTPrimed var3 = var1.tnt;
+            if (!var3.isValid()) {
+                this.active.remove(var1.owner, var1);
+                this.lastShot.put(var1.owner, this.tick);
+            } else if (var2 != null && var2.isOnline() && !var2.isDead() && var2.getWorld().equals(var3.getWorld())) {
+                if (var1.held) {
+                    if (!this.equipped(var2)) {
+                        var1.held = false;
+                        var1.flight = 0;
+                        var1.velocity = vec(var2.getVelocity()).mul(0.35).add(new DevPhysics.Vec(0.0, -0.1, 0.0));
+                    } else {
+                        Location var4 = this.holdLocation(var2);
+                        if (var4 != null) {
+                            if (!var3.teleport(var4)) {
+                                this.detonate(var1);
+                                return;
                             }
 
                             var3.setVelocity(bv(DevPhysics.ZERO));
-                            if (this.tick % 2 == 0) {
-                                fx(at(var5, var12), Particle.ELECTRIC_SPARK, 3, 0.16, 0.01);
-                                dust(at(var5, var12), 3, 0.12);
-                                fx(at(var5, var12), Particle.SMOKE, 1, 0.12, 0.01);
+                            var3.setFuseTicks(80);
+                            var1.charge = Math.min(25, var1.charge + 1);
+                            if (var1.charge == 25 && this.tick % 25 == 0) {
+                                sound(var2.getLocation(), "minecraft:block.amethyst_block.chime", 0.45F, 1.8F);
                             }
 
-                            if (this.equipped(var2) && this.tick % 5 == 0) {
+                            if (this.tick % 2 == 0) {
+                                Location var23 = var3.getLocation().add(0.0, 0.49, 0.0);
+                                fx(var23, Particle.ELECTRIC_SPARK, 3 + var1.charge / 8, 0.4, 0.015);
+                                DevPhysics.Vec var25 = look(var2);
+                                DevPhysics.Vec var26 = var25.cross(
+                                        Math.abs(var25.y()) > 0.95 ? new DevPhysics.Vec(1.0, 0.0, 0.0) : DevPhysics.UP
+                                    )
+                                    .unit();
+                                DevPhysics.Vec var28 = var26.cross(var25).unit();
+
+                                for (int var29 = 0; var29 < 6; var29++) {
+                                    double var10 = this.tick * 0.18 + var29 * Math.PI / 3.0;
+                                    DevPhysics.Vec var30 = var26.mul(Math.cos(var10) * 0.68).add(var28.mul(Math.sin(var10) * 0.68));
+                                    dust(at(var3.getWorld(), pos(var23).add(var30)), 1, 0.025);
+                                }
+                            }
+
+                            if (this.tick % 5 == 0) {
+                                int var24 = (int)Math.round(10.0 * DevPhysics.charge(var1.charge));
                                 Text.actionDirect(
                                     var2,
-                                    "&bD.E.V. &8| &f"
-                                        + (
-                                            var1.locking
-                                                ? (DevPhysics.arrived(var12, var7) ? "POSITION LOCKED" : "POSITION LOCK")
-                                                : (var1.guiding ? "VECTOR OVERRIDE" : "IN FLIGHT")
-                                        )
-                                        + " &8| &7"
-                                        + var1.bounces
-                                        + " bounces &8| &cF: DETONATE"
+                                    "&bD.E.V. &8| &b"
+                                        + "|".repeat(var24)
+                                        + "&8"
+                                        + "|".repeat(10 - var24)
+                                        + " &f"
+                                        + (var1.charge == 25 ? "READY" : (int)(100.0 * DevPhysics.charge(var1.charge)) + "%")
                                 );
                             }
+
+                            return;
                         }
-                    } else {
-                        this.detonate(var1);
-                    }
-                } else {
-                    if (var1.guiding && this.tick % 5 == 0) {
-                        Text.actionDirect(
-                            var2,
-                            "&bD.E.V. &8| &f"
-                                + (var1.locking ? "POSITION LOCKED" : "VECTOR OVERRIDE")
-                                + " &8| &7HELD &8| &cF: DETONATE"
-                        );
+
+                        var1.held = false;
+                        var1.flight = 0;
+                        var1.velocity = new DevPhysics.Vec(0.0, -0.08, 0.0);
                     }
                 }
+
+                if (++var1.flight >= 200) {
+                    this.detonate(var1);
+                } else {
+                    DevPhysics.Vec var22 = vec(var3.getVelocity()).cap(1.4);
+                    var1.velocity = var1.velocity.add(var22);
+                    var3.setVelocity(bv(DevPhysics.ZERO));
+                    var3.setFuseTicks(80);
+                    World var5 = var3.getWorld();
+                    DevPhysics.Vec var6 = center(var3);
+                    var1.guiding = DevPhysics.overrideEngaged(this.equipped(var2), this.tick, var1.lastGuideInput);
+                    if (!var1.guiding) {
+                        clearGuide(var1);
+                    }
+
+                    DevPhysics.Vec var7 = null;
+                    var1.locking = false;
+                    if (var1.guiding) {
+                        DevPhysics.Vec var8 = look(var2);
+                        var7 = this.aimTarget(var2, var8);
+                        var1.locking = DevPhysics.positionLock(var7, var1.firstGuideInput, var1.lastGuideInput);
+                        var1.velocity = DevPhysics.overrideVelocity(
+                            var1.velocity, pos(var2.getEyeLocation()), var8, var6, var7, var1.firstGuideInput, var1.lastGuideInput
+                        );
+                        if (var1.locking && this.tick % 4 == 0) {
+                            dust(at(var5, var7), 2, 0.035);
+                        }
+                    }
+
+                    if (!var1.locking) {
+                        var1.velocity = var1.velocity.add(new DevPhysics.Vec(0.0, -0.035, 0.0)).mul(0.995).cap(2.8);
+                    }
+
+                    DevPhysics.Vec var27 = var1.velocity;
+                    double var9 = var27.len();
+                    if (!(var9 < 0.005) || var1.locking && !(var9 < 1.0E-6)) {
+                        DevPhysics.Vec var11 = var27.unit();
+                        DevPhysics.Vec var12 = var6.add(var27);
+                        if (loaded(var5, var6) && loaded(var5, var12)) {
+                            DevWeapon.Impact var13 = this.collision(var5, var6, var11, var9);
+                            if (var13 != null) {
+                                DevPhysics.Vec var14 = var6.add(var11.mul(Math.max(0.0, var13.distance - 0.055)));
+                                boolean var15 = DevPhysics.guidedFloor(var1.guiding, var13.normal);
+                                var1.velocity = DevPhysics.collisionVelocity(var27, var13.normal, var1.guiding);
+                                if (!var15 && var1.velocity.len() < 0.15 && var13.normal.y() > 0.5) {
+                                    var1.velocity = new DevPhysics.Vec(var1.velocity.x(), 0.1, var1.velocity.z());
+                                }
+
+                                var12 = var14.add(var13.normal.mul(0.035));
+                                if (var15) {
+                                    DevPhysics.Vec var16 = DevPhysics.remainingGlide(var1.velocity, var13.distance, var9);
+                                    double var17 = var16.len();
+                                    if (var17 > 0.005) {
+                                        DevPhysics.Vec var19 = var12.add(var16);
+                                        DevPhysics.Vec var20 = var16.unit();
+                                        if (!loaded(var5, var12) || !loaded(var5, var19)) {
+                                            this.detonate(var1);
+                                            return;
+                                        }
+
+                                        DevWeapon.Impact var21 = this.collision(var5, var12, var20, var17);
+                                        if (var21 == null) {
+                                            var12 = var19;
+                                        } else {
+                                            var12 = var12.add(var20.mul(Math.max(0.0, var21.distance - 0.055)))
+                                                .add(var21.normal.mul(0.035));
+                                            var1.velocity = DevPhysics.collisionVelocity(var1.velocity, var21.normal, var1.guiding);
+                                        }
+                                    }
+                                }
+
+                                if ((!var15 || var27.y() < -0.165) && this.tick - var1.lastBounce > 2) {
+                                    var1.bounces++;
+                                    var1.lastBounce = this.tick;
+                                    fx(at(var5, var12), Particle.ELECTRIC_SPARK, 12, 0.2, 0.1);
+                                    sound(at(var5, var12), "minecraft:block.anvil.hit", 0.55F, 1.65F);
+                                }
+                            }
+
+                            if (!var3.teleport(at(var5, var12.sub(new DevPhysics.Vec(0.0, 0.49, 0.0))))) {
+                                this.detonate(var1);
+                            } else {
+                                if (var1.locking && DevPhysics.arrived(var12, var7)) {
+                                    var1.velocity = DevPhysics.ZERO;
+                                }
+
+                                var3.setVelocity(bv(DevPhysics.ZERO));
+                                if (this.tick % 2 == 0) {
+                                    fx(at(var5, var12), Particle.ELECTRIC_SPARK, 3, 0.16, 0.01);
+                                    dust(at(var5, var12), 3, 0.12);
+                                    fx(at(var5, var12), Particle.SMOKE, 1, 0.12, 0.01);
+                                }
+
+                                if (this.equipped(var2) && this.tick % 5 == 0) {
+                                    Text.actionDirect(
+                                        var2,
+                                        "&bD.E.V. &8| &f"
+                                            + (
+                                                var1.locking
+                                                    ? (DevPhysics.arrived(var12, var7) ? "POSITION LOCKED" : "POSITION LOCK")
+                                                    : (var1.guiding ? "VECTOR OVERRIDE" : "IN FLIGHT")
+                                            )
+                                            + " &8| &7"
+                                            + var1.bounces
+                                            + " bounces &8| &cF: DETONATE"
+                                    );
+                                }
+                            }
+                        } else {
+                            this.detonate(var1);
+                        }
+                    } else {
+                        if (var1.guiding && this.tick % 5 == 0) {
+                            Text.actionDirect(
+                                var2,
+                                "&bD.E.V. &8| &f"
+                                    + (var1.locking ? "POSITION LOCKED" : "VECTOR OVERRIDE")
+                                    + " &8| &7HELD &8| &cF: DETONATE"
+                            );
+                        }
+                    }
+                }
+            } else {
+                this.active.remove(var1.owner, var1);
+                this.cleanup(var1);
             }
-        } else {
-            this.active.remove(var1.owner, var1);
-            this.cleanup(var1);
         }
     }
 
@@ -1077,26 +1085,28 @@ public final class DevWeapon implements Listener, CommandExecutor, TabCompleter 
     }
 
     private void queueJump(Player var1, DevPhysics.Vec var2, DevPhysics.Vec var3) {
-        DevPhysics.Vec var4 = pos(var1.getLocation()).add(new DevPhysics.Vec(0.0, 0.8, 0.0)).sub(var2);
-        double var5 = var4.len();
-        DevPhysics.Vec var7 = DevPhysics.jump(var4, vec(var1.getVelocity()), var5, var3);
-        World var8 = var1.getWorld();
-        this.protectLanding(var1);
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
-            if (var1.isOnline() && !var1.isDead() && var1.getWorld().equals(var8)) {
-                this.protectLanding(var1);
-                var1.setVelocity(bv(var7));
-                fx(var1.getLocation(), Particle.ELECTRIC_SPARK, 16, 0.35, 0.1);
-            }
-        });
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            DevPhysics.Vec var4 = pos(var1.getLocation()).add(new DevPhysics.Vec(0.0, 0.8, 0.0)).sub(var2);
+            double var5 = var4.len();
+            DevPhysics.Vec var7 = DevPhysics.jump(var4, vec(var1.getVelocity()), var5, var3);
+            World var8 = var1.getWorld();
+            this.protectLanding(var1);
+            Bukkit.getScheduler().runTask(this.plugin, () -> {
+                if (var1.isOnline() && !var1.isDead() && var1.getWorld().equals(var8)) {
+                    this.protectLanding(var1);
+                    var1.setVelocity(bv(var7));
+                    fx(var1.getLocation(), Particle.ELECTRIC_SPARK, 16, 0.35, 0.1);
+                }
+            });
+        }
     }
 
     private static void dust(Location var0, int var1, double var2) {
-        var0.getWorld().spawnParticle(Particle.DUST, var0, var1, var2, var2, var2, 0.0, CYAN);
+        OwnParticles.spawn(var0.getWorld(), Particle.DUST, var0, var1, var2, var2, var2, 0.0, CYAN);
     }
 
     private static void fx(Location var0, Particle var1, int var2, double var3, double var5) {
-        var0.getWorld().spawnParticle(var1, var0, var2, var3, var3, var3, var5);
+        OwnParticles.spawn(var0.getWorld(), var1, var0, var2, var3, var3, var3, var5);
     }
 
     private static void sound(Location var0, String var1, float var2, float var3) {

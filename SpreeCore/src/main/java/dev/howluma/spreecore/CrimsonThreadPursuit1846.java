@@ -48,7 +48,7 @@ public final class CrimsonThreadPursuit1846 {
 
     private static void later(Object var0, Runnable var1, long var2) throws ReflectiveOperationException {
         Object var4 = Class.forName("org.bukkit.Bukkit").getMethod("getScheduler").invoke(null);
-        call(var4, "runTaskLater", plugin(var0), var1, Math.max(1L, var2));
+        call(var4, "runTaskLater", plugin(var0), OwnParticles.carry(var1), Math.max(1L, var2));
     }
 
     private static boolean active(Object var0) throws ReflectiveOperationException {
@@ -114,7 +114,9 @@ public final class CrimsonThreadPursuit1846 {
             cue(var3, "&c&lTHREADSTEP &8| &7Blood's Bane is dashing toward you!");
             CrimsonThreadBridge.sound(var2, "minecraft:entity.breeze.jump", 0.9F, 0.9F);
             CrimsonThreadBridge.sound(var3, "minecraft:entity.player.attack.sweep", 0.8F, 0.6F);
-            afterimage(var2, call(var2, "getLocation"), var0);
+            try (OwnParticles.Scope own = OwnParticles.by(var2)) {
+                afterimage(var2, call(var2, "getLocation"), var0);
+            }
             push(var0, var1, 0);
         } catch (Throwable var6) {
             warn("dash activation", var6);
@@ -166,7 +168,9 @@ public final class CrimsonThreadPursuit1846 {
             if (var40 < 1.6 && Math.abs(var15 - var9) < 2.0) {
                 cue(var3, "&4&lTHREADSTEP &8| &7You're in striking range!");
                 CrimsonThreadBridge.sound(var3, "minecraft:entity.player.attack.sweep", 0.8F, 1.3F);
-                CrimsonThreadBridge.dustBurst(var3, 12);
+                try (OwnParticles.Scope own = OwnParticles.by(var3)) {
+                    CrimsonThreadBridge.dustBurst(var3, 12);
+                }
                 return;
             }
 
@@ -190,7 +194,9 @@ public final class CrimsonThreadPursuit1846 {
             Object var54 = var53.getConstructor(double.class, double.class, double.class).newInstance(var44, var51, var46);
             call(var3, "setVelocity", var54);
             if (var2 % 4 == 0) {
-                CrimsonThreadBridge.dustBurst(var3, 3);
+                try (OwnParticles.Scope own = OwnParticles.by(var3)) {
+                    CrimsonThreadBridge.dustBurst(var3, 3);
+                }
             }
 
             later(var0, () -> push(var0, var1, var2 + 1), 1L);

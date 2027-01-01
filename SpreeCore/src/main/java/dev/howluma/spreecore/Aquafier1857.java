@@ -205,7 +205,7 @@ public final class Aquafier1857 implements Listener {
     }
 
     private void particles(Location var1, Particle var2, int var3, double var4) {
-        var1.getWorld().spawnParticle(var2, var1, var3, var4, var4, var4, 0.02);
+        OwnParticles.spawn(var1.getWorld(), var2, var1, var3, var4, var4, var4, 0.02);
     }
 
     private void sound(Location var1, String var2, float var3) {
@@ -252,84 +252,88 @@ public final class Aquafier1857 implements Listener {
     }
 
     private void riptide(Player var1) {
-        int var2 = this.integer("riptide-unlock", 5, 0, 100);
-        if (this.streak(var1) < var2) {
-            this.action(var1, "Riptide unlocks at " + var2 + " Sprees");
-        } else {
-            UUID var3 = var1.getUniqueId();
-            long var4 = this.riptideCD.getOrDefault(var3, 0L);
-            AquaMath.Slip var6 = this.slips.computeIfAbsent(var3, var0 -> new AquaMath.Slip());
-            boolean var7 = var4 > this.tick
-                && this.streak(var1) >= this.integer("slipstream-unlock", 10, 0, 100)
-                && var6.consume(this.tick);
-            if (!var7 && var4 > this.tick) {
-                this.action(var1, "Riptide cooldown: " + (var4 - this.tick + 19L) / 20L + "s");
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            int var2 = this.integer("riptide-unlock", 5, 0, 100);
+            if (this.streak(var1) < var2) {
+                this.action(var1, "Riptide unlocks at " + var2 + " Sprees");
             } else {
-                if (!var7) {
-                    this.riptideCD.put(var3, this.tick + 20L * this.integer("riptide-cooldown-seconds", 15, 1, 600));
-                    var6.first(this.tick, 20L * this.integer("slipstream-window-seconds", 3, 1, 10));
-                }
+                UUID var3 = var1.getUniqueId();
+                long var4 = this.riptideCD.getOrDefault(var3, 0L);
+                AquaMath.Slip var6 = this.slips.computeIfAbsent(var3, var0 -> new AquaMath.Slip());
+                boolean var7 = var4 > this.tick
+                    && this.streak(var1) >= this.integer("slipstream-unlock", 10, 0, 100)
+                    && var6.consume(this.tick);
+                if (!var7 && var4 > this.tick) {
+                    this.action(var1, "Riptide cooldown: " + (var4 - this.tick + 19L) / 20L + "s");
+                } else {
+                    if (!var7) {
+                        this.riptideCD.put(var3, this.tick + 20L * this.integer("riptide-cooldown-seconds", 15, 1, 600));
+                        var6.first(this.tick, 20L * this.integer("slipstream-window-seconds", 3, 1, 10));
+                    }
 
-                var1.setVelocity(
-                    scale(unit(var1.getEyeLocation().getDirection()), this.decimal("riptide-velocity", 1.9, 0.2, 4.0))
-                );
-                var1.setFallDistance(0.0F);
-                Aquafier1857.Landing var8 = new Aquafier1857.Landing(var1.getWorld(), this.tick);
-                var8.airborne = !var1.isOnGround();
-                this.landings.put(var3, var8);
-                this.dashes.put(var3, new Aquafier1857.Dash(var1.getLocation()));
-                this.sound(var1.getLocation(), "minecraft:item.trident.riptide_2", 1.1F);
-                this.particles(var1.getLocation(), Particle.SPLASH, 28, 0.5);
-                this.action(var1, var7 ? "Slipstream!" : "Riptide!");
+                    var1.setVelocity(
+                        scale(unit(var1.getEyeLocation().getDirection()), this.decimal("riptide-velocity", 1.9, 0.2, 4.0))
+                    );
+                    var1.setFallDistance(0.0F);
+                    Aquafier1857.Landing var8 = new Aquafier1857.Landing(var1.getWorld(), this.tick);
+                    var8.airborne = !var1.isOnGround();
+                    this.landings.put(var3, var8);
+                    this.dashes.put(var3, new Aquafier1857.Dash(var1.getLocation()));
+                    this.sound(var1.getLocation(), "minecraft:item.trident.riptide_2", 1.1F);
+                    this.particles(var1.getLocation(), Particle.SPLASH, 28, 0.5);
+                    this.action(var1, var7 ? "Slipstream!" : "Riptide!");
+                }
             }
         }
     }
 
     private void maelstrom(Player var1) {
-        int var2 = this.integer("maelstrom-unlock", 15, 0, 100);
-        if (this.streak(var1) < var2) {
-            this.action(var1, "Maelstrom unlocks at " + var2 + " Sprees");
-        } else {
-            UUID var3 = var1.getUniqueId();
-            long var4 = this.maelstromCD.getOrDefault(var3, 0L);
-            if (var4 > this.tick) {
-                this.action(var1, "Maelstrom cooldown: " + (var4 - this.tick + 19L) / 20L + "s");
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            int var2 = this.integer("maelstrom-unlock", 15, 0, 100);
+            if (this.streak(var1) < var2) {
+                this.action(var1, "Maelstrom unlocks at " + var2 + " Sprees");
             } else {
-                double var6 = this.decimal("maelstrom-range-blocks", 15.0, 1.0, 32.0);
-                Location var8 = var1.getEyeLocation();
-                Vector var9 = unit(var8.getDirection());
-                RayTraceResult var10 = var1.getWorld()
-                    .rayTrace(
-                        var8,
-                        var9,
-                        var6,
-                        FluidCollisionMode.NEVER,
-                        true,
-                        0.25,
-                        var2x -> var2x instanceof Player var3x && this.enemy(var1, var3x)
-                    );
-                Location var11;
-                if (var10 != null) {
-                    Vector var12 = var10.getHitPosition();
-                    var11 = new Location(var1.getWorld(), var12.getX(), var12.getY(), var12.getZ());
+                UUID var3 = var1.getUniqueId();
+                long var4 = this.maelstromCD.getOrDefault(var3, 0L);
+                if (var4 > this.tick) {
+                    this.action(var1, "Maelstrom cooldown: " + (var4 - this.tick + 19L) / 20L + "s");
                 } else {
-                    var11 = at(var8, var9.getX() * var6, var9.getY() * var6, var9.getZ() * var6);
-                }
+                    double var6 = this.decimal("maelstrom-range-blocks", 15.0, 1.0, 32.0);
+                    Location var8 = var1.getEyeLocation();
+                    Vector var9 = unit(var8.getDirection());
+                    RayTraceResult var10 = var1.getWorld()
+                        .rayTrace(
+                            var8,
+                            var9,
+                            var6,
+                            FluidCollisionMode.NEVER,
+                            true,
+                            0.25,
+                            var2x -> var2x instanceof Player var3x && this.enemy(var1, var3x)
+                        );
+                    Location var11;
+                    if (var10 != null) {
+                        Vector var12 = var10.getHitPosition();
+                        var11 = new Location(var1.getWorld(), var12.getX(), var12.getY(), var12.getZ());
+                    } else {
+                        var11 = at(var8, var9.getX() * var6, var9.getY() * var6, var9.getZ() * var6);
+                    }
 
-                if (!var11.getWorld().isChunkLoaded(var11.getBlockX() >> 4, var11.getBlockZ() >> 4)) {
-                    this.action(var1, "Target chunk is not loaded");
-                } else {
-                    Aquafier1857.Vortex var13 = new Aquafier1857.Vortex(
-                        var1,
-                        var11,
-                        this.decimal("maelstrom-radius-blocks", 5.0, 1.0, 8.0),
-                        20 * this.integer("maelstrom-duration-seconds", 3, 1, 10)
-                    );
-                    this.vortices.put(var3, var13);
-                    this.maelstromCD.put(var3, this.tick + 20L * this.integer("maelstrom-cooldown-seconds", 45, 1, 600));
-                    this.sound(var11, "minecraft:block.conduit.activate", 0.75F);
-                    this.action(var1, "Maelstrom!");
-                    this.drain(var13);
+                    if (!var11.getWorld().isChunkLoaded(var11.getBlockX() >> 4, var11.getBlockZ() >> 4)) {
+                        this.action(var1, "Target chunk is not loaded");
+                    } else {
+                        Aquafier1857.Vortex var13 = new Aquafier1857.Vortex(
+                            var1,
+                            var11,
+                            this.decimal("maelstrom-radius-blocks", 5.0, 1.0, 8.0),
+                            20 * this.integer("maelstrom-duration-seconds", 3, 1, 10)
+                        );
+                        this.vortices.put(var3, var13);
+                        this.maelstromCD.put(var3, this.tick + 20L * this.integer("maelstrom-cooldown-seconds", 45, 1, 600));
+                        this.sound(var11, "minecraft:block.conduit.activate", 0.75F);
+                        this.action(var1, "Maelstrom!");
+                        this.drain(var13);
+                    }
                 }
             }
         }
@@ -337,29 +341,31 @@ public final class Aquafier1857 implements Listener {
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void hydro(EntityDamageByEntityEvent var1) {
-        if (this.enabled()
-            && var1.getDamager() instanceof Player var2
-            && this.main(var2)
-            && this.eligible(var2)
-            && this.streak(var2) >= 0
-            && melee(var1)
-            && !(var1.getDamage() <= 0.0)) {
-            if (!(var1.getEntity() instanceof Player var8 && !this.enemy(var2, var8))) {
-                Aquafier1857.Motion var9 = this.motion.get(var2.getUniqueId());
-                double var10 = speed(var2.getVelocity());
-                if (var9 != null && this.tick - var9.tick() <= 2L) {
-                    var10 = Math.max(var10, var9.speed());
-                }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (this.enabled()
+                && var1.getDamager() instanceof Player var2
+                && this.main(var2)
+                && this.eligible(var2)
+                && this.streak(var2) >= 0
+                && melee(var1)
+                && !(var1.getDamage() <= 0.0)) {
+                if (!(var1.getEntity() instanceof Player var8 && !this.enemy(var2, var8))) {
+                    Aquafier1857.Motion var9 = this.motion.get(var2.getUniqueId());
+                    double var10 = speed(var2.getVelocity());
+                    if (var9 != null && this.tick - var9.tick() <= 2L) {
+                        var10 = Math.max(var10, var9.speed());
+                    }
 
-                double var6 = AquaMath.bonus(
-                    var10, this.decimal("hydrokinetic-full-speed", 0.85, 0.05, 4.0), 2.0 * bonusHearts(this.plugin.getConfig())
-                );
-                if (var6 > 0.01) {
-                    var1.setDamage(var1.getDamage() + var6);
-                }
+                    double var6 = AquaMath.bonus(
+                        var10, this.decimal("hydrokinetic-full-speed", 0.85, 0.05, 4.0), 2.0 * bonusHearts(this.plugin.getConfig())
+                    );
+                    if (var6 > 0.01) {
+                        var1.setDamage(var1.getDamage() + var6);
+                    }
 
-                if (var6 >= 1.5) {
-                    this.particles(var1.getEntity().getLocation(), Particle.SPLASH, 8, 0.25);
+                    if (var6 >= 1.5) {
+                        this.particles(var1.getEntity().getLocation(), Particle.SPLASH, 8, 0.25);
+                    }
                 }
             }
         }
@@ -371,19 +377,21 @@ public final class Aquafier1857 implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void slip(EntityDamageByEntityEvent var1) {
-        if (this.enabled()
-            && var1.getDamager() instanceof Player var2
-            && var1.getEntity() instanceof Player var3
-            && this.enemy(var2, var3)
-            && this.main(var2)
-            && melee(var1)
-            && !(var1.getFinalDamage() <= 0.0)
-            && this.streak(var2) >= this.integer("slipstream-unlock", 10, 0, 100)) {
-            AquaMath.Slip var6 = this.slips.get(var2.getUniqueId());
-            if (var6 != null && var6.hit(this.tick)) {
-                this.action(var2, "Slipstream ready - F for a second dash");
-                this.particles(var2.getLocation(), Particle.NAUTILUS, 18, 0.5);
-                this.sound(var2.getLocation(), "minecraft:block.conduit.activate", 1.5F);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (this.enabled()
+                && var1.getDamager() instanceof Player var2
+                && var1.getEntity() instanceof Player var3
+                && this.enemy(var2, var3)
+                && this.main(var2)
+                && melee(var1)
+                && !(var1.getFinalDamage() <= 0.0)
+                && this.streak(var2) >= this.integer("slipstream-unlock", 10, 0, 100)) {
+                AquaMath.Slip var6 = this.slips.get(var2.getUniqueId());
+                if (var6 != null && var6.hit(this.tick)) {
+                    this.action(var2, "Slipstream ready - F for a second dash");
+                    this.particles(var2.getLocation(), Particle.NAUTILUS, 18, 0.5);
+                    this.sound(var2.getLocation(), "minecraft:block.conduit.activate", 1.5F);
+                }
             }
         }
     }
@@ -507,13 +515,17 @@ public final class Aquafier1857 implements Listener {
                                 if (this.deal(var2, var12, 2.0 * this.decimal("riptide-damage-hearts", 1.0, 0.0, 10.0))) {
                                     Vector var16 = unit(vec(var21, var12.getLocation()));
                                     var12.setVelocity(new Vector(var16.getX() * 0.75, 0.32, var16.getZ() * 0.75));
-                                    this.particles(var13, Particle.SPLASH, 16, 0.4);
+                                    try (OwnParticles.Scope own = OwnParticles.by(var2)) {
+                                        this.particles(var13, Particle.SPLASH, 16, 0.4);
+                                    }
                                 }
                             }
                         }
                     }
 
-                    this.particles(var7, Particle.SPLASH, 10, 0.3);
+                    try (OwnParticles.Scope own = OwnParticles.by(var2)) {
+                        this.particles(var7, Particle.SPLASH, 10, 0.3);
+                    }
                     var20.last = var21;
                     if (--var20.left <= 0) {
                         this.dashes.remove(var3);
@@ -585,42 +597,46 @@ public final class Aquafier1857 implements Listener {
     }
 
     private void burst(Aquafier1857.Vortex var1) {
-        this.drain(var1);
-        this.sound(var1.center, "minecraft:entity.generic.splash", 0.65F);
-        this.particles(var1.center, Particle.SPLASH, 80, var1.radius * 0.45);
+        try (OwnParticles.Scope own = OwnParticles.by(var1.caster)) {
+            this.drain(var1);
+            this.sound(var1.center, "minecraft:entity.generic.splash", 0.65F);
+            this.particles(var1.center, Particle.SPLASH, 80, var1.radius * 0.45);
 
-        for (Entity var3 : var1.center.getWorld().getNearbyEntities(var1.center, var1.radius, var1.radius, var1.radius)) {
-            if (var3.isValid()
-                && !var3.isDead()
-                && this.movable(var3, var1.caster)
-                && !(dist(var1.center, var3.getLocation()) > var1.radius * var1.radius)
-                && !(
-                    var3 instanceof Player var4
-                        && !this.deal(var1.caster, var4, 2.0 * this.decimal("maelstrom-damage-hearts", 2.0, 0.0, 10.0))
-                )) {
-                Vector var5 = unit(vec(var1.center, var3.getLocation()));
-                if (speed(var5) < 0.01) {
-                    var5 = new Vector(1.0, 0.0, 0.0);
+            for (Entity var3 : var1.center.getWorld().getNearbyEntities(var1.center, var1.radius, var1.radius, var1.radius)) {
+                if (var3.isValid()
+                    && !var3.isDead()
+                    && this.movable(var3, var1.caster)
+                    && !(dist(var1.center, var3.getLocation()) > var1.radius * var1.radius)
+                    && !(
+                        var3 instanceof Player var4
+                            && !this.deal(var1.caster, var4, 2.0 * this.decimal("maelstrom-damage-hearts", 2.0, 0.0, 10.0))
+                    )) {
+                    Vector var5 = unit(vec(var1.center, var3.getLocation()));
+                    if (speed(var5) < 0.01) {
+                        var5 = new Vector(1.0, 0.0, 0.0);
+                    }
+
+                    var3.setVelocity(new Vector(var5.getX() * 1.25, Math.max(0.42, var5.getY() * 0.9), var5.getZ() * 1.25));
                 }
-
-                var3.setVelocity(new Vector(var5.getX() * 1.25, Math.max(0.42, var5.getY() * 0.9), var5.getZ() * 1.25));
             }
         }
     }
 
     private void render(Aquafier1857.Vortex var1) {
-        for (int var2 = 0; var2 < 18; var2++) {
-            double var3 = var2 * Math.PI / 9.0 + var1.age * 0.18;
-            double var5 = var1.radius * (var2 % 2 == 0 ? 1.0 : 0.53);
-            this.particles(
-                at(var1.center, Math.cos(var3) * var5, Math.sin(var3 * 2.0) * 0.35, Math.sin(var3) * var5),
-                Particle.SPLASH,
-                1,
-                0.0
-            );
-        }
+        try (OwnParticles.Scope own = OwnParticles.by(var1.caster)) {
+            for (int var2 = 0; var2 < 18; var2++) {
+                double var3 = var2 * Math.PI / 9.0 + var1.age * 0.18;
+                double var5 = var1.radius * (var2 % 2 == 0 ? 1.0 : 0.53);
+                this.particles(
+                    at(var1.center, Math.cos(var3) * var5, Math.sin(var3 * 2.0) * 0.35, Math.sin(var3) * var5),
+                    Particle.SPLASH,
+                    1,
+                    0.0
+                );
+            }
 
-        this.particles(var1.center, Particle.NAUTILUS, 4, 0.6);
+            this.particles(var1.center, Particle.NAUTILUS, 4, 0.6);
+        }
     }
 
     private void drain(Aquafier1857.Vortex var1) {
@@ -667,8 +683,7 @@ public final class Aquafier1857 implements Listener {
                                 if (var13 && var7++ < 18) {
                                     Location var16 = new Location(var2, var8 + 0.5, var10 + 0.5, var9 + 0.5);
                                     Vector var17 = unit(vec(var16, var1.center));
-                                    var2.spawnParticle(
-                                        Particle.NAUTILUS, var16, 0, var17.getX(), var17.getY(), var17.getZ(), 0.3
+                                    OwnParticles.spawn(var2, Particle.NAUTILUS, var16, 0, var17.getX(), var17.getY(), var17.getZ(), 0.3
                                     );
                                 }
                             }

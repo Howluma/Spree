@@ -568,6 +568,12 @@ launch:
 villagers:
   # Villagers and wandering traders take no damage. Only /kill and falling out of the world remove them.
   immune-to-damage: true
+oak-saplings:
+  # Every oak sapling gives observers next to it an update at random times, also in the dark. It does not grow from this.
+  observer-updates: true
+  # Each wait is random between these two. 60 and 180 is every 2 minutes on average.
+  minimum-seconds: 60
+  maximum-seconds: 180
 happy-ghasts:
   # Shift right-clicking a happy ghast with a shovel claims it. False stops new claims. Claimed ones stay claimed.
   claiming: true

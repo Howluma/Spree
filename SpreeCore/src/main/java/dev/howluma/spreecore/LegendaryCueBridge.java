@@ -46,59 +46,63 @@ public final class LegendaryCueBridge {
     }
 
     public static void onFrostbite(Object var0, Object var1, Object var2) {
-        try {
-            if (!player(var2) || !FrostbiteBridge.isAffected(var2)) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (!player(var2) || !FrostbiteBridge.isAffected(var2)) {
+                    return;
+                }
 
-            long var3 = System.currentTimeMillis();
-            UUID var5 = id(var1);
-            if (var3 < FROST.getOrDefault(var5, 0L)) {
-                return;
-            }
+                long var3 = System.currentTimeMillis();
+                UUID var5 = id(var1);
+                if (var3 < FROST.getOrDefault(var5, 0L)) {
+                    return;
+                }
 
-            FROST.put(var5, var3 + 9000L);
-            CrimsonThreadBridge.action(var2, "&b&lFROSTBITE &8| &7Your movement and attacks are slowed!");
-            CrimsonThreadBridge.action(var1, "&b&lFROSTBITE &8| &7You chilled your opponent");
-            snow(var2, 18);
-            CrimsonThreadBridge.sound(var2, "minecraft:block.glass.break", 0.8F, 1.6F);
-            CrimsonThreadBridge.sound(var2, "minecraft:block.powder_snow.step", 0.65F, 0.75F);
-            CrimsonThreadBridge.sound(var1, "minecraft:block.amethyst_block.hit", 0.6F, 1.6F);
-        } catch (Throwable var6) {
-            warn("frostbite", var6);
+                FROST.put(var5, var3 + 9000L);
+                CrimsonThreadBridge.action(var2, "&b&lFROSTBITE &8| &7Your movement and attacks are slowed!");
+                CrimsonThreadBridge.action(var1, "&b&lFROSTBITE &8| &7You chilled your opponent");
+                snow(var2, 18);
+                CrimsonThreadBridge.sound(var2, "minecraft:block.glass.break", 0.8F, 1.6F);
+                CrimsonThreadBridge.sound(var2, "minecraft:block.powder_snow.step", 0.65F, 0.75F);
+                CrimsonThreadBridge.sound(var1, "minecraft:block.amethyst_block.hit", 0.6F, 1.6F);
+            } catch (Throwable var6) {
+                warn("frostbite", var6);
+            }
         }
     }
 
     public static void onIceLock(Object var0, Object var1, Object var2) {
-        try {
-            if (!player(var2)) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (!player(var2)) {
+                    return;
+                }
 
-            Field var3 = var0.getClass().getDeclaredField("frozen");
-            var3.setAccessible(true);
-            if (!(var3.get(var0) instanceof Map var5)) {
-                return;
-            }
+                Field var3 = var0.getClass().getDeclaredField("frozen");
+                var3.setAccessible(true);
+                if (!(var3.get(var0) instanceof Map var5)) {
+                    return;
+                }
 
-            long var6 = System.currentTimeMillis();
-            UUID var8 = id(var2);
-            if (!(var5.get(var8) instanceof Long var9 && var9 > var6 + 150L)) {
-                return;
-            }
+                long var6 = System.currentTimeMillis();
+                UUID var8 = id(var2);
+                if (!(var5.get(var8) instanceof Long var9 && var9 > var6 + 150L)) {
+                    return;
+                }
 
-            if (var6 < ICE.getOrDefault(var8, 0L)) {
-                return;
-            }
+                if (var6 < ICE.getOrDefault(var8, 0L)) {
+                    return;
+                }
 
-            ICE.put(var8, var6 + 1800L);
-            CrimsonThreadBridge.action(var2, "&b&lICE LOCK &8| &7You have been frozen in place!");
-            CrimsonThreadBridge.action(var1, "&b&lICE LOCK &8| &7Your target has been frozen");
-            snow(var2, 30);
-            CrimsonThreadBridge.sound(var2, "minecraft:block.glass.break", 0.85F, 0.58F);
-            CrimsonThreadBridge.sound(var2, "minecraft:block.amethyst_cluster.fall", 0.7F, 0.65F);
-        } catch (Throwable var11) {
-            warn("Ice Lock feedback", var11);
+                ICE.put(var8, var6 + 1800L);
+                CrimsonThreadBridge.action(var2, "&b&lICE LOCK &8| &7You have been frozen in place!");
+                CrimsonThreadBridge.action(var1, "&b&lICE LOCK &8| &7Your target has been frozen");
+                snow(var2, 30);
+                CrimsonThreadBridge.sound(var2, "minecraft:block.glass.break", 0.85F, 0.58F);
+                CrimsonThreadBridge.sound(var2, "minecraft:block.amethyst_cluster.fall", 0.7F, 0.65F);
+            } catch (Throwable var11) {
+                warn("Ice Lock feedback", var11);
+            }
         }
     }
 
@@ -111,39 +115,41 @@ public final class LegendaryCueBridge {
     }
 
     public static void afterShatter(Object var0, Object var1) {
-        LegendaryCueBridge.Hit var2 = DAMAGE.get();
-        DAMAGE.remove();
-        if (var2 != null && var2.event == var1) {
-            try {
-                if (Boolean.TRUE.equals(CrimsonThreadBridge.call(var1, "isCancelled"))) {
-                    return;
-                }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            LegendaryCueBridge.Hit var2 = DAMAGE.get();
+            DAMAGE.remove();
+            if (var2 != null && var2.event == var1) {
+                try {
+                    if (Boolean.TRUE.equals(CrimsonThreadBridge.call(var1, "isCancelled"))) {
+                        return;
+                    }
 
-                double var3 = num(var1, "getDamage");
-                if (var3 < var2.before + 0.001 || var2.before <= 0.0) {
-                    return;
-                }
+                    double var3 = num(var1, "getDamage");
+                    if (var3 < var2.before + 0.001 || var2.before <= 0.0) {
+                        return;
+                    }
 
-                Object var5 = CrimsonThreadBridge.call(var1, "getEntity");
-                Object var6 = CrimsonThreadBridge.call(var1, "getDamager");
-                if (!player(var6) || !player(var5)) {
-                    return;
-                }
+                    Object var5 = CrimsonThreadBridge.call(var1, "getEntity");
+                    Object var6 = CrimsonThreadBridge.call(var1, "getDamager");
+                    if (!player(var6) || !player(var5)) {
+                        return;
+                    }
 
-                long var7 = System.currentTimeMillis();
-                UUID var9 = id(var6);
-                if (var7 < SHATTER.getOrDefault(var9, 0L)) {
-                    return;
-                }
+                    long var7 = System.currentTimeMillis();
+                    UUID var9 = id(var6);
+                    if (var7 < SHATTER.getOrDefault(var9, 0L)) {
+                        return;
+                    }
 
-                SHATTER.put(var9, var7 + 1100L);
-                CrimsonThreadBridge.action(var5, "&b&lSHATTERPOINT &8| &7Your frost was shattered!");
-                CrimsonThreadBridge.action(var6, "&b&lSHATTERPOINT &8| &7Bonus damage triggered");
-                snow(var5, 20);
-                CrimsonThreadBridge.sound(var5, "minecraft:block.glass.break", 0.65F, 0.9F);
-                CrimsonThreadBridge.sound(var6, "minecraft:block.amethyst_cluster.hit", 0.55F, 1.1F);
-            } catch (Throwable var10) {
-                warn("Shatterpoint feedback", var10);
+                    SHATTER.put(var9, var7 + 1100L);
+                    CrimsonThreadBridge.action(var5, "&b&lSHATTERPOINT &8| &7Your frost was shattered!");
+                    CrimsonThreadBridge.action(var6, "&b&lSHATTERPOINT &8| &7Bonus damage triggered");
+                    snow(var5, 20);
+                    CrimsonThreadBridge.sound(var5, "minecraft:block.glass.break", 0.65F, 0.9F);
+                    CrimsonThreadBridge.sound(var6, "minecraft:block.amethyst_cluster.hit", 0.55F, 1.1F);
+                } catch (Throwable var10) {
+                    warn("Shatterpoint feedback", var10);
+                }
             }
         }
     }
@@ -203,7 +209,11 @@ public final class LegendaryCueBridge {
                         if (player(var8)) {
                             RIFT.put(var5, var1 + 5000L);
                             CrimsonThreadBridge.action(var8, "&b&lFROZEN TERRITORY &8| &7Movement and attacks slowed!");
-                            snow(var8, 20);
+                            Field owner = var10.getClass().getDeclaredField("owner");
+                            owner.setAccessible(true);
+                            try (OwnParticles.Scope own = OwnParticles.by(owner.get(var10))) {
+                                snow(var8, 20);
+                            }
                             CrimsonThreadBridge.sound(var8, "minecraft:block.powder_snow.step", 0.8F, 0.7F);
                             CrimsonThreadBridge.sound(var8, "minecraft:block.snow.break", 0.6F, 0.8F);
                         }

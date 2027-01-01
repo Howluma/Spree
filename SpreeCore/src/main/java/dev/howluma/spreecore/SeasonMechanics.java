@@ -599,7 +599,7 @@ final class SeasonMechanics {
                             Season3.later(() -> {
                                 if (valid(var1) && valid(var2) && enemy(var1, var2) && !cleansedSince(var2, started)) {
                                     trueDamage(var1, var2, SeasonTalentBalance.d("laceration.damage", 0.5, 0.0));
-                                    TalentStatus.bleedTick(var2);
+                                    TalentStatus.bleedTick(var1, var2);
                                 }
                             }, var7);
                         }

@@ -1,5 +1,5 @@
 name: SpreeCore
-version: '3.109'
+version: '3.110'
 main: dev.howluma.spreecore.SpreeCorePlugin
 api-version: 1.21.11
 authors:
@@ -43,7 +43,7 @@ commands:
     usage: /spreerules [check|claim|reload] [player]
   spree:
     description: Open your build and claim upgrades
-    usage: /spree [build|claim|upgrades|achievements|top|withdraw [amount|all]|hud|actionbar [on|off|toggle|status]|setall|hardreset|give]
+    usage: /spree [build|claim|upgrades|achievements|top|withdraw [amount|all]|hud|actionbar [on|off|toggle|status]|particles [on|off|toggle|status]|setall|hardreset|give]
   spreeadmin:
     description: Manage Spree, items, upgrades and freezes
     permission: spree.admin

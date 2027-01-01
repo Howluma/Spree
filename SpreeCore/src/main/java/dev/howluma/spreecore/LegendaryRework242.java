@@ -298,7 +298,7 @@ public final class LegendaryRework242 {
 
     private static void later(Runnable var0, long var1) throws Exception {
         Object var3 = call(cls("org.bukkit.Bukkit"), "getScheduler");
-        call(var3, "runTaskLater", plugin, var0, var1);
+        call(var3, "runTaskLater", plugin, OwnParticles.carry(var0), var1);
     }
 
     private static Map<Object, Object> map(Object var0, String var1) throws Exception {
@@ -425,198 +425,208 @@ public final class LegendaryRework242 {
     }
 
     public static boolean ultimate(Object var0, Object var1, String var2) {
-        if (!"deadpoint".equals(var2) && !"parallax".equals(var2)) {
-            return false;
-        }
-
-        try {
-            if (!unlocked(var0, var1, 7)) {
-                action(var1, "&7Signature ability unlocks at Spree 15.");
-                return true;
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (!"deadpoint".equals(var2) && !"parallax".equals(var2)) {
+                return false;
             }
 
-            if ("parallax".equals(var2)) {
-                if (!ready(var0, var1, "crossfire")) {
+            try {
+                if (!unlocked(var0, var1, 7)) {
+                    action(var1, "&7Signature ability unlocks at Spree 15.");
                     return true;
                 }
 
-                cooldown(var0, var1, "crossfire", 55.0);
-                crossArmed.put(id(var1), now() + 12000L);
-                parallaxArmed.remove(id(var1));
-                ring(var1, 1.7, "END_ROD");
-                sound(var1, "minecraft:block.beacon.power_select", 1.0F, 1.3F);
-                action(var1, "&6Crossfire &fARMED (12s)");
-                return true;
-            } else {
-                if (!ready(var0, var1, "breakneck")) {
-                    return true;
-                }
-
-                cooldown(var0, var1, "breakneck", 45.0);
-                map(var0, "breakneckUntil").put(id(var1), now() + 1200L);
-                Object var3 = call(var1, "getVelocity");
-                Object var4 = call(loc(var1), "getDirection");
-                double var5 = x(var3);
-                double var7 = z(var3);
-                Object var9 = maybe(var1, "getCurrentInput");
-                if (var9 != null) {
-                    double var10 = (yes(maybe(var9, "isForward")) ? 1 : 0) - (yes(maybe(var9, "isBackward")) ? 1 : 0);
-                    double var12 = (yes(maybe(var9, "isRight")) ? 1 : 0) - (yes(maybe(var9, "isLeft")) ? 1 : 0);
-                    if (var10 != 0.0 || var12 != 0.0) {
-                        double var14 = Math.toRadians(num(call(loc(var1), "getYaw")));
-                        var5 = -Math.sin(var14) * var10 - Math.cos(var14) * var12;
-                        var7 = Math.cos(var14) * var10 - Math.sin(var14) * var12;
+                if ("parallax".equals(var2)) {
+                    if (!ready(var0, var1, "crossfire")) {
+                        return true;
                     }
-                }
 
-                double var17 = Math.hypot(var5, var7);
-                if (var17 < 0.12) {
-                    var5 = x(var4);
-                    var7 = z(var4);
-                    var17 = Math.max(0.001, Math.hypot(var5, var7));
-                }
+                    cooldown(var0, var1, "crossfire", 55.0);
+                    crossArmed.put(id(var1), now() + 12000L);
+                    parallaxArmed.remove(id(var1));
+                    ring(var1, 1.7, "END_ROD");
+                    sound(var1, "minecraft:block.beacon.power_select", 1.0F, 1.3F);
+                    action(var1, "&6Crossfire &fARMED (12s)");
+                    return true;
+                } else {
+                    if (!ready(var0, var1, "breakneck")) {
+                        return true;
+                    }
 
-                call(
-                    var1,
-                    "setVelocity",
-                    vec(var5 / var17 * 2.45, Math.max(0.11, Math.min(0.75, y(var4) * 1.05)), var7 / var17 * 2.45)
-                );
-                ring(var1, 2.0, "SWEEP_ATTACK");
-                sound(var1, "minecraft:item.trident.riptide_3", 1.0F, 0.9F);
-
-                for (int var18 = 1; var18 <= 5; var18++) {
-                    later(() -> {
-                        try {
-                            if ("deadpoint".equals(relic(main(var1)))) {
-                                fx(add(loc(var1), 0.0, 0.8, 0.0), "CLOUD", 12, 0.4, 0.3, 0.4, 0.04);
-                                ring(var1, 1.15, "ELECTRIC_SPARK");
-                            }
-                        } catch (Throwable var2x) {
-                            warn("breakneck trail", var2x);
+                    cooldown(var0, var1, "breakneck", 45.0);
+                    map(var0, "breakneckUntil").put(id(var1), now() + 1200L);
+                    Object var3 = call(var1, "getVelocity");
+                    Object var4 = call(loc(var1), "getDirection");
+                    double var5 = x(var3);
+                    double var7 = z(var3);
+                    Object var9 = maybe(var1, "getCurrentInput");
+                    if (var9 != null) {
+                        double var10 = (yes(maybe(var9, "isForward")) ? 1 : 0) - (yes(maybe(var9, "isBackward")) ? 1 : 0);
+                        double var12 = (yes(maybe(var9, "isRight")) ? 1 : 0) - (yes(maybe(var9, "isLeft")) ? 1 : 0);
+                        if (var10 != 0.0 || var12 != 0.0) {
+                            double var14 = Math.toRadians(num(call(loc(var1), "getYaw")));
+                            var5 = -Math.sin(var14) * var10 - Math.cos(var14) * var12;
+                            var7 = Math.cos(var14) * var10 - Math.sin(var14) * var12;
                         }
-                    }, var18 * 2L);
-                }
+                    }
 
+                    double var17 = Math.hypot(var5, var7);
+                    if (var17 < 0.12) {
+                        var5 = x(var4);
+                        var7 = z(var4);
+                        var17 = Math.max(0.001, Math.hypot(var5, var7));
+                    }
+
+                    call(
+                        var1,
+                        "setVelocity",
+                        vec(var5 / var17 * 2.45, Math.max(0.11, Math.min(0.75, y(var4) * 1.05)), var7 / var17 * 2.45)
+                    );
+                    ring(var1, 2.0, "SWEEP_ATTACK");
+                    sound(var1, "minecraft:item.trident.riptide_3", 1.0F, 0.9F);
+
+                    for (int var18 = 1; var18 <= 5; var18++) {
+                        later(() -> {
+                            try {
+                                if ("deadpoint".equals(relic(main(var1)))) {
+                                    fx(add(loc(var1), 0.0, 0.8, 0.0), "CLOUD", 12, 0.4, 0.3, 0.4, 0.04);
+                                    ring(var1, 1.15, "ELECTRIC_SPARK");
+                                }
+                            } catch (Throwable var2x) {
+                                warn("breakneck trail", var2x);
+                            }
+                        }, var18 * 2L);
+                    }
+
+                    return true;
+                }
+            } catch (Throwable var16) {
+                warn("ultimate " + var2, var16);
                 return true;
             }
-        } catch (Throwable var16) {
-            warn("ultimate " + var2, var16);
-            return true;
         }
     }
 
     public static void phantom(Object var0, Object var1) {
-        try {
-            if (!"deadpoint".equals(relic(main(var1))) || !unlocked(var0, var1, 3)) {
-                return;
-            }
-
-            Object var2 = call(var1, "getEyeLocation");
-            Object var3 = call(var2, "getDirection");
-            double var4 = x(var3);
-            double var6 = y(var3);
-            double var8 = z(var3);
-            HashSet var10 = new HashSet();
-            sound(var1, "minecraft:item.trident.throw", 1.2F, 0.7F);
-            Collection var11 = nearbyPlayers(var1);
-
-            for (double var12 = 0.5; var12 <= 9.5; var12 += 0.4) {
-                Object var14 = add(var2, var4 * var12, var6 * var12, var8 * var12);
-                if (yes(call(call(call(var14, "getBlock"), "getType"), "isSolid"))) {
-                    break;
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (!"deadpoint".equals(relic(main(var1))) || !unlocked(var0, var1, 3)) {
+                    return;
                 }
 
-                fx(var14, "ELECTRIC_SPARK", 4, 0.18, 0.18, 0.18, 0.03);
-                if ((int)(var12 * 10.0) % 3 == 0) {
-                    fx(var14, "SWEEP_ATTACK", 1, 0.0, 0.0, 0.0, 0.0);
-                }
+                Object var2 = call(var1, "getEyeLocation");
+                Object var3 = call(var2, "getDirection");
+                double var4 = x(var3);
+                double var6 = y(var3);
+                double var8 = z(var3);
+                HashSet var10 = new HashSet();
+                sound(var1, "minecraft:item.trident.throw", 1.2F, 0.7F);
+                Collection var11 = nearbyPlayers(var1);
 
-                for (Object var16 : var11) {
-                    if (eligible(var1, var16) && !var10.contains(id(var16)) && los(var1, var16)) {
-                        Object var17 = add(loc(var16), 0.0, 0.9, 0.0);
-                        if (!(num(call(var17, "distance", var14)) > 1.5)) {
-                            var10.add(id(var16));
-                            if (trueHit(var1, var16, 6.0)) {
-                                push(var1, var16, 1.65, 0.28);
-                                fx(var17, "CRIT", 18, 0.35, 0.45, 0.35, 0.15);
-                                sound(var16, "minecraft:entity.player.attack.knockback", 1.0F, 0.7F);
+                for (double var12 = 0.5; var12 <= 9.5; var12 += 0.4) {
+                    Object var14 = add(var2, var4 * var12, var6 * var12, var8 * var12);
+                    if (yes(call(call(call(var14, "getBlock"), "getType"), "isSolid"))) {
+                        break;
+                    }
+
+                    fx(var14, "ELECTRIC_SPARK", 4, 0.18, 0.18, 0.18, 0.03);
+                    if ((int)(var12 * 10.0) % 3 == 0) {
+                        fx(var14, "SWEEP_ATTACK", 1, 0.0, 0.0, 0.0, 0.0);
+                    }
+
+                    for (Object var16 : var11) {
+                        if (eligible(var1, var16) && !var10.contains(id(var16)) && los(var1, var16)) {
+                            Object var17 = add(loc(var16), 0.0, 0.9, 0.0);
+                            if (!(num(call(var17, "distance", var14)) > 1.5)) {
+                                var10.add(id(var16));
+                                if (trueHit(var1, var16, 6.0)) {
+                                    push(var1, var16, 1.65, 0.28);
+                                    fx(var17, "CRIT", 18, 0.35, 0.45, 0.35, 0.15);
+                                    sound(var16, "minecraft:entity.player.attack.knockback", 1.0F, 0.7F);
+                                }
                             }
                         }
                     }
                 }
+            } catch (Throwable var18) {
+                warn("phantom thrust", var18);
             }
-        } catch (Throwable var18) {
-            warn("phantom thrust", var18);
         }
     }
 
     public static void upheaval(Object var0, Object var1) {
-        try {
-            ring(var1, 4.4, "CLOUD");
-            ring(var1, 2.2, "CRIT");
-            sound(var1, "minecraft:block.anvil.land", 1.3F, 0.7F);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                ring(var1, 4.4, "CLOUD");
+                ring(var1, 2.2, "CRIT");
+                sound(var1, "minecraft:block.anvil.land", 1.3F, 0.7F);
 
-            for (Object var3 : nearbyPlayers(var1)) {
-                if (eligible(var1, var3) && !(distance(var1, var3) > 4.8) && los(var1, var3)) {
-                    call(var3, "setVelocity", vec(0.0, 1.0, 0.0));
-                    effect(var3, "SLOW_FALLING", 60, 0);
-                    fx(add(loc(var3), 0.0, 0.8, 0.0), "CLOUD", 18, 0.45, 0.65, 0.45, 0.04);
+                for (Object var3 : nearbyPlayers(var1)) {
+                    if (eligible(var1, var3) && !(distance(var1, var3) > 4.8) && los(var1, var3)) {
+                        call(var3, "setVelocity", vec(0.0, 1.0, 0.0));
+                        effect(var3, "SLOW_FALLING", 60, 0);
+                        fx(add(loc(var3), 0.0, 0.8, 0.0), "CLOUD", 18, 0.45, 0.65, 0.45, 0.04);
+                    }
                 }
-            }
 
-            call(var1, "setVelocity", vec(0.0, 1.15, 0.0));
-        } catch (Throwable var4) {
-            warn("upheaval", var4);
+                call(var1, "setVelocity", vec(0.0, 1.15, 0.0));
+            } catch (Throwable var4) {
+                warn("upheaval", var4);
+            }
         }
     }
 
     public static void earthHit(Object var0, Object var1, Object var2, double var3) {
-        try {
-            if (eligible(var1, var2) && los(var1, var2) && trueHit(var1, var2, 5.0)) {
-                call(var2, "setVelocity", vec(0.0, 0.8, 0.0));
-                effect(var2, "SLOWNESS", 50, 1);
-                effect(var2, "WEAKNESS", 50, 0);
-                fx(add(loc(var2), 0.0, 0.8, 0.0), "CLOUD", 18, 0.4, 0.3, 0.4, 0.08);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (eligible(var1, var2) && los(var1, var2) && trueHit(var1, var2, 5.0)) {
+                    call(var2, "setVelocity", vec(0.0, 0.8, 0.0));
+                    effect(var2, "SLOWNESS", 50, 1);
+                    effect(var2, "WEAKNESS", 50, 0);
+                    fx(add(loc(var2), 0.0, 0.8, 0.0), "CLOUD", 18, 0.4, 0.3, 0.4, 0.08);
+                }
+            } catch (Throwable var6) {
+                warn("earthsplitter", var6);
             }
-        } catch (Throwable var6) {
-            warn("earthsplitter", var6);
         }
     }
 
     public static void shoot(Object var0, Object var1) {
-        try {
-            if (yes(call(var1, "isCancelled"))) {
-                return;
-            }
-
-            Object var2 = call(var1, "getEntity");
-            Object var3 = call(var1, "getBow");
-            Object var4 = call(var1, "getProjectile");
-            if (!player(var2) || !"parallax".equals(relic(var3)) || !cls("org.bukkit.entity.AbstractArrow").isInstance(var4)) {
-                return;
-            }
-
-            double var5 = num(call(var1, "getForce"));
-            if (var5 >= 0.95) {
-                call(var4, "addScoreboardTag", "spree242_parallax_full");
-                if (unlocked(var0, var2, 5)) {
-                    call(var4, "addScoreboardTag", "spree242_parallax_mark");
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (yes(call(var1, "isCancelled"))) {
+                    return;
                 }
-            }
 
-            UUID var7 = id(var2);
-            if (crossArmed.getOrDefault(var7, 0L) > now() && unlocked(var0, var2, 7)) {
-                crossArmed.remove(var7);
-                call(var4, "addScoreboardTag", "spree242_parallax_cross");
-                fx(add(loc(var2), 0.0, 1.2, 0.0), "END_ROD", 28, 0.8, 0.5, 0.8, 0.1);
-                sound(var2, "minecraft:block.beacon.activate", 0.9F, 1.5F);
-            } else if (parallaxArmed.getOrDefault(var7, 0L) > now() && unlocked(var0, var2, 3)) {
-                parallaxArmed.remove(var7);
-                call(var4, "addScoreboardTag", "spree242_parallax_singularity");
-                fx(add(loc(var2), 0.0, 1.2, 0.0), "PORTAL", 22, 0.45, 0.4, 0.45, 0.05);
+                Object var2 = call(var1, "getEntity");
+                Object var3 = call(var1, "getBow");
+                Object var4 = call(var1, "getProjectile");
+                if (!player(var2) || !"parallax".equals(relic(var3)) || !cls("org.bukkit.entity.AbstractArrow").isInstance(var4)) {
+                    return;
+                }
+
+                double var5 = num(call(var1, "getForce"));
+                if (var5 >= 0.95) {
+                    call(var4, "addScoreboardTag", "spree242_parallax_full");
+                    if (unlocked(var0, var2, 5)) {
+                        call(var4, "addScoreboardTag", "spree242_parallax_mark");
+                    }
+                }
+
+                UUID var7 = id(var2);
+                if (crossArmed.getOrDefault(var7, 0L) > now() && unlocked(var0, var2, 7)) {
+                    crossArmed.remove(var7);
+                    call(var4, "addScoreboardTag", "spree242_parallax_cross");
+                    fx(add(loc(var2), 0.0, 1.2, 0.0), "END_ROD", 28, 0.8, 0.5, 0.8, 0.1);
+                    sound(var2, "minecraft:block.beacon.activate", 0.9F, 1.5F);
+                } else if (parallaxArmed.getOrDefault(var7, 0L) > now() && unlocked(var0, var2, 3)) {
+                    parallaxArmed.remove(var7);
+                    call(var4, "addScoreboardTag", "spree242_parallax_singularity");
+                    fx(add(loc(var2), 0.0, 1.2, 0.0), "PORTAL", 22, 0.45, 0.4, 0.45, 0.05);
+                }
+            } catch (Throwable var8) {
+                warn("parallax shot", var8);
             }
-        } catch (Throwable var8) {
-            warn("parallax shot", var8);
         }
     }
 
@@ -625,139 +635,147 @@ public final class LegendaryRework242 {
     }
 
     public static void bowDamage(Object var0, Object var1) {
-        try {
-            if (yes(call(var1, "isCancelled"))) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (yes(call(var1, "isCancelled"))) {
+                    return;
+                }
 
-            Object var2 = call(var1, "getDamager");
-            Object var3 = call(var1, "getEntity");
-            if (!tag(var2, "full") && !tag(var2, "cross") && !tag(var2, "singularity")) {
-                return;
-            }
+                Object var2 = call(var1, "getDamager");
+                Object var3 = call(var1, "getEntity");
+                if (!tag(var2, "full") && !tag(var2, "cross") && !tag(var2, "singularity")) {
+                    return;
+                }
 
-            Object var4 = maybe(var2, "getShooter");
-            if (!eligible(var4, var3) || num(call(var1, "getFinalDamage")) <= 0.0) {
-                return;
-            }
+                Object var4 = maybe(var2, "getShooter");
+                if (!eligible(var4, var3) || num(call(var1, "getFinalDamage")) <= 0.0) {
+                    return;
+                }
 
-            double var5 = tag(var2, "full") ? 1.5 : 0.0;
-            if (tag(var2, "mark") && distance(var4, var3) >= 15.0) {
-                var5 += 2.5;
-                call(var0, "reduceCooldown", var4, "arcshift", 3000L);
-            }
+                double var5 = tag(var2, "full") ? 1.5 : 0.0;
+                if (tag(var2, "mark") && distance(var4, var3) >= 15.0) {
+                    var5 += 2.5;
+                    call(var0, "reduceCooldown", var4, "arcshift", 3000L);
+                }
 
-            if (tag(var2, "cross")) {
-                var5 += 4.0;
-            }
+                if (tag(var2, "cross")) {
+                    var5 += 4.0;
+                }
 
-            if (var5 > 0.0) {
-                call(var1, "setDamage", num(call(var1, "getDamage")) + var5);
-            }
+                if (var5 > 0.0) {
+                    call(var1, "setDamage", num(call(var1, "getDamage")) + var5);
+                }
 
-            fx(add(loc(var3), 0.0, 1.0, 0.0), "END_ROD", 18, 0.4, 0.5, 0.4, 0.08);
-            sound(var3, "minecraft:block.amethyst_block.hit", 0.8F, 1.4F);
-            if (tag(var2, "singularity")) {
-                later(() -> {
-                    try {
-                        if (!yes(call(var1, "isCancelled")) && !yes(call(var3, "isDead"))) {
-                            ring(var3, 3.0, "PORTAL");
+                fx(add(loc(var3), 0.0, 1.0, 0.0), "END_ROD", 18, 0.4, 0.5, 0.4, 0.08);
+                sound(var3, "minecraft:block.amethyst_block.hit", 0.8F, 1.4F);
+                if (tag(var2, "singularity")) {
+                    later(() -> {
+                        try {
+                            if (!yes(call(var1, "isCancelled")) && !yes(call(var3, "isDead"))) {
+                                ring(var3, 3.0, "PORTAL");
 
-                            for (Object var4x : nearbyPlayers(var3)) {
-                                if (eligible(var4, var4x) && !(distance(var3, var4x) > 3.5) && los(var3, var4x)) {
-                                    effect(var4x, "SLOWNESS", 60, 1);
-                                    if (!var4x.equals(var3)) {
-                                        Object var5x = loc(var4x);
-                                        Object var6 = loc(var3);
-                                        double var7x = x(var6) - x(var5x);
-                                        double var9 = z(var6) - z(var5x);
-                                        double var11 = Math.hypot(var7x, var9);
-                                        if (var11 > 0.1) {
-                                            call(var4x, "setVelocity", vec(var7x / var11 * 0.7, 0.18, var9 / var11 * 0.7));
+                                for (Object var4x : nearbyPlayers(var3)) {
+                                    if (eligible(var4, var4x) && !(distance(var3, var4x) > 3.5) && los(var3, var4x)) {
+                                        effect(var4x, "SLOWNESS", 60, 1);
+                                        if (!var4x.equals(var3)) {
+                                            Object var5x = loc(var4x);
+                                            Object var6 = loc(var3);
+                                            double var7x = x(var6) - x(var5x);
+                                            double var9 = z(var6) - z(var5x);
+                                            double var11 = Math.hypot(var7x, var9);
+                                            if (var11 > 0.1) {
+                                                call(var4x, "setVelocity", vec(var7x / var11 * 0.7, 0.18, var9 / var11 * 0.7));
+                                            }
                                         }
                                     }
                                 }
                             }
+                        } catch (Throwable var13) {
+                            warn("singularity impact", var13);
                         }
-                    } catch (Throwable var13) {
-                        warn("singularity impact", var13);
-                    }
-                }, 1L);
-            }
+                    }, 1L);
+                }
 
-            if (tag(var2, "cross")) {
-                later(
-                    () -> {
-                        try {
-                            if (yes(call(var1, "isCancelled"))) {
-                                return;
-                            }
-
-                            ring(var3, 3.5, "END_ROD");
-
-                            for (Object var4x : nearbyPlayers(var3)) {
-                                if (!var4x.equals(var3)
-                                    && eligible(var4, var4x)
-                                    && !(distance(var3, var4x) > 5.5)
-                                    && los(var3, var4x)
-                                    && trueHit(var4, var4x, 4.0)) {
-                                    fx(add(loc(var4x), 0.0, 1.0, 0.0), "ELECTRIC_SPARK", 18, 0.3, 0.5, 0.3, 0.1);
-                                    sound(var4x, "minecraft:block.amethyst_block.break", 0.8F, 1.0F);
+                if (tag(var2, "cross")) {
+                    later(
+                        () -> {
+                            try {
+                                if (yes(call(var1, "isCancelled"))) {
+                                    return;
                                 }
+
+                                ring(var3, 3.5, "END_ROD");
+
+                                for (Object var4x : nearbyPlayers(var3)) {
+                                    if (!var4x.equals(var3)
+                                        && eligible(var4, var4x)
+                                        && !(distance(var3, var4x) > 5.5)
+                                        && los(var3, var4x)
+                                        && trueHit(var4, var4x, 4.0)) {
+                                        fx(add(loc(var4x), 0.0, 1.0, 0.0), "ELECTRIC_SPARK", 18, 0.3, 0.5, 0.3, 0.1);
+                                        sound(var4x, "minecraft:block.amethyst_block.break", 0.8F, 1.0F);
+                                    }
+                                }
+                            } catch (Throwable var5x) {
+                                warn("crossfire impact", var5x);
                             }
-                        } catch (Throwable var5x) {
-                            warn("crossfire impact", var5x);
-                        }
-                    },
-                    1L
-                );
+                        },
+                        1L
+                    );
+                }
+            } catch (Throwable var7) {
+                warn("bow hit", var7);
             }
-        } catch (Throwable var7) {
-            warn("bow hit", var7);
         }
     }
 
     public static void bowTrail(Object var0, Object var1) {
-        try {
-            Object var2 = call(var1, "getEntity");
-            if (tag(var2, "cross") || tag(var2, "singularity")) {
-                Object var3 = loc(var2);
-                fx(var3, tag(var2, "cross") ? "END_ROD" : "PORTAL", 24, 0.35, 0.35, 0.35, 0.05);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                Object var2 = call(var1, "getEntity");
+                if (tag(var2, "cross") || tag(var2, "singularity")) {
+                    Object var3 = loc(var2);
+                    fx(var3, tag(var2, "cross") ? "END_ROD" : "PORTAL", 24, 0.35, 0.35, 0.35, 0.05);
+                }
+            } catch (Throwable var4) {
+                warn("bow impact", var4);
             }
-        } catch (Throwable var4) {
-            warn("bow impact", var4);
         }
     }
 
     public static void flickerFX(Object var0, Object var1, Object var2) {
-        try {
-            if (yes(call(var2, "isCancelled")) || num(call(var2, "getFinalDamage")) <= 0.0) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            try {
+                if (yes(call(var2, "isCancelled")) || num(call(var2, "getFinalDamage")) <= 0.0) {
+                    return;
+                }
 
-            Object var3 = add(loc(var1), 0.0, 1.0, 0.0);
-            fx(var3, "SWEEP_ATTACK", 2, 0.15, 0.2, 0.15, 0.0);
-            fx(var3, "CRIT", 10, 0.3, 0.45, 0.3, 0.15);
-        } catch (Throwable var4) {
-            warn("flicker FX", var4);
+                Object var3 = add(loc(var1), 0.0, 1.0, 0.0);
+                fx(var3, "SWEEP_ATTACK", 2, 0.15, 0.2, 0.15, 0.0);
+                fx(var3, "CRIT", 10, 0.3, 0.45, 0.3, 0.15);
+            } catch (Throwable var4) {
+                warn("flicker FX", var4);
+            }
         }
     }
 
     public static void flickerDash(Object var0) {
-        ring(var0, 1.2, "ELECTRIC_SPARK");
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            ring(var0, 1.2, "ELECTRIC_SPARK");
 
-        try {
-            for (int var1 = 1; var1 <= 4; var1++) {
-                later(() -> {
-                    try {
-                        fx(add(loc(var0), 0.0, 0.7, 0.0), "CLOUD", 8, 0.2, 0.4, 0.2, 0.05);
-                    } catch (Throwable var2x) {
-                        warn("flicker trail", var2x);
-                    }
-                }, var1 * 2L);
+            try {
+                for (int var1 = 1; var1 <= 4; var1++) {
+                    later(() -> {
+                        try {
+                            fx(add(loc(var0), 0.0, 0.7, 0.0), "CLOUD", 8, 0.2, 0.4, 0.2, 0.05);
+                        } catch (Throwable var2x) {
+                            warn("flicker trail", var2x);
+                        }
+                    }, var1 * 2L);
+                }
+            } catch (Throwable var2) {
+                warn("flicker dash", var2);
             }
-        } catch (Throwable var2) {
-            warn("flicker dash", var2);
         }
     }
 
@@ -1149,31 +1167,33 @@ public final class LegendaryRework242 {
     }
 
     public static void quickdraw(Object var0, Object var1, double var2) {
-        if (!(var2 <= 0.0)) {
-            try {
-                Object var4 = call(var1, "getDamager");
-                Object var5 = call(var1, "getEntity");
-                if (!eligible(var4, var5)) {
-                    return;
-                }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (!(var2 <= 0.0)) {
+                try {
+                    Object var4 = call(var1, "getDamager");
+                    Object var5 = call(var1, "getEntity");
+                    if (!eligible(var4, var5)) {
+                        return;
+                    }
 
-                later(
-                    () -> {
-                        try {
-                            if (!yes(call(var1, "isCancelled"))
-                                && num(call(var1, "getFinalDamage")) > 0.0
-                                && eligible(var4, var5)
-                                && trueHit(var4, var5, var2)) {
-                                fx(add(loc(var5), 0.0, 1.0, 0.0), "ELECTRIC_SPARK", 15, 0.2, 0.45, 0.2, 0.1);
+                    later(
+                        () -> {
+                            try {
+                                if (!yes(call(var1, "isCancelled"))
+                                    && num(call(var1, "getFinalDamage")) > 0.0
+                                    && eligible(var4, var5)
+                                    && trueHit(var4, var5, var2)) {
+                                    fx(add(loc(var5), 0.0, 1.0, 0.0), "ELECTRIC_SPARK", 15, 0.2, 0.45, 0.2, 0.1);
+                                }
+                            } catch (Throwable var6x) {
+                                warn("quickdraw true damage", var6x);
                             }
-                        } catch (Throwable var6x) {
-                            warn("quickdraw true damage", var6x);
-                        }
-                    },
-                    1L
-                );
-            } catch (Throwable var6) {
-                warn("quickdraw schedule", var6);
+                        },
+                        1L
+                    );
+                } catch (Throwable var6) {
+                    warn("quickdraw schedule", var6);
+                }
             }
         }
     }

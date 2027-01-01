@@ -160,6 +160,7 @@ public final class TundraSlowBridge {
                             TundraSlowBridge.Effect var13 = var2.computeIfAbsent(
                                 var6, var1 -> new TundraSlowBridge.Effect(var10)
                             );
+                            var13.owner = field(var20, "owner");
                             var13.slow = Math.max(var13.slow, Math.min(0.8, var11));
                         }
                     }
@@ -181,6 +182,10 @@ public final class TundraSlowBridge {
                                 var24, var1 -> new TundraSlowBridge.Effect(var26)
                             );
                             if (var21.equals("SLOWED")) {
+                                if (var16.owner == null) {
+                                    var16.owner = field(var25, "owner");
+                                }
+
                                 var16.slow = Math.max(var16.slow, Math.min(0.8, var14));
                             } else {
                                 var16.boost = Math.max(var16.boost, Math.min(0.8, var14));
@@ -329,7 +334,9 @@ public final class TundraSlowBridge {
                         }
 
                         if (var6.slow > 0.0 && (var10 || ticks % 6 == 0)) {
-                            snow(var6.player, var10 ? 10 : 3);
+                            try (OwnParticles.Scope own = OwnParticles.by(var6.owner)) {
+                                snow(var6.player, var10 ? 10 : 3);
+                            }
                         }
                     } catch (Throwable var13) {
                         warn("apply speed/attack for " + var5, var13);
@@ -393,6 +400,7 @@ public final class TundraSlowBridge {
         Object player;
         double slow;
         double boost;
+        Object owner;
 
         Effect(Object var1) {
             this.player = var1;

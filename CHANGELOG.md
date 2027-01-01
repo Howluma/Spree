@@ -1,5 +1,34 @@
 # Changelog
 
+## SpreeCore 3.110 (2027-01-01)
+
+### Riptide for everyone
+
+- The Tidewalker upgrade is removed. Everyone can use Riptide tridents, without an upgrade and without a cooldown.
+- The enchanting table offers Riptide to everyone.
+- A player who owns Tidewalker gets 3 new options for that slot. If Tidewalker is in the current cycle, another upgrade takes its place. The cycle and its end do not change.
+- Momentum still works with Riptide launches. There are now 36 combat and 81 major upgrades.
+
+### Your own ability particles
+
+- /spree particles turns off the particles of your own abilities, upgrades and legendaries, and turns them on again. Also /spree particles on, off and status. It is on by default and saved for each player.
+- Other players still see your particles, and you still see theirs.
+- Particles of Minecraft itself stay, such as potion swirls, wind charge bursts and damage hearts. So does the burst when a player is killed.
+
+### Oak saplings and observers
+
+- An oak sapling gives a block update that activates observers next to it, at a random time every 1 to 3 minutes, so about every 2 minutes. It needs no light. The sapling does not change or grow from it.
+- This works for saplings in loaded chunks, without going through the world: each one waits for its own time.
+- New settings oak-saplings.observer-updates (true), minimum-seconds (60) and maximum-seconds (180), also under Settings, Server Utilities.
+
+/help: the Riptide line is gone from the banned items, and /spree particles is on the commands page. A help.yml that was not edited is updated.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.109. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder. SpreePractice 1.8.0 works with this version.
+
+Tested on a Purpur 1.21.11 server with simulated players: two Riptide launches in a row without an upgrade, particles of the upgrades and all 12 legendaries as seen by the owner and by another player, observers next to saplings in full darkness, saved data from 3.104 and 3.109, and SpreePractice 1.8.0. Not tried with a real game client.
+
+Files: OwnParticles.java and SaplingPulses.java (new), Season3.java, Season105.java, EnchantTable.java, UpgradePool.java, catalog.tsv, help.yml, config.yml, CoreChecks.java, and every class that shows ability particles.
+
 ## SpreeCore 3.109 (2026-12-31)
 
 ### Most upgrades stay each cycle

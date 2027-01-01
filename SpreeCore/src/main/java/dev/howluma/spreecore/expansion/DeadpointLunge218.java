@@ -1,5 +1,6 @@
 package dev.howluma.spreecore.expansion;
 
+import dev.howluma.spreecore.OwnParticles;
 import dev.howluma.spreecore.LegendaryFx216;
 import dev.howluma.spreecore.LegendaryIdentity;
 import java.lang.reflect.Field;
@@ -280,7 +281,9 @@ public final class DeadpointLunge218 {
                 }
             }
 
-            LegendaryFx216.entity(var1, "deadpoint_dash");
+            try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+                LegendaryFx216.entity(var1, "deadpoint_dash");
+            }
             LegendaryFx216.sound(var1, "minecraft:entity.player.attack.sweep", 1.1F, 1.45F);
         } catch (Throwable var17) {
             warn("Could not process jab", var17);

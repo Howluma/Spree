@@ -13,7 +13,7 @@ import java.util.logging.Logger;
 import java.util.stream.IntStream;
 
 public final class CleanCommands {
-    static final List<String> PLAYER = Season24.filter(List.of("build", "claim", "rebirth", "top", "upgrades", "withdraw", "hud"));
+    static final List<String> PLAYER = Season24.filter(List.of("build", "claim", "rebirth", "top", "upgrades", "withdraw", "hud", "particles"));
     static final Set<String> ADMIN_ALIASES = Set.of("craftedstorage", "set", "freeze", "give", "nospree");
     static final List<String> ADMIN = Season24.filter(
         List.of(
@@ -40,7 +40,7 @@ public final class CleanCommands {
             "rotation"
         )
     );
-    static final String USAGE = "/spree [build|claim|rebirth|top|withdraw [amount|all]|hud]";
+    static final String USAGE = "/spree [build|claim|rebirth|top|withdraw [amount|all]|hud|particles]";
 
     static int bounded(String var0, int var1, int var2) {
         int var3 = Integer.parseInt(var0);
@@ -112,7 +112,7 @@ public final class CleanCommands {
                     }
 
                     if (var3.length > 1) {
-                        Season3.msg(var1, "/spree [build|claim|upgrades|top|withdraw [amount|all]|hud]");
+                        Season3.msg(var1, "/spree [build|claim|upgrades|top|withdraw [amount|all]|hud|particles]");
                         return true;
                     }
 
@@ -141,7 +141,7 @@ public final class CleanCommands {
                             Season3.msg(var1, "Spree HUD " + (var21 ? "hidden" : "shown") + ".");
                             break;
                         default:
-                            Season3.msg(var1, "/spree [build|claim|upgrades|top|withdraw [amount|all]|hud]");
+                            Season3.msg(var1, "/spree [build|claim|upgrades|top|withdraw [amount|all]|hud|particles]");
                     }
 
                     return true;

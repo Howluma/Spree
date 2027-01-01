@@ -46,7 +46,7 @@ public final class CoreCommands implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender var1, Command var2, String var3, String[] var4) {
-        return HudPreference.command(this.plugin, var1, var2, var4) ? true : Season17Admin.command(this, var1, var2, var4);
+        return HudPreference.command(this.plugin, var1, var2, var4) || OwnParticles.command(this.plugin, var1, var2, var4) ? true : Season17Admin.command(this, var1, var2, var4);
     }
 
     public void withdraw(Player player, String[] args) {
@@ -247,6 +247,6 @@ public final class CoreCommands implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender var1, Command var2, String var3, String[] var4) {
         List var5 = Season17Admin.complete(var1, var2, var4);
-        return HudPreference.complete(var1, var2, var4, var5);
+        return OwnParticles.complete(var1, var2, var4, HudPreference.complete(var1, var2, var4, var5));
     }
 }

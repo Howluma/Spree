@@ -147,58 +147,60 @@ final class SeismicLanding {
     }
 
     static void shockwave(Object var0, Object var1) {
-        if (eligible(var0) && Season3.ready(var0, "seismic_landing")) {
-            double var2 = SeasonTalentBalance.d("seismic_landing.radius", 1.0, 0.0);
-            double var4 = SeasonTalentBalance.d("seismic_landing.damage", 2.0, 0.0);
-            if (Double.isFinite(var2) && !(var2 <= 0.0) && Double.isFinite(var4) && !(var4 <= 0.0)) {
-                if (Season3.call(world(var1), "getNearbyEntities", var1, var2, var2, var2) instanceof Collection var7) {
-                    ArrayList var8 = new ArrayList();
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            if (eligible(var0) && Season3.ready(var0, "seismic_landing")) {
+                double var2 = SeasonTalentBalance.d("seismic_landing.radius", 1.0, 0.0);
+                double var4 = SeasonTalentBalance.d("seismic_landing.damage", 2.0, 0.0);
+                if (Double.isFinite(var2) && !(var2 <= 0.0) && Double.isFinite(var4) && !(var4 <= 0.0)) {
+                    if (Season3.call(world(var1), "getNearbyEntities", var1, var2, var2, var2) instanceof Collection var7) {
+                        ArrayList var8 = new ArrayList();
 
-                    for (Object var10 : var7) {
-                        if (target(var0, var10)
-                            && !(SeasonMechanics.distance(var1, SeasonMechanics.location(var10)) > var2)
-                            && flagLineOfSight(var0, var10)) {
-                            var8.add(var10);
+                        for (Object var10 : var7) {
+                            if (target(var0, var10)
+                                && !(SeasonMechanics.distance(var1, SeasonMechanics.location(var10)) > var2)
+                                && flagLineOfSight(var0, var10)) {
+                                var8.add(var10);
+                            }
                         }
-                    }
 
-                    if (!var8.isEmpty() && Season3.proc(var0, "seismic_landing", 16)) {
-                        Season3.guard("Seismic Landing shockwave ring", () -> ring(var1, var2));
+                        if (!var8.isEmpty() && Season3.proc(var0, "seismic_landing", 16)) {
+                            Season3.guard("Seismic Landing shockwave ring", () -> ring(var1, var2));
 
-                        for (Object var12 : var8) {
-                            Season3.guard(
-                                "Seismic Landing target",
-                                () -> {
-                                    if (SeasonMechanics.valid(var12)) {
-                                        Object var7x = SeasonMechanics.location(var12);
-                                        double var8x = SeasonMechanics.distance(var1, var7x);
-                                        if (Double.isFinite(var8x) && !(var8x > var2)) {
-                                            double var10x = Math.max(0.0, 1.0 - var8x / var2);
-                                            double var12x = Math.max(0.2, var4 * var10x);
-                                            double var14 = health(var12);
-                                            Season3.call(var12, "damage", var12x, var0);
-                                            if (SeasonMechanics.valid(var12) && health(var12) < var14) {
-                                                TalentStatus.struck(var12, "SEISMIC LANDING", "A shockwave knocked you back");
-                                                double var16 = SeasonMechanics.x(var7x) - SeasonMechanics.x(var1);
-                                                double var18 = SeasonMechanics.z(var7x) - SeasonMechanics.z(var1);
-                                                double var20 = Math.hypot(var16, var18);
-                                                if (var20 < 1.0E-6) {
-                                                    var16 = 1.0;
-                                                    var18 = 0.0;
-                                                    var20 = 1.0;
+                            for (Object var12 : var8) {
+                                Season3.guard(
+                                    "Seismic Landing target",
+                                    () -> {
+                                        if (SeasonMechanics.valid(var12)) {
+                                            Object var7x = SeasonMechanics.location(var12);
+                                            double var8x = SeasonMechanics.distance(var1, var7x);
+                                            if (Double.isFinite(var8x) && !(var8x > var2)) {
+                                                double var10x = Math.max(0.0, 1.0 - var8x / var2);
+                                                double var12x = Math.max(0.2, var4 * var10x);
+                                                double var14 = health(var12);
+                                                Season3.call(var12, "damage", var12x, var0);
+                                                if (SeasonMechanics.valid(var12) && health(var12) < var14) {
+                                                    TalentStatus.struck(var12, "SEISMIC LANDING", "A shockwave knocked you back");
+                                                    double var16 = SeasonMechanics.x(var7x) - SeasonMechanics.x(var1);
+                                                    double var18 = SeasonMechanics.z(var7x) - SeasonMechanics.z(var1);
+                                                    double var20 = Math.hypot(var16, var18);
+                                                    if (var20 < 1.0E-6) {
+                                                        var16 = 1.0;
+                                                        var18 = 0.0;
+                                                        var20 = 1.0;
+                                                    }
+
+                                                    double var22 = 0.8 * Math.max(0.2, var10x);
+                                                    Season3.call(
+                                                        var12,
+                                                        "setVelocity",
+                                                        SeasonMechanics.vector(var16 / var20 * var22, 0.3, var18 / var20 * var22)
+                                                    );
                                                 }
-
-                                                double var22 = 0.8 * Math.max(0.2, var10x);
-                                                Season3.call(
-                                                    var12,
-                                                    "setVelocity",
-                                                    SeasonMechanics.vector(var16 / var20 * var22, 0.3, var18 / var20 * var22)
-                                                );
                                             }
                                         }
                                     }
-                                }
-                            );
+                                );
+                            }
                         }
                     }
                 }

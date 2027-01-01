@@ -1,5 +1,6 @@
 package dev.howluma.spreecore.expansion;
 
+import dev.howluma.spreecore.OwnParticles;
 import dev.howluma.spreecore.LegendaryFx216;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -79,16 +80,18 @@ public final class DarkheartEffects {
     }
 
     public static void exchangeSuccessful(Object var0, Object var1) {
-        LegendaryFx216.entity(var1, "abyssal_exchange");
-        LegendaryFx216.entity(var0, "abyssal_exchange");
-        if (plugin != null && var1 != null) {
-            try {
-                potion(var1, "BLINDNESS", 100, 0, true, true);
-                potion(var1, "WITHER", 100, 4, true, true);
-                cue(var1, "minecraft:block.respawn_anchor.deplete", 1.15F, 0.65F);
-                cue(var0, "minecraft:entity.enderman.teleport", 0.9F, 1.1F);
-            } catch (Throwable var3) {
-                log("Abyssal Exchange debuffs failed: " + var3);
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            LegendaryFx216.entity(var1, "abyssal_exchange");
+            LegendaryFx216.entity(var0, "abyssal_exchange");
+            if (plugin != null && var1 != null) {
+                try {
+                    potion(var1, "BLINDNESS", 100, 0, true, true);
+                    potion(var1, "WITHER", 100, 4, true, true);
+                    cue(var1, "minecraft:block.respawn_anchor.deplete", 1.15F, 0.65F);
+                    cue(var0, "minecraft:entity.enderman.teleport", 0.9F, 1.1F);
+                } catch (Throwable var3) {
+                    log("Abyssal Exchange debuffs failed: " + var3);
+                }
             }
         }
     }

@@ -45,13 +45,15 @@ public final class BloodstormEcho1847 {
     }
 
     private static void effect(Object var0, Object var1) {
-        CrimsonThreadBridge.dustBurst(var1, 16);
-        CrimsonThreadBridge.dustBurst(var0, 5);
-        CrimsonThreadBridge.sound(var1, "minecraft:entity.player.attack.sweep", 0.72F, 0.65F);
-        CrimsonThreadBridge.sound(var0, "minecraft:block.amethyst_cluster.hit", 0.6F, 0.8F);
-        CrimsonThreadBridge.action(var0, "&4&lBLOODSTORM &8| &7Echo landed (+25%)");
-        CrimsonThreadBridge.action(var1, "&4&lBLOODSTORM &8| &7Echo hit!");
-        BloodVisual1854.onEcho(var0, var1);
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            CrimsonThreadBridge.dustBurst(var1, 16);
+            CrimsonThreadBridge.dustBurst(var0, 5);
+            CrimsonThreadBridge.sound(var1, "minecraft:entity.player.attack.sweep", 0.72F, 0.65F);
+            CrimsonThreadBridge.sound(var0, "minecraft:block.amethyst_cluster.hit", 0.6F, 0.8F);
+            CrimsonThreadBridge.action(var0, "&4&lBLOODSTORM &8| &7Echo landed (+25%)");
+            CrimsonThreadBridge.action(var1, "&4&lBLOODSTORM &8| &7Echo hit!");
+            BloodVisual1854.onEcho(var0, var1);
+        }
     }
 
     public static void schedule(Object var0, Object var1, Object var2, Object var3, Object var4, int var5) {

@@ -261,46 +261,48 @@ public final class CrimsonThreadBridge {
     }
 
     private static void confirmMark(Object var0, Object var1, Object var2, Object var3, CrimsonThreadBridge.ThreadState var4) {
-        try {
-            if (THREADS.get(var4.owner) != var4 || var4.marked() || var4.armedAt + 8000L <= System.currentTimeMillis()) {
-                return;
-            }
-
-            if (var3 == null) {
-                Object var10 = null;
-            } else {
-                if (yes(call(var3, "isCancelled"))) {
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                if (THREADS.get(var4.owner) != var4 || var4.marked() || var4.armedAt + 8000L <= System.currentTimeMillis()) {
                     return;
                 }
 
-                Object var5 = call(var3, "getFinalDamage");
-                if (!(var5 instanceof Number) || ((Number)var5).doubleValue() <= 0.0) {
+                if (var3 == null) {
+                    Object var10 = null;
+                } else {
+                    if (yes(call(var3, "isCancelled"))) {
+                        return;
+                    }
+
+                    Object var5 = call(var3, "getFinalDamage");
+                    if (!(var5 instanceof Number) || ((Number)var5).doubleValue() <= 0.0) {
+                        return;
+                    }
+                }
+
+                if (!yes(call(var2, "isOnline")) || !yes(call(var1, "isOnline")) || dead(var2) || dead(var1)) {
                     return;
                 }
-            }
 
-            if (!yes(call(var2, "isOnline")) || !yes(call(var1, "isOnline")) || dead(var2) || dead(var1)) {
-                return;
-            }
+                if (!yes(helper("allowPlayerHit", var1, var2)) || !activeWeapon(var0, var1)) {
+                    return;
+                }
 
-            if (!yes(helper("allowPlayerHit", var1, var2)) || !activeWeapon(var0, var1)) {
-                return;
+                long var6 = System.currentTimeMillis();
+                var4.target = var2;
+                var4.targetId = id(var2);
+                var4.markedUntil = var6 + option(var0, "crimson-thread-duration-seconds", 7, 1, 30) * 1000L;
+                int var8 = option(var0, "crimson-thread-cooldown-seconds", 45, 1, 3600);
+                COOLDOWNS.put(var4.owner, var6 + var8 * 1000L);
+                action(var1, "&4&lCRIMSON THREAD &8| &7Press F to Threadstep");
+                action(var2, "&c&lMARKED &8| &7Blood's Bane has tethered you!");
+                sound(var1, "minecraft:block.amethyst_cluster.hit", 0.85F, 0.72F);
+                sound(var2, "minecraft:entity.warden.heartbeat", 0.8F, 1.4F);
+                dustBurst(var2, 20);
+                visual(var4, var0);
+            } catch (Throwable var9) {
+                warn("apply mark", var9);
             }
-
-            long var6 = System.currentTimeMillis();
-            var4.target = var2;
-            var4.targetId = id(var2);
-            var4.markedUntil = var6 + option(var0, "crimson-thread-duration-seconds", 7, 1, 30) * 1000L;
-            int var8 = option(var0, "crimson-thread-cooldown-seconds", 45, 1, 3600);
-            COOLDOWNS.put(var4.owner, var6 + var8 * 1000L);
-            action(var1, "&4&lCRIMSON THREAD &8| &7Press F to Threadstep");
-            action(var2, "&c&lMARKED &8| &7Blood's Bane has tethered you!");
-            sound(var1, "minecraft:block.amethyst_cluster.hit", 0.85F, 0.72F);
-            sound(var2, "minecraft:entity.warden.heartbeat", 0.8F, 1.4F);
-            dustBurst(var2, 20);
-            visual(var4, var0);
-        } catch (Throwable var9) {
-            warn("apply mark", var9);
         }
     }
 
@@ -309,42 +311,44 @@ public final class CrimsonThreadBridge {
     }
 
     private static void push(CrimsonThreadBridge.ThreadState var0, double var1, double var3, int var5) {
-        try {
-            if (!var0.dashed
-                || !yes(call(var0.caster, "isOnline"))
-                || !yes(call(var0.target, "isOnline"))
-                || dead(var0.caster)
-                || dead(var0.target)) {
-                return;
-            }
+        try (OwnParticles.Scope own = OwnParticles.by(var0.caster)) {
+            try {
+                if (!var0.dashed
+                    || !yes(call(var0.caster, "isOnline"))
+                    || !yes(call(var0.target, "isOnline"))
+                    || dead(var0.caster)
+                    || dead(var0.target)) {
+                    return;
+                }
 
-            if (!call(var0.caster, "getWorld").equals(call(var0.target, "getWorld"))) {
-                return;
-            }
+                if (!call(var0.caster, "getWorld").equals(call(var0.target, "getWorld"))) {
+                    return;
+                }
 
-            Object var6 = call(var0.caster, "getLocation");
-            double var7 = n(var6, "getX");
-            double var9 = n(var6, "getY");
-            double var11 = n(var6, "getZ");
-            double var13 = var1 - var7;
-            double var15 = var3 - var11;
-            double var17 = Math.hypot(var13, var15);
-            if (var17 < 1.35
-                || !clearPath(var0.caster, var7, var9, var11, var1, n(call(var0.target, "getLocation"), "getY"), var3)) {
-                return;
-            }
+                Object var6 = call(var0.caster, "getLocation");
+                double var7 = n(var6, "getX");
+                double var9 = n(var6, "getY");
+                double var11 = n(var6, "getZ");
+                double var13 = var1 - var7;
+                double var15 = var3 - var11;
+                double var17 = Math.hypot(var13, var15);
+                if (var17 < 1.35
+                    || !clearPath(var0.caster, var7, var9, var11, var1, n(call(var0.target, "getLocation"), "getY"), var3)) {
+                    return;
+                }
 
-            double var19 = Math.min(var17, var5 == 0 ? 1.22 : 1.05);
-            double var21 = yes(call(var0.caster, "isOnGround")) ? 0.15 : 0.045;
-            Class var23 = Class.forName("org.bukkit.util.Vector");
-            Object var24 = var23.getConstructor(double.class, double.class, double.class)
-                .newInstance(var13 / var17 * var19, var21, var15 / var17 * var19);
-            call(var0.caster, "setVelocity", var24);
-            if (var5 == 0) {
-                dustBurst(var0.caster, 15);
+                double var19 = Math.min(var17, var5 == 0 ? 1.22 : 1.05);
+                double var21 = yes(call(var0.caster, "isOnGround")) ? 0.15 : 0.045;
+                Class var23 = Class.forName("org.bukkit.util.Vector");
+                Object var24 = var23.getConstructor(double.class, double.class, double.class)
+                    .newInstance(var13 / var17 * var19, var21, var15 / var17 * var19);
+                call(var0.caster, "setVelocity", var24);
+                if (var5 == 0) {
+                    dustBurst(var0.caster, 15);
+                }
+            } catch (Throwable var25) {
+                warn("velocity dash", var25);
             }
-        } catch (Throwable var25) {
-            warn("velocity dash", var25);
         }
     }
 
@@ -386,49 +390,51 @@ public final class CrimsonThreadBridge {
 
     private static void later(Object var0, Runnable var1, long var2) throws ReflectiveOperationException {
         Object var4 = Class.forName("org.bukkit.Bukkit").getMethod("getScheduler").invoke(null);
-        call(var4, "runTaskLater", var0, var1, Math.max(0L, var2));
+        call(var4, "runTaskLater", var0, OwnParticles.carry(var1), Math.max(0L, var2));
     }
 
     private static void visual(CrimsonThreadBridge.ThreadState var0, Object var1) {
-        CrimsonThreadGlow1866.sync();
-        if (THREADS.get(var0.owner) == var0 && var0.marked() && var0.markedUntil > System.currentTimeMillis()) {
-            try {
-                if (!yes(call(var0.caster, "isOnline")) || !yes(call(var0.target, "isOnline"))) {
-                    return;
-                }
-
-                Object var2 = call(var0.caster, "getLocation");
-                Object var3 = call(var0.target, "getLocation");
-                if (!call(var0.caster, "getWorld").equals(call(var0.target, "getWorld"))) {
-                    return;
-                }
-
-                double var4 = n(var2, "getX");
-                double var6 = n(var2, "getY") + 1.25;
-                double var8 = n(var2, "getZ");
-                double var10 = n(var3, "getX");
-                double var12 = n(var3, "getY") + 1.25;
-                double var14 = n(var3, "getZ");
-                double var16 = Math.sqrt(
-                    Math.pow(var4 - var10, 2.0) + Math.pow(var6 - var12, 2.0) + Math.pow(var8 - var14, 2.0)
-                );
-                if (var16 < 20.0) {
-                    for (int var18 = 1; var18 <= Math.min(15.0, Math.ceil(var16 * 1.5)); var18++) {
-                        double var19 = var18 / (Math.min(15.0, Math.ceil(var16 * 1.5)) + 1.0);
-                        Object var21 = call(var2, "clone");
-                        call(var21, "add", (var10 - var4) * var19, 1.25 + (var12 - var6) * var19, (var14 - var8) * var19);
-                        dust(call(var0.caster, "getWorld"), var21, 1);
+        try (OwnParticles.Scope own = OwnParticles.by(var0.caster)) {
+            CrimsonThreadGlow1866.sync();
+            if (THREADS.get(var0.owner) == var0 && var0.marked() && var0.markedUntil > System.currentTimeMillis()) {
+                try {
+                    if (!yes(call(var0.caster, "isOnline")) || !yes(call(var0.target, "isOnline"))) {
+                        return;
                     }
-                }
 
-                if (++var0.visualStep % 5 == 0) {
-                    action(var0.caster, "&cCrimson Thread &8| &7F to Threadstep");
-                    action(var0.target, "&cBlood's Bane &8| &7You are marked");
-                }
+                    Object var2 = call(var0.caster, "getLocation");
+                    Object var3 = call(var0.target, "getLocation");
+                    if (!call(var0.caster, "getWorld").equals(call(var0.target, "getWorld"))) {
+                        return;
+                    }
 
-                later(plugin(var1), () -> visual(var0, var1), 4L);
-            } catch (Throwable var22) {
-                warn("thread visuals", var22);
+                    double var4 = n(var2, "getX");
+                    double var6 = n(var2, "getY") + 1.25;
+                    double var8 = n(var2, "getZ");
+                    double var10 = n(var3, "getX");
+                    double var12 = n(var3, "getY") + 1.25;
+                    double var14 = n(var3, "getZ");
+                    double var16 = Math.sqrt(
+                        Math.pow(var4 - var10, 2.0) + Math.pow(var6 - var12, 2.0) + Math.pow(var8 - var14, 2.0)
+                    );
+                    if (var16 < 20.0) {
+                        for (int var18 = 1; var18 <= Math.min(15.0, Math.ceil(var16 * 1.5)); var18++) {
+                            double var19 = var18 / (Math.min(15.0, Math.ceil(var16 * 1.5)) + 1.0);
+                            Object var21 = call(var2, "clone");
+                            call(var21, "add", (var10 - var4) * var19, 1.25 + (var12 - var6) * var19, (var14 - var8) * var19);
+                            dust(call(var0.caster, "getWorld"), var21, 1);
+                        }
+                    }
+
+                    if (++var0.visualStep % 5 == 0) {
+                        action(var0.caster, "&cCrimson Thread &8| &7F to Threadstep");
+                        action(var0.target, "&cBlood's Bane &8| &7You are marked");
+                    }
+
+                    later(plugin(var1), () -> visual(var0, var1), 4L);
+                } catch (Throwable var22) {
+                    warn("thread visuals", var22);
+                }
             }
         }
     }

@@ -224,7 +224,7 @@ public final class LegendaryFx216 {
                 Object var6 = call(var2, "clone");
 
                 for (byte var7 = 5; var7 < Math.min(var4, 40); var7 += 5) {
-                    Runnable var8 = () -> render(var1, var6, var3);
+                    Runnable var8 = OwnParticles.carry(() -> render(var1, var6, var3));
                     call(var5, "runTaskLater", var0, var8, (long)var7);
                 }
             } catch (Throwable var9) {

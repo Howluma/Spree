@@ -646,8 +646,9 @@ public final class CombatExtensions implements Listener {
                         }
 
                         if (!var10) {
-                            var2.getWorld()
-                                .spawnParticle(Particle.GUST_EMITTER_SMALL, var2.getLocation().add(0.0, 0.6, 0.0), 1);
+                            try (OwnParticles.Scope own = OwnParticles.by(var2)) {
+                                OwnParticles.spawn(var2.getWorld(), Particle.GUST_EMITTER_SMALL, var2.getLocation().add(0.0, 0.6, 0.0), 1);
+                            }
                             var2.getWorld().playSound(var2.getLocation(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.0F, 1.0F);
                         }
 
@@ -885,27 +886,29 @@ public final class CombatExtensions implements Listener {
 
     /** Repulse: throws visible enemies near the player away from them. */
     static void repulse(Player player) {
-        if (combat(player)) {
-            double radius = v("repulse.radius");
-            Location center = player.getLocation();
-            player.getWorld().spawnParticle(Particle.GUST_EMITTER_SMALL, center.clone().add(0.0, 0.8, 0.0), 1);
-            player.getWorld().playSound(center, Sound.ENTITY_BREEZE_WIND_BURST, 1.0F, 0.9F);
+        try (OwnParticles.Scope own = OwnParticles.by(player)) {
+            if (combat(player)) {
+                double radius = v("repulse.radius");
+                Location center = player.getLocation();
+                OwnParticles.spawn(player.getWorld(), Particle.GUST_EMITTER_SMALL, center.clone().add(0.0, 0.8, 0.0), 1);
+                player.getWorld().playSound(center, Sound.ENTITY_BREEZE_WIND_BURST, 1.0F, 0.9F);
 
-            for (Player target : player.getWorld().getPlayers()) {
-                if (enemy(player, target)
-                    && target.getLocation().distanceSquared(center) <= radius * radius
-                    && player.hasLineOfSight(target)) {
-                    Vector away = target.getLocation().toVector().subtract(center.toVector()).setY(0);
-                    if (away.lengthSquared() < 1.0E-6) {
-                        away = center.getDirection().setY(0);
+                for (Player target : player.getWorld().getPlayers()) {
+                    if (enemy(player, target)
+                        && target.getLocation().distanceSquared(center) <= radius * radius
+                        && player.hasLineOfSight(target)) {
+                        Vector away = target.getLocation().toVector().subtract(center.toVector()).setY(0);
+                        if (away.lengthSquared() < 1.0E-6) {
+                            away = center.getDirection().setY(0);
+                        }
+
+                        if (away.lengthSquared() < 1.0E-6) {
+                            away = new Vector(1, 0, 0);
+                        }
+
+                        target.setVelocity(away.normalize().multiply(v("repulse.strength")).setY(0.4));
+                        TalentStatus.struck(target, "REPULSED", "Thrown back by a wounded enemy");
                     }
-
-                    if (away.lengthSquared() < 1.0E-6) {
-                        away = new Vector(1, 0, 0);
-                    }
-
-                    target.setVelocity(away.normalize().multiply(v("repulse.strength")).setY(0.4));
-                    TalentStatus.struck(target, "REPULSED", "Thrown back by a wounded enemy");
                 }
             }
         }

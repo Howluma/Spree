@@ -220,14 +220,16 @@ public final class TalentStatus implements Listener {
         }
     }
 
-    static void bleedTick(Object target) {
-        if (target instanceof Player victim && setting("negative-effects")) {
-            if (setting("particles")) {
-                victim.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, victim.getLocation().add(0.0, 1.0, 0.0), 6, 0.25, 0.35, 0.25, 0.02);
-            }
+    static void bleedTick(Object attacker, Object target) {
+        try (OwnParticles.Scope own = OwnParticles.by(attacker)) {
+            if (target instanceof Player victim && setting("negative-effects")) {
+                if (setting("particles")) {
+                    OwnParticles.spawn(victim.getWorld(), Particle.DAMAGE_INDICATOR, victim.getLocation().add(0.0, 1.0, 0.0), 6, 0.25, 0.35, 0.25, 0.02);
+                }
 
-            if (setting("sounds")) {
-                victim.playSound(victim.getLocation(), Sound.ENTITY_PLAYER_HURT_SWEET_BERRY_BUSH, 0.8F, 0.8F);
+                if (setting("sounds")) {
+                    victim.playSound(victim.getLocation(), Sound.ENTITY_PLAYER_HURT_SWEET_BERRY_BUSH, 0.8F, 0.8F);
+                }
             }
         }
     }

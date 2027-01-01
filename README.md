@@ -1,6 +1,6 @@
-# SpreeCore 3.109
+# SpreeCore 3.110
 
-The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.109.
+The Spree SMP plugin for Minecraft Java 1.21.11 (Paper or Purpur, Java 21): Spree progression, Talents, legendary weapons, custom enchanting, opening day tools and events. [CHANGELOG.md](CHANGELOG.md) lists what changed from 3.58 to 3.110.
 
 The Java files were recovered from the 3.57 plugin JAR by decompiling it, then repaired and developed further. [RECOVERY.md](RECOVERY.md) has the details.
 
@@ -43,7 +43,7 @@ For an offline build, you can point the script to an existing local Purpur 1.21.
 java Build.java --test --server "C:\Minecraft\Purpur"
 ```
 
-Output goes to `build/SpreeCore-3.109-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
+Output goes to `build/SpreeCore-3.110-recovered.jar`. On Windows, `build-windows.bat` runs the same build and checks.
 
 Player data, server settings, datapacks, SpreePractice and the texture pack are not in this repository.
 
@@ -69,6 +69,8 @@ Core classes are under `SpreeCore/src/main/java/dev/howluma/spreecore/`.
 | Upgrades removed in 3.105, moved settings | `Season105.java` |
 | One major category, Shield Bash | `SeasonProgress.java`, `Season3.java`, `CombatExtensions.java` |
 | Upgrades brought back in 3.106 | `ReturnedUpgrades.java`, `TotemTalents.java`, `RicochetTnt.java` |
+| Hiding your own ability particles (`/spree particles`) | `OwnParticles.java` |
+| Oak saplings that activate observers | `SaplingPulses.java` |
 | Vanilla menu background | `VanillaMenus.java` |
 | Global death sounds | `DeathSounds.java`, `combat-feedback.global-death` in `config.yml` |
 | Carry limits | `rules/CarryPolicy.java`, `AbilityBalance.carryLimit` |

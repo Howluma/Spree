@@ -107,30 +107,30 @@ public final class TalentFeedback implements Listener {
     }
 
     private void visual(Player player, String talent, boolean ready, boolean subtle) {
-        if (!SeasonVisuals.legacyVisual(player, talent, ready, subtle)) {
-            if (this.enabled("enabled")) {
-                if (this.enabled("sounds")) {
-                    Sound s = ready ? Sound.BLOCK_NOTE_BLOCK_PLING : sound(talent);
-                    player.playSound(
-                        player.getLocation(),
-                        s,
-                        subtle ? 0.22F : (ready ? 0.8F : 0.65F),
-                        ready ? 1.65F : (subtle ? 1.5F : 1.05F)
-                    );
-                }
-
-                if (this.enabled("particles")) {
-                    Location where = player.getLocation().add(0.0, 1.15, 0.0);
-                    player.getWorld()
-                        .spawnParticle(
-                            ready ? Particle.END_ROD : particle(talent),
-                            where,
-                            subtle ? 4 : (ready ? 8 : 13),
-                            0.33,
-                            0.48,
-                            0.33,
-                            0.018
+        try (OwnParticles.Scope own = OwnParticles.by(player)) {
+            if (!SeasonVisuals.legacyVisual(player, talent, ready, subtle)) {
+                if (this.enabled("enabled")) {
+                    if (this.enabled("sounds")) {
+                        Sound s = ready ? Sound.BLOCK_NOTE_BLOCK_PLING : sound(talent);
+                        player.playSound(
+                            player.getLocation(),
+                            s,
+                            subtle ? 0.22F : (ready ? 0.8F : 0.65F),
+                            ready ? 1.65F : (subtle ? 1.5F : 1.05F)
                         );
+                    }
+
+                    if (this.enabled("particles")) {
+                        Location where = player.getLocation().add(0.0, 1.15, 0.0);
+                        OwnParticles.spawn(player.getWorld(), ready ? Particle.END_ROD : particle(talent),
+                                where,
+                                subtle ? 4 : (ready ? 8 : 13),
+                                0.33,
+                                0.48,
+                                0.33,
+                                0.018
+                            );
+                    }
                 }
             }
         }
@@ -179,7 +179,7 @@ public final class TalentFeedback implements Listener {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8F, 1.65F);
         }
 
-        if (this.enabled("particles")) {
+        if (this.enabled("particles") && !OwnParticles.hidden(player)) {
             player.spawnParticle(Particle.END_ROD, player.getLocation().add(0.0, 1.15, 0.0), 8, 0.33, 0.48, 0.33, 0.018);
         }
 

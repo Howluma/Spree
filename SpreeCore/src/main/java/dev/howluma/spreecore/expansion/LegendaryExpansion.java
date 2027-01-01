@@ -1,5 +1,6 @@
 package dev.howluma.spreecore.expansion;
 
+import dev.howluma.spreecore.OwnParticles;
 import dev.howluma.spreecore.TickSpread;
 import dev.howluma.spreecore.LegendaryCombat216;
 import dev.howluma.spreecore.LegendaryFx216;
@@ -265,28 +266,30 @@ public final class LegendaryExpansion {
     }
 
     private void legacyCast(Object var1, String var2) {
-        String var3 = switch (var2) {
-            case "tundra" -> "tundra_freeze";
-            case "butcherer" -> "blood_butcher_cleave";
-            case "stormbreaker" -> "stormbreaker_cloud";
-            case "aquafier" -> "aquifer_wave";
-            case "darkheart" -> "darkheart_sweep";
-            case "hailstorm" -> "hailstorm_frenzy";
-            default -> null;
-        };
-        if (var3 != null) {
-            String var7 = switch (var2) {
-                case "tundra" -> "minecraft:block.glass.break";
-                case "butcherer" -> "minecraft:entity.ravager.roar";
-                case "stormbreaker" -> "minecraft:entity.lightning_bolt.impact";
-                case "aquafier" -> "minecraft:item.trident.riptide_2";
-                case "darkheart" -> "minecraft:block.respawn_anchor.deplete";
-                case "hailstorm" -> "minecraft:item.crossbow.shoot";
-                default -> "ENTITY_EXPERIENCE_ORB_PICKUP";
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            String var3 = switch (var2) {
+                case "tundra" -> "tundra_freeze";
+                case "butcherer" -> "blood_butcher_cleave";
+                case "stormbreaker" -> "stormbreaker_cloud";
+                case "aquafier" -> "aquifer_wave";
+                case "darkheart" -> "darkheart_sweep";
+                case "hailstorm" -> "hailstorm_frenzy";
+                default -> null;
             };
-            this.visual(var1, var3, 16);
-            this.particle(var1, "ENCHANT", 18, 0.7, 0.6, 0.7);
-            this.sound(var1, var7, 1.0F, 1.0F);
+            if (var3 != null) {
+                String var7 = switch (var2) {
+                    case "tundra" -> "minecraft:block.glass.break";
+                    case "butcherer" -> "minecraft:entity.ravager.roar";
+                    case "stormbreaker" -> "minecraft:entity.lightning_bolt.impact";
+                    case "aquafier" -> "minecraft:item.trident.riptide_2";
+                    case "darkheart" -> "minecraft:block.respawn_anchor.deplete";
+                    case "hailstorm" -> "minecraft:item.crossbow.shoot";
+                    default -> "ENTITY_EXPERIENCE_ORB_PICKUP";
+                };
+                this.visual(var1, var3, 16);
+                this.particle(var1, "ENCHANT", 18, 0.7, 0.6, 0.7);
+                this.sound(var1, var7, 1.0F, 1.0F);
+            }
         }
     }
 
@@ -771,7 +774,7 @@ public final class LegendaryExpansion {
 
     private void runLater(long var1, Runnable var3) {
         Object var4 = call(call(this.plugin, "getServer"), "getScheduler");
-        call(var4, "runTaskLater", this.plugin, var3, var1);
+        call(var4, "runTaskLater", this.plugin, OwnParticles.carry(var3), var1);
     }
 
     private void runTimer(long var1, long var3, Runnable var5) {
@@ -851,11 +854,13 @@ public final class LegendaryExpansion {
                 } else {
                     Object var11 = this.entityById(var10.owner, var10.arrow);
                     if (var11 != null) {
-                        LegendaryRepair217.trail(var11, var10.crossfire);
-                        if (var10.crossfire) {
-                            this.visual(var11, "parallax_beam", 2);
-                        } else {
-                            this.particle(var11, "CRIT", 2, 0.08, 0.08, 0.08);
+                        try (OwnParticles.Scope own = OwnParticles.by(var10.owner)) {
+                            LegendaryRepair217.trail(var11, var10.crossfire);
+                            if (var10.crossfire) {
+                                this.visual(var11, "parallax_beam", 2);
+                            } else {
+                                this.particle(var11, "CRIT", 2, 0.08, 0.08, 0.08);
+                            }
                         }
                     }
                 }
@@ -1189,218 +1194,222 @@ public final class LegendaryExpansion {
     }
 
     private void active(Object var1, String var2) {
-        if (!LegendaryRework242.active(this, var1, var2)) {
-            switch (var2) {
-                case "deadpoint":
-                    if (!this.unlocked(var1, 3)) {
-                        this.send(var1, "&7Riposte unlocks at Spree 5.");
-                        return;
-                    }
-
-                    if (!this.ready(var1, "riposte")) {
-                        this.send(var1, "&7Riposte is recharging.");
-                        return;
-                    }
-
-                    this.cooldown(var1, "riposte", 22.0);
-                    this.counterUntil.put(this.id(var1), now() + 1250L);
-                    this.sound(var1, "minecraft:item.shield.block", 1.2F, 0.9F);
-                    this.particle(var1, "ENCHANT", 14, 0.35, 0.7, 0.35);
-                    this.visual(var1, "phantom_thrust", 8);
-                    this.send(var1, "&3Riposte armed! &7Parry the next hit.");
-                    break;
-                case "faultline":
-                    if (!this.unlocked(var1, 3)) {
-                        this.send(var1, "&7Upheaval unlocks at Spree 5.");
-                        return;
-                    }
-
-                    if (!this.ready(var1, "upheaval")) {
-                        this.send(var1, "&7Upheaval is recharging.");
-                        return;
-                    }
-
-                    this.cooldown(var1, "upheaval", 22.0);
-                    this.faultlineUpheaval(var1);
-                    break;
-                case "parallax":
-                    if (!this.unlocked(var1, 3)) {
-                        this.send(var1, "&7Arcshift unlocks at Spree 5.");
-                        return;
-                    }
-
-                    UUID var5 = this.controlledArrow.get(this.id(var1));
-                    if (var5 != null) {
-                        LegendaryExpansion.Shot var6 = this.arrows.get(var5);
-                        Object var7 = this.entityById(var1, var5);
-                        if (var6 != null && var7 != null && !var6.redirected) {
-                            Object var8 = call(var7, "getVelocity");
-                            double var9 = number(call(var8, "length"));
-                            call(var7, "setVelocity", this.vec(var1, Math.max(1.4, var9)));
-                            var6.redirected = true;
-                            this.sound(var1, "ENTITY_ILLUSIONER_CAST_SPELL", 0.8F, 1.6F);
-                            this.visual(var7, "parallax_ricochet", 6);
-                            this.controlledArrow.remove(this.id(var1));
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (!LegendaryRework242.active(this, var1, var2)) {
+                switch (var2) {
+                    case "deadpoint":
+                        if (!this.unlocked(var1, 3)) {
+                            this.send(var1, "&7Riposte unlocks at Spree 5.");
+                            return;
                         }
-                    } else if (this.ready(var1, "arcshift")) {
-                        this.arcshiftArmed.put(this.id(var1), now() + 15000L);
-                        this.send(var1, "&6Arcshift armed &7- redirect with F after the shot.");
-                        this.sound(var1, "BLOCK_AMETHYST_BLOCK_CHIME", 0.8F, 1.5F);
-                    } else {
-                        this.send(var1, "&7Arcshift is recharging.");
-                    }
-                    break;
-                case "crescendo":
-                    if (this.bladesLeft.getOrDefault(this.id(var1), 0) > 0
-                        && now() < this.bladesUntil.getOrDefault(this.id(var1), 0L)) {
-                        this.fireBlade(var1);
-                        return;
-                    }
 
-                    if (!this.unlocked(var1, 3)) {
-                        this.send(var1, "&7Runebreak unlocks at Spree 5.");
-                        return;
-                    }
+                        if (!this.ready(var1, "riposte")) {
+                            this.send(var1, "&7Riposte is recharging.");
+                            return;
+                        }
 
-                    if (!this.ready(var1, "runebreak")) {
-                        this.send(var1, "&7Runebreak is recharging.");
-                        return;
-                    }
+                        this.cooldown(var1, "riposte", 22.0);
+                        this.counterUntil.put(this.id(var1), now() + 1250L);
+                        this.sound(var1, "minecraft:item.shield.block", 1.2F, 0.9F);
+                        this.particle(var1, "ENCHANT", 14, 0.35, 0.7, 0.35);
+                        this.visual(var1, "phantom_thrust", 8);
+                        this.send(var1, "&3Riposte armed! &7Parry the next hit.");
+                        break;
+                    case "faultline":
+                        if (!this.unlocked(var1, 3)) {
+                            this.send(var1, "&7Upheaval unlocks at Spree 5.");
+                            return;
+                        }
 
-                    this.cooldown(var1, "runebreak", 16.0);
-                    this.sweep(var1, 12.0, 1.55, 4.0, "crescendo_slash", "minecraft:block.amethyst_block.resonate");
-                    break;
-                case "flicker":
-                    if (!this.unlocked(var1, 3)) {
-                        this.send(var1, "&7Feintstep unlocks at Spree 5.");
-                        return;
-                    }
+                        if (!this.ready(var1, "upheaval")) {
+                            this.send(var1, "&7Upheaval is recharging.");
+                            return;
+                        }
 
-                    if (!this.ready(var1, "feintstep")) {
-                        this.send(var1, "&7Feintstep is recharging.");
-                        return;
-                    }
+                        this.cooldown(var1, "upheaval", 22.0);
+                        this.faultlineUpheaval(var1);
+                        break;
+                    case "parallax":
+                        if (!this.unlocked(var1, 3)) {
+                            this.send(var1, "&7Arcshift unlocks at Spree 5.");
+                            return;
+                        }
 
-                    this.cooldown(var1, "feintstep", 18.0);
-                    this.feintstep(var1);
+                        UUID var5 = this.controlledArrow.get(this.id(var1));
+                        if (var5 != null) {
+                            LegendaryExpansion.Shot var6 = this.arrows.get(var5);
+                            Object var7 = this.entityById(var1, var5);
+                            if (var6 != null && var7 != null && !var6.redirected) {
+                                Object var8 = call(var7, "getVelocity");
+                                double var9 = number(call(var8, "length"));
+                                call(var7, "setVelocity", this.vec(var1, Math.max(1.4, var9)));
+                                var6.redirected = true;
+                                this.sound(var1, "ENTITY_ILLUSIONER_CAST_SPELL", 0.8F, 1.6F);
+                                this.visual(var7, "parallax_ricochet", 6);
+                                this.controlledArrow.remove(this.id(var1));
+                            }
+                        } else if (this.ready(var1, "arcshift")) {
+                            this.arcshiftArmed.put(this.id(var1), now() + 15000L);
+                            this.send(var1, "&6Arcshift armed &7- redirect with F after the shot.");
+                            this.sound(var1, "BLOCK_AMETHYST_BLOCK_CHIME", 0.8F, 1.5F);
+                        } else {
+                            this.send(var1, "&7Arcshift is recharging.");
+                        }
+                        break;
+                    case "crescendo":
+                        if (this.bladesLeft.getOrDefault(this.id(var1), 0) > 0
+                            && now() < this.bladesUntil.getOrDefault(this.id(var1), 0L)) {
+                            this.fireBlade(var1);
+                            return;
+                        }
+
+                        if (!this.unlocked(var1, 3)) {
+                            this.send(var1, "&7Runebreak unlocks at Spree 5.");
+                            return;
+                        }
+
+                        if (!this.ready(var1, "runebreak")) {
+                            this.send(var1, "&7Runebreak is recharging.");
+                            return;
+                        }
+
+                        this.cooldown(var1, "runebreak", 16.0);
+                        this.sweep(var1, 12.0, 1.55, 4.0, "crescendo_slash", "minecraft:block.amethyst_block.resonate");
+                        break;
+                    case "flicker":
+                        if (!this.unlocked(var1, 3)) {
+                            this.send(var1, "&7Feintstep unlocks at Spree 5.");
+                            return;
+                        }
+
+                        if (!this.ready(var1, "feintstep")) {
+                            this.send(var1, "&7Feintstep is recharging.");
+                            return;
+                        }
+
+                        this.cooldown(var1, "feintstep", 18.0);
+                        this.feintstep(var1);
+                }
             }
         }
     }
 
     private void ultimate(Object var1, String var2) {
-        if (!LegendaryRework242.ultimate(this, var1, var2)) {
-            if (!this.unlocked(var1, 7)) {
-                this.send(var1, "&7This signature ability unlocks at Spree 15.");
-            } else {
-                switch (var2) {
-                    case "deadpoint":
-                        if (!this.ready(var1, "breakneck")) {
-                            return;
-                        }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (!LegendaryRework242.ultimate(this, var1, var2)) {
+                if (!this.unlocked(var1, 7)) {
+                    this.send(var1, "&7This signature ability unlocks at Spree 15.");
+                } else {
+                    switch (var2) {
+                        case "deadpoint":
+                            if (!this.ready(var1, "breakneck")) {
+                                return;
+                            }
 
-                        this.cooldown(var1, "breakneck", 45.0);
-                        this.breakneckUntil.put(this.id(var1), now() + 850L);
-                        Object var8 = this.vec(var1, 2.45);
-                        maybe(var8, "setY", 0.11);
-                        call(var1, "setVelocity", var8);
-                        this.sound(var1, "minecraft:entity.player.attack.sweep", 1.4F, 1.0F);
-                        this.visual(var1, "deadpoint_dash", 10);
-                        this.particle(var1, "CLOUD", 25, 0.6, 0.2, 0.6);
+                            this.cooldown(var1, "breakneck", 45.0);
+                            this.breakneckUntil.put(this.id(var1), now() + 850L);
+                            Object var8 = this.vec(var1, 2.45);
+                            maybe(var8, "setY", 0.11);
+                            call(var1, "setVelocity", var8);
+                            this.sound(var1, "minecraft:entity.player.attack.sweep", 1.4F, 1.0F);
+                            this.visual(var1, "deadpoint_dash", 10);
+                            this.particle(var1, "CLOUD", 25, 0.6, 0.2, 0.6);
 
-                        for (int var9 = 1; var9 <= 5; var9++) {
-                            this.runLater(var9 * 2, () -> {
-                                if (this.breakneckUntil.getOrDefault(this.id(var1), 0L) > now()) {
-                                    this.visual(var1, "deadpoint_dash", 6);
-                                }
-                            });
-                        }
-                        break;
-                    case "faultline":
-                        if (!this.ready(var1, "earthsplitter")) {
-                            return;
-                        }
+                            for (int var9 = 1; var9 <= 5; var9++) {
+                                this.runLater(var9 * 2, () -> {
+                                    if (this.breakneckUntil.getOrDefault(this.id(var1), 0L) > now()) {
+                                        this.visual(var1, "deadpoint_dash", 6);
+                                    }
+                                });
+                            }
+                            break;
+                        case "faultline":
+                            if (!this.ready(var1, "earthsplitter")) {
+                                return;
+                            }
 
-                        this.cooldown(var1, "earthsplitter", 60.0);
-                        HashSet var5 = new HashSet();
-                        this.sound(var1, "minecraft:block.anvil.land", 1.7F, 1.0F);
+                            this.cooldown(var1, "earthsplitter", 60.0);
+                            HashSet var5 = new HashSet();
+                            this.sound(var1, "minecraft:block.anvil.land", 1.7F, 1.0F);
 
-                        for (int var6 = 1; var6 <= 3; var6++) {
-                            int var7 = var6;
-                            this.runLater(
-                                var6 * 8,
-                                () -> {
-                                    if (LegendaryRepair217.readyPlayer(var1)) {
-                                        Object var4 = call(var1, "getWorld");
-                                        Object var5x = this.vector(var1);
-                                        Object var6x = call(var1, "getLocation");
-                                        double var7x = number(call(var5x, "getX"));
-                                        double var9x = number(call(var5x, "getZ"));
-                                        double var11 = Math.max(0.001, Math.hypot(var7x, var9x));
-                                        Object var13 = call(
-                                            call(var6x, "clone"),
-                                            "add",
-                                            var7x / var11 * var7 * 3.0,
-                                            0.25,
-                                            var9x / var11 * var7 * 3.0
-                                        );
-                                        this.display(var4, var13, "faultline_wave", 12);
-                                        LegendaryRepair217.wave(var1, var13, var7);
+                            for (int var6 = 1; var6 <= 3; var6++) {
+                                int var7 = var6;
+                                this.runLater(
+                                    var6 * 8,
+                                    () -> {
+                                        if (LegendaryRepair217.readyPlayer(var1)) {
+                                            Object var4 = call(var1, "getWorld");
+                                            Object var5x = this.vector(var1);
+                                            Object var6x = call(var1, "getLocation");
+                                            double var7x = number(call(var5x, "getX"));
+                                            double var9x = number(call(var5x, "getZ"));
+                                            double var11 = Math.max(0.001, Math.hypot(var7x, var9x));
+                                            Object var13 = call(
+                                                call(var6x, "clone"),
+                                                "add",
+                                                var7x / var11 * var7 * 3.0,
+                                                0.25,
+                                                var9x / var11 * var7 * 3.0
+                                            );
+                                            this.display(var4, var13, "faultline_wave", 12);
+                                            LegendaryRepair217.wave(var1, var13, var7);
 
-                                        for (Object var15 : this.players(var4)) {
-                                            if (LegendaryRepair217.canTarget(var1, var15)
-                                                && !this.id(var15).equals(this.id(var1))
-                                                && this.distanceLocation(var13, var15) < 2.6 + var7 * 0.55
-                                                && var5.add(this.id(var15))) {
-                                                LegendaryRework242.earthHit(this, var1, var15, 4.0);
-                                                LegendaryRework242.skipEarthLaunch(this, var15, 0.0, 0.8, 0.0);
+                                            for (Object var15 : this.players(var4)) {
+                                                if (LegendaryRepair217.canTarget(var1, var15)
+                                                    && !this.id(var15).equals(this.id(var1))
+                                                    && this.distanceLocation(var13, var15) < 2.6 + var7 * 0.55
+                                                    && var5.add(this.id(var15))) {
+                                                    LegendaryRework242.earthHit(this, var1, var15, 4.0);
+                                                    LegendaryRework242.skipEarthLaunch(this, var15, 0.0, 0.8, 0.0);
+                                                }
                                             }
                                         }
                                     }
-                                }
-                            );
-                        }
-                        break;
-                    case "parallax":
-                        if (!this.ready(var1, "crossfire")) {
-                            return;
-                        }
+                                );
+                            }
+                            break;
+                        case "parallax":
+                            if (!this.ready(var1, "crossfire")) {
+                                return;
+                            }
 
-                        this.cooldown(var1, "crossfire", 60.0);
-                        this.crossfireArmed.put(this.id(var1), now() + 15000L);
-                        this.sound(var1, "minecraft:entity.arrow.shoot", 1.0F, 1.0F);
-                        this.send(var1, "&6Crossfire armed! &7Your next arrow merges with two spectral archers.");
-                        this.conjureArchers(var1);
-                        break;
-                    case "crescendo":
-                        if (!this.ready(var1, "grandfinale")) {
-                            return;
-                        }
+                            this.cooldown(var1, "crossfire", 60.0);
+                            this.crossfireArmed.put(this.id(var1), now() + 15000L);
+                            this.sound(var1, "minecraft:entity.arrow.shoot", 1.0F, 1.0F);
+                            this.send(var1, "&6Crossfire armed! &7Your next arrow merges with two spectral archers.");
+                            this.conjureArchers(var1);
+                            break;
+                        case "crescendo":
+                            if (!this.ready(var1, "grandfinale")) {
+                                return;
+                            }
 
-                        this.cooldown(var1, "grandfinale", 55.0);
-                        this.bladesLeft.put(this.id(var1), 3);
-                        this.bladesUntil.put(this.id(var1), now() + 6000L);
-                        this.finaleDamage.remove(this.id(var1));
-                        this.send(var1, "&eGrand Finale! &7Press F to fire each summoned blade.");
-                        this.sound(var1, "minecraft:block.amethyst_block.resonate", 1.5F, 0.85F);
-                        this.conjureBlades(var1);
-                        break;
-                    case "flicker":
-                        if (!this.ready(var1, "bladewaltz")) {
-                            return;
-                        }
+                            this.cooldown(var1, "grandfinale", 55.0);
+                            this.bladesLeft.put(this.id(var1), 3);
+                            this.bladesUntil.put(this.id(var1), now() + 6000L);
+                            this.finaleDamage.remove(this.id(var1));
+                            this.send(var1, "&eGrand Finale! &7Press F to fire each summoned blade.");
+                            this.sound(var1, "minecraft:block.amethyst_block.resonate", 1.5F, 0.85F);
+                            this.conjureBlades(var1);
+                            break;
+                        case "flicker":
+                            if (!this.ready(var1, "bladewaltz")) {
+                                return;
+                            }
 
-                        this.cooldown(var1, "bladewaltz", 50.0);
-                        this.waltzUntil.put(this.id(var1), now() + 6000L);
-                        this.waltzHits.put(this.id(var1), 0);
-                        this.waltzBoost(var1, true);
-                        this.sound(var1, "minecraft:entity.enderman.teleport", 1.2F, 1.0F);
-                        this.visual(var1, "flicker_cut", 12);
-                        this.send(var1, "&aBlade Waltz! &7Three empowered strikes for 6 seconds.");
-                        this.runLater(121L, () -> {
-                            this.waltzBoost(var1, false);
-                            this.waltzUntil.remove(this.id(var1));
-                            this.waltzHits.remove(this.id(var1));
-                        });
+                            this.cooldown(var1, "bladewaltz", 50.0);
+                            this.waltzUntil.put(this.id(var1), now() + 6000L);
+                            this.waltzHits.put(this.id(var1), 0);
+                            this.waltzBoost(var1, true);
+                            this.sound(var1, "minecraft:entity.enderman.teleport", 1.2F, 1.0F);
+                            this.visual(var1, "flicker_cut", 12);
+                            this.send(var1, "&aBlade Waltz! &7Three empowered strikes for 6 seconds.");
+                            this.runLater(121L, () -> {
+                                this.waltzBoost(var1, false);
+                                this.waltzUntil.remove(this.id(var1));
+                                this.waltzHits.remove(this.id(var1));
+                            });
+                    }
                 }
             }
         }
@@ -1419,7 +1428,9 @@ public final class LegendaryExpansion {
                         this.counterUntil.remove(var4);
                         this.thrustUntil.put(var4, now() + 5000L);
                         this.sound(var2, "ITEM_SHIELD_BLOCK", 1.2F, 0.85F);
-                        this.visual(var2, "phantom_thrust", 10);
+                        try (OwnParticles.Scope own = OwnParticles.by(var2)) {
+                            this.visual(var2, "phantom_thrust", 10);
+                        }
                         this.send(var2, "&3Phantom Thrust ready &7- jab within 5 seconds.");
                     }
 
@@ -1510,32 +1521,36 @@ public final class LegendaryExpansion {
     }
 
     private void legacyImpact(Object var1, Object var2, String var3) {
-        String var4 = switch (var3) {
-            case "tundra" -> "tundra_freeze";
-            case "butcherer" -> "blood_butcher_cleave";
-            case "stormbreaker" -> "stormbreaker_cloud";
-            case "aquafier" -> "aquifer_wave";
-            case "darkheart" -> "darkheart_sweep";
-            case "bloodsbane" -> "bloodsbane_echo";
-            default -> null;
-        };
-        if (var4 != null && this.ready(var1, "legacy_hit_" + var3)) {
-            this.cooldown(var1, "legacy_hit_" + var3, 1.8);
-            this.visual(var2, var4, 9);
-            if (var3.equals("bloodsbane")) {
-                this.sound(var2, "minecraft:entity.warden.heartbeat", 0.55F, 1.2F);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            String var4 = switch (var3) {
+                case "tundra" -> "tundra_freeze";
+                case "butcherer" -> "blood_butcher_cleave";
+                case "stormbreaker" -> "stormbreaker_cloud";
+                case "aquafier" -> "aquifer_wave";
+                case "darkheart" -> "darkheart_sweep";
+                case "bloodsbane" -> "bloodsbane_echo";
+                default -> null;
+            };
+            if (var4 != null && this.ready(var1, "legacy_hit_" + var3)) {
+                this.cooldown(var1, "legacy_hit_" + var3, 1.8);
+                this.visual(var2, var4, 9);
+                if (var3.equals("bloodsbane")) {
+                    this.sound(var2, "minecraft:entity.warden.heartbeat", 0.55F, 1.2F);
+                }
             }
         }
     }
 
     private void projectileLaunch(Object var1) {
-        try {
-            Object var2 = call(var1, "getEntity");
-            Object var3 = maybe(var2, "getShooter");
-            if (var3 != null && this.player(var3) && "hailstorm".equals(this.relic(this.main(var3)))) {
-                this.visual(var2, "hailstorm_bullet", 6);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            try {
+                Object var2 = call(var1, "getEntity");
+                Object var3 = maybe(var2, "getShooter");
+                if (var3 != null && this.player(var3) && "hailstorm".equals(this.relic(this.main(var3)))) {
+                    this.visual(var2, "hailstorm_bullet", 6);
+                }
+            } catch (Throwable var4) {
             }
-        } catch (Throwable var4) {
         }
     }
 
@@ -1660,34 +1675,36 @@ public final class LegendaryExpansion {
     }
 
     private void staffStrike(Object var1, Object var2) {
-        UUID var3 = this.id(var1);
-        long var4 = now();
-        ArrayDeque<Long> var6 = this.staffHits.computeIfAbsent(var3, var0 -> new ArrayDeque<>());
-        var6.addLast(var4);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            UUID var3 = this.id(var1);
+            long var4 = now();
+            ArrayDeque<Long> var6 = this.staffHits.computeIfAbsent(var3, var0 -> new ArrayDeque<>());
+            var6.addLast(var4);
 
-        while (!var6.isEmpty() && var4 - var6.peekFirst() > 7000L) {
-            var6.removeFirst();
-        }
+            while (!var6.isEmpty() && var4 - var6.peekFirst() > 7000L) {
+                var6.removeFirst();
+            }
 
-        if (var6.size() >= 3) {
-            var6.clear();
-            this.runLater(1L, () -> this.sweep(var1, 5.0, 0.65, 2.0, "crescendo_slash", "ENTITY_EVOKER_CAST_SPELL"));
-        }
+            if (var6.size() >= 3) {
+                var6.clear();
+                this.runLater(1L, () -> this.sweep(var1, 5.0, 0.65, 2.0, "crescendo_slash", "ENTITY_EVOKER_CAST_SPELL"));
+            }
 
-        if (this.unlocked(var1, 5)) {
-            Map<String, Long> var7 = this.timeouts().computeIfAbsent(var3, var0 -> new HashMap<>());
-            String var8 = "staff_guard_hits";
-            long var9 = var7.getOrDefault(var8, 0L);
-            if (var4 - var9 < 4000L && this.ready(var1, "harmonic_guard")) {
-                this.cooldown(var1, "harmonic_guard", 20.0);
-                this.staffShield.put(var3, now() + 3000L);
-                this.staffShieldHealth.put(var3, 3.0);
-                var7.remove(var8);
-                this.sound(var1, "BLOCK_AMETHYST_CLUSTER_HIT", 0.95F, 0.8F);
-                this.visual(var1, "crescendo_rune", 14);
-                this.send(var1, "&eHarmonic Guard &7absorbs 1.5 hearts for 3s.");
-            } else {
-                var7.put(var8, var4);
+            if (this.unlocked(var1, 5)) {
+                Map<String, Long> var7 = this.timeouts().computeIfAbsent(var3, var0 -> new HashMap<>());
+                String var8 = "staff_guard_hits";
+                long var9 = var7.getOrDefault(var8, 0L);
+                if (var4 - var9 < 4000L && this.ready(var1, "harmonic_guard")) {
+                    this.cooldown(var1, "harmonic_guard", 20.0);
+                    this.staffShield.put(var3, now() + 3000L);
+                    this.staffShieldHealth.put(var3, 3.0);
+                    var7.remove(var8);
+                    this.sound(var1, "BLOCK_AMETHYST_CLUSTER_HIT", 0.95F, 0.8F);
+                    this.visual(var1, "crescendo_rune", 14);
+                    this.send(var1, "&eHarmonic Guard &7absorbs 1.5 hearts for 3s.");
+                } else {
+                    var7.put(var8, var4);
+                }
             }
         }
     }
@@ -1697,46 +1714,48 @@ public final class LegendaryExpansion {
     }
 
     private void sweep(Object var1, double var2, double var4, double var6, String var8, String var9) {
-        Object var10 = call(var1, "getWorld");
-        Object var11 = call(var1, "getEyeLocation");
-        Object var12 = this.normalize(this.vector(var1));
-        double var13 = number(call(var12, "getX"));
-        double var15 = number(call(var12, "getY"));
-        double var17 = number(call(var12, "getZ"));
-        HashSet var19 = new HashSet();
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            Object var10 = call(var1, "getWorld");
+            Object var11 = call(var1, "getEyeLocation");
+            Object var12 = this.normalize(this.vector(var1));
+            double var13 = number(call(var12, "getX"));
+            double var15 = number(call(var12, "getY"));
+            double var17 = number(call(var12, "getZ"));
+            HashSet var19 = new HashSet();
 
-        for (double var20 = 1.0; var20 <= var2; var20++) {
-            Object var22 = call(call(var11, "clone"), "add", var13 * var20, var15 * var20, var17 * var20);
-            Object var23 = maybe(maybe(var22, "getBlock"), "getType");
-            if (Boolean.TRUE.equals(maybe(var23, "isSolid"))) {
-                break;
-            }
+            for (double var20 = 1.0; var20 <= var2; var20++) {
+                Object var22 = call(call(var11, "clone"), "add", var13 * var20, var15 * var20, var17 * var20);
+                Object var23 = maybe(maybe(var22, "getBlock"), "getType");
+                if (Boolean.TRUE.equals(maybe(var23, "isSolid"))) {
+                    break;
+                }
 
-            this.display(var10, var22, var8, 7);
+                this.display(var10, var22, var8, 7);
 
-            for (Object var25 : this.players(var10)) {
-                if (LegendaryRepair217.canTarget(var1, var25) && !var25.equals(var1) && var19.add(this.id(var25))) {
-                    if (this.distanceLocation(var22, var25) <= var4 + 1.0) {
-                        double var26 = var6;
-                        if ("crescendo_blade".equals(var8)) {
-                            Map<UUID, Double> var28 = this.finaleDamage.computeIfAbsent(this.id(var1), var0 -> new HashMap<>());
-                            var26 = Math.max(0.0, Math.min(var6, 8.0 - var28.getOrDefault(this.id(var25), 0.0)));
-                            if (var26 > 0.0) {
-                                var28.put(this.id(var25), var28.getOrDefault(this.id(var25), 0.0) + var26);
+                for (Object var25 : this.players(var10)) {
+                    if (LegendaryRepair217.canTarget(var1, var25) && !var25.equals(var1) && var19.add(this.id(var25))) {
+                        if (this.distanceLocation(var22, var25) <= var4 + 1.0) {
+                            double var26 = var6;
+                            if ("crescendo_blade".equals(var8)) {
+                                Map<UUID, Double> var28 = this.finaleDamage.computeIfAbsent(this.id(var1), var0 -> new HashMap<>());
+                                var26 = Math.max(0.0, Math.min(var6, 8.0 - var28.getOrDefault(this.id(var25), 0.0)));
+                                if (var26 > 0.0) {
+                                    var28.put(this.id(var25), var28.getOrDefault(this.id(var25), 0.0) + var26);
+                                }
                             }
-                        }
 
-                        if (var26 > 0.0) {
-                            this.hurt(var1, var25, var26);
+                            if (var26 > 0.0) {
+                                this.hurt(var1, var25, var26);
+                            }
+                        } else {
+                            var19.remove(this.id(var25));
                         }
-                    } else {
-                        var19.remove(this.id(var25));
                     }
                 }
             }
-        }
 
-        this.sound(var1, var9, 1.2F, 0.85F);
+            this.sound(var1, var9, 1.2F, 0.85F);
+        }
     }
 
     private void conjureBlades(Object var1) {
@@ -1753,78 +1772,82 @@ public final class LegendaryExpansion {
     }
 
     private void flickerStrike(Object var1, Object var2, Object var3) {
-        LegendaryRework242.flickerFX(var1, var2, var3);
-        if (this.unlocked(var1, 0)) {
-            Object var4 = call(var2, "getLocation");
-            Object var5 = call(var1, "getLocation");
-            Object var6 = call(call(var5, "toVector"), "subtract", call(var4, "toVector"));
-            call(var6, "setY", 0.0);
-            if (number(call(var6, "length")) > 0.05) {
-                this.normalize(var6);
-                Object var7 = this.vector(var2);
-                call(var7, "setY", 0.0);
-                this.normalize(var7);
-                double var8 = number(call(var7, "dot", var6));
-                UUID var10 = this.id(var1);
-                UUID var11 = this.id(var2);
-                long var12 = this.blindside.computeIfAbsent(var10, var0 -> new HashMap<>()).getOrDefault(var11, 0L);
-                if (var8 < 0.5 && now() - var12 > 3000L) {
-                    this.blindside.get(var10).put(var11, now());
-                    this.meleeBonus(var3, 3.5);
-                    this.sound(var1, "ENTITY_PLAYER_ATTACK_CRIT", 1.0F, 1.5F);
-                    this.visual(var2, "flicker_cut", 8);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            LegendaryRework242.flickerFX(var1, var2, var3);
+            if (this.unlocked(var1, 0)) {
+                Object var4 = call(var2, "getLocation");
+                Object var5 = call(var1, "getLocation");
+                Object var6 = call(call(var5, "toVector"), "subtract", call(var4, "toVector"));
+                call(var6, "setY", 0.0);
+                if (number(call(var6, "length")) > 0.05) {
+                    this.normalize(var6);
+                    Object var7 = this.vector(var2);
+                    call(var7, "setY", 0.0);
+                    this.normalize(var7);
+                    double var8 = number(call(var7, "dot", var6));
+                    UUID var10 = this.id(var1);
+                    UUID var11 = this.id(var2);
+                    long var12 = this.blindside.computeIfAbsent(var10, var0 -> new HashMap<>()).getOrDefault(var11, 0L);
+                    if (var8 < 0.5 && now() - var12 > 3000L) {
+                        this.blindside.get(var10).put(var11, now());
+                        this.meleeBonus(var3, 3.5);
+                        this.sound(var1, "ENTITY_PLAYER_ATTACK_CRIT", 1.0F, 1.5F);
+                        this.visual(var2, "flicker_cut", 8);
+                    }
                 }
             }
-        }
 
-        if (this.unlocked(var1, 5) && this.quickdrawUntil.getOrDefault(this.id(var1), 0L) > now()) {
-            double var14 = number(call(var3, "getDamage"));
-            double var17 = number(call(var3, "getFinalDamage"));
-            LegendaryRework242.quickdraw(this, var3, Math.max(0.0, (var14 - var17) * 0.45));
-            this.quickdrawUntil.remove(this.id(var1));
-            this.sound(var1, "ENTITY_PLAYER_ATTACK_SWEEP", 1.0F, 1.4F);
-        }
+            if (this.unlocked(var1, 5) && this.quickdrawUntil.getOrDefault(this.id(var1), 0L) > now()) {
+                double var14 = number(call(var3, "getDamage"));
+                double var17 = number(call(var3, "getFinalDamage"));
+                LegendaryRework242.quickdraw(this, var3, Math.max(0.0, (var14 - var17) * 0.45));
+                this.quickdrawUntil.remove(this.id(var1));
+                this.sound(var1, "ENTITY_PLAYER_ATTACK_SWEEP", 1.0F, 1.4F);
+            }
 
-        if (this.unlocked(var1, 7) && this.waltzUntil.getOrDefault(this.id(var1), 0L) > now()) {
-            int var15 = this.waltzHits.getOrDefault(this.id(var1), 0);
-            if (var15 < 3) {
-                int var16 = var15 + 1;
+            if (this.unlocked(var1, 7) && this.waltzUntil.getOrDefault(this.id(var1), 0L) > now()) {
+                int var15 = this.waltzHits.getOrDefault(this.id(var1), 0);
+                if (var15 < 3) {
+                    int var16 = var15 + 1;
 
-                this.meleeBonus(var3, switch (var16) {
-                    case 1 -> 2.0;
-                    case 2 -> 3.0;
-                    default -> 4.0;
-                });
-                this.waltzHits.put(this.id(var1), var16);
-                this.visual(var2, "flicker_cut", 12);
-                this.sound(var1, "ENTITY_PLAYER_ATTACK_SWEEP", 0.8F, 1.05F + var16 * 0.16F);
+                    this.meleeBonus(var3, switch (var16) {
+                        case 1 -> 2.0;
+                        case 2 -> 3.0;
+                        default -> 4.0;
+                    });
+                    this.waltzHits.put(this.id(var1), var16);
+                    this.visual(var2, "flicker_cut", 12);
+                    this.sound(var1, "ENTITY_PLAYER_ATTACK_SWEEP", 0.8F, 1.05F + var16 * 0.16F);
+                }
             }
         }
     }
 
     private void feintstep(Object var1) {
-        Object var2 = call(var1, "getLocation");
-        this.afterimage(var1, var2);
-        Object var3 = call(var1, "getVelocity");
-        double var4 = number(call(var3, "getX"));
-        double var6 = number(call(var3, "getZ"));
-        double var8 = Math.hypot(var4, var6);
-        Object var10;
-        if (var8 < 0.08) {
-            var10 = this.vec(var1, -1.65);
-        } else {
-            var10 = call(var3, "clone");
-            call(var10, "setY", 0.0);
-            this.normalize(var10);
-            call(var10, "multiply", 1.65);
-        }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            Object var2 = call(var1, "getLocation");
+            this.afterimage(var1, var2);
+            Object var3 = call(var1, "getVelocity");
+            double var4 = number(call(var3, "getX"));
+            double var6 = number(call(var3, "getZ"));
+            double var8 = Math.hypot(var4, var6);
+            Object var10;
+            if (var8 < 0.08) {
+                var10 = this.vec(var1, -1.65);
+            } else {
+                var10 = call(var3, "clone");
+                call(var10, "setY", 0.0);
+                this.normalize(var10);
+                call(var10, "multiply", 1.65);
+            }
 
-        call(var10, "setY", 0.11);
-        call(var1, "setVelocity", var10);
-        this.sound(var1, "minecraft:entity.enderman.teleport", 0.9F, 1.2F);
-        this.particle(var1, "CLOUD", 21, 0.3, 0.45, 0.3);
-        this.visual(this.atLocation(call(var1, "getWorld"), var2), "flicker_afterimage", 28);
-        LegendaryRework242.flickerDash(var1);
+            call(var10, "setY", 0.11);
+            call(var1, "setVelocity", var10);
+            this.sound(var1, "minecraft:entity.enderman.teleport", 0.9F, 1.2F);
+            this.particle(var1, "CLOUD", 21, 0.3, 0.45, 0.3);
+            this.visual(this.atLocation(call(var1, "getWorld"), var2), "flicker_afterimage", 28);
+            LegendaryRework242.flickerDash(var1);
+        }
     }
 
     private void afterimage(Object var1, Object var2) {
@@ -1996,43 +2019,45 @@ public final class LegendaryExpansion {
     }
 
     private void launchArrow(Object var1, double var2) {
-        if (this.ready(var1, "parallax_shot")) {
-            try {
-                Class var4 = Class.forName("org.bukkit.entity.Arrow");
-                Object var5 = call(var1, "launchProjectile", var4);
-                double var6 = 1.0 + 2.1 * var2;
-                call(var5, "setVelocity", this.vec(var1, var6));
-                maybe(var5, "setCritical", var2 > 0.92);
-                Enum var8 = Enum.valueOf(
-                    Class.forName("org.bukkit.entity.AbstractArrow$PickupStatus").asSubclass(Enum.class), "DISALLOWED"
-                );
-                call(var5, "setPickupStatus", var8);
-                LegendaryExpansion.Shot var9 = new LegendaryExpansion.Shot(this.id(var5), var1, var2);
-                var9.crossfire = this.crossfireArmed.getOrDefault(this.id(var1), 0L) > now();
-                if (var9.crossfire) {
-                    this.crossfireArmed.remove(this.id(var1));
-                    this.conjureArchers(var1);
-                    LegendaryRepair217.crossfireLaunch(var1, var5);
-                    this.visual(var5, "parallax_beam", 10);
-                }
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (this.ready(var1, "parallax_shot")) {
+                try {
+                    Class var4 = Class.forName("org.bukkit.entity.Arrow");
+                    Object var5 = call(var1, "launchProjectile", var4);
+                    double var6 = 1.0 + 2.1 * var2;
+                    call(var5, "setVelocity", this.vec(var1, var6));
+                    maybe(var5, "setCritical", var2 > 0.92);
+                    Enum var8 = Enum.valueOf(
+                        Class.forName("org.bukkit.entity.AbstractArrow$PickupStatus").asSubclass(Enum.class), "DISALLOWED"
+                    );
+                    call(var5, "setPickupStatus", var8);
+                    LegendaryExpansion.Shot var9 = new LegendaryExpansion.Shot(this.id(var5), var1, var2);
+                    var9.crossfire = this.crossfireArmed.getOrDefault(this.id(var1), 0L) > now();
+                    if (var9.crossfire) {
+                        this.crossfireArmed.remove(this.id(var1));
+                        this.conjureArchers(var1);
+                        LegendaryRepair217.crossfireLaunch(var1, var5);
+                        this.visual(var5, "parallax_beam", 10);
+                    }
 
-                if (this.arcshiftArmed.getOrDefault(this.id(var1), 0L) > now()) {
-                    this.arcshiftArmed.remove(this.id(var1));
-                    this.controlledArrow.put(this.id(var1), var9.arrow);
-                    this.cooldown(var1, "arcshift", 20.0);
-                }
+                    if (this.arcshiftArmed.getOrDefault(this.id(var1), 0L) > now()) {
+                        this.arcshiftArmed.remove(this.id(var1));
+                        this.controlledArrow.put(this.id(var1), var9.arrow);
+                        this.cooldown(var1, "arcshift", 20.0);
+                    }
 
-                this.arrows.put(var9.arrow, var9);
-                this.cooldown(var1, "parallax_shot", 10.0);
-                this.sound(
-                    var1,
-                    var9.crossfire ? "minecraft:entity.arrow.shoot" : "ENTITY_ARROW_SHOOT",
-                    1.35F,
-                    var9.crossfire ? 1.0F : 0.8F
-                );
-                this.particle(var1, "CRIT", 12, 0.15, 0.12, 0.15);
-            } catch (Throwable var10) {
-                this.log.warning("Parallax shot failed: " + var10);
+                    this.arrows.put(var9.arrow, var9);
+                    this.cooldown(var1, "parallax_shot", 10.0);
+                    this.sound(
+                        var1,
+                        var9.crossfire ? "minecraft:entity.arrow.shoot" : "ENTITY_ARROW_SHOOT",
+                        1.35F,
+                        var9.crossfire ? 1.0F : 0.8F
+                    );
+                    this.particle(var1, "CRIT", 12, 0.15, 0.12, 0.15);
+                } catch (Throwable var10) {
+                    this.log.warning("Parallax shot failed: " + var10);
+                }
             }
         }
     }
@@ -2056,37 +2081,39 @@ public final class LegendaryExpansion {
     }
 
     private void chain(Object var1, Object var2, int var3) {
-        if (var3 > 0 && this.player(var2)) {
-            Object var4 = call(var2, "getWorld");
-            Object var5 = null;
-            double var6 = 5.75;
-            UUID var8 = this.id(var1);
-            Map<UUID, Long> var9 = this.bladeVictims.computeIfAbsent(var8, var0 -> new HashMap<>());
-            var9.put(this.id(var2), now() + 2500L);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (var3 > 0 && this.player(var2)) {
+                Object var4 = call(var2, "getWorld");
+                Object var5 = null;
+                double var6 = 5.75;
+                UUID var8 = this.id(var1);
+                Map<UUID, Long> var9 = this.bladeVictims.computeIfAbsent(var8, var0 -> new HashMap<>());
+                var9.put(this.id(var2), now() + 2500L);
 
-            for (Object var11 : this.players(var4)) {
-                if (LegendaryRepair217.canTarget(var1, var11)
-                    && !this.id(var11).equals(this.id(var2))
-                    && !this.id(var11).equals(var8)
-                    && var9.getOrDefault(this.id(var11), 0L) < now()) {
-                    double var12 = this.distance(var2, var11);
-                    if (var12 < var6) {
-                        var6 = var12;
-                        var5 = var11;
+                for (Object var11 : this.players(var4)) {
+                    if (LegendaryRepair217.canTarget(var1, var11)
+                        && !this.id(var11).equals(this.id(var2))
+                        && !this.id(var11).equals(var8)
+                        && var9.getOrDefault(this.id(var11), 0L) < now()) {
+                        double var12 = this.distance(var2, var11);
+                        if (var12 < var6) {
+                            var6 = var12;
+                            var5 = var11;
+                        }
                     }
                 }
-            }
 
-            if (var5 != null) {
-                var9.put(this.id(var5), now() + 2500L);
-                Object var14 = var5;
-                this.sound(var14, "BLOCK_AMETHYST_BLOCK_RESONATE", 1.2F, 0.85F + var3 * 0.14F);
-                this.visual(var14, "parallax_beam", 12);
-                this.particle(var14, "END_ROD", 16, 0.25, 0.35, 0.25);
-                double var10003 = Math.max(2.0, var3 * 2.0);
-                LegendaryRepair217.chainBeam(var2, var14);
-                this.hurt(var1, var14, var10003);
-                this.runLater(4L, () -> this.chain(var1, var14, var3 - 1));
+                if (var5 != null) {
+                    var9.put(this.id(var5), now() + 2500L);
+                    Object var14 = var5;
+                    this.sound(var14, "BLOCK_AMETHYST_BLOCK_RESONATE", 1.2F, 0.85F + var3 * 0.14F);
+                    this.visual(var14, "parallax_beam", 12);
+                    this.particle(var14, "END_ROD", 16, 0.25, 0.35, 0.25);
+                    double var10003 = Math.max(2.0, var3 * 2.0);
+                    LegendaryRepair217.chainBeam(var2, var14);
+                    this.hurt(var1, var14, var10003);
+                    this.runLater(4L, () -> this.chain(var1, var14, var3 - 1));
+                }
             }
         }
     }

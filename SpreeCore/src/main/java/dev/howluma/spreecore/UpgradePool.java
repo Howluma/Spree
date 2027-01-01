@@ -96,6 +96,19 @@ public final class UpgradePool implements Listener {
             // A change to the first cycle applies while that cycle runs, and does not move its end.
             begin(listed, wanted, endsAt);
         } else {
+            if (!SeasonProgress.OPTIONS.keySet().containsAll(active)) {
+                // A new version removed an upgrade that is in use now. Another one takes its place.
+                active = pick(active, lastUsed);
+                lastUsed.keySet().retainAll(SeasonProgress.OPTIONS.keySet());
+                since.keySet().retainAll(active);
+                for (String id : active) {
+                    lastUsed.put(id, cycle);
+                    since.putIfAbsent(id, cycle);
+                }
+
+                write();
+            }
+
             Set<String> again = rule.equals(rule()) ? pick(next, lastUsed) : following();
             rule = rule();
             if (!again.equals(next)) {

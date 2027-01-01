@@ -304,9 +304,7 @@ public final class FinalLegendaries1868 implements Listener {
     private void iceImpact(Location var1, boolean var2) {
         LegendaryFx216.iceImpact(var1, var2);
         if (loaded(var1)) {
-            var1.getWorld()
-                .spawnParticle(
-                    Particle.BLOCK,
+            OwnParticles.spawn(var1.getWorld(), Particle.BLOCK,
                     var1,
                     var2 ? 12 : 6,
                     0.14,
@@ -321,7 +319,7 @@ public final class FinalLegendaries1868 implements Listener {
 
     private void dust(Location var1, DustOptions var2) {
         if (loaded(var1)) {
-            var1.getWorld().spawnParticle(Particle.DUST, var1, 1, 0.0, 0.0, 0.0, 0.0, var2);
+            OwnParticles.spawn(var1.getWorld(), Particle.DUST, var1, 1, 0.0, 0.0, 0.0, 0.0, var2);
         }
     }
 
@@ -475,17 +473,19 @@ public final class FinalLegendaries1868 implements Listener {
     }
 
     private void frenzy(Player var1) {
-        if (this.ready(this.frenzyCD, var1, "Cold Frenzy")) {
-            UUID var2 = var1.getUniqueId();
-            this.frenzyCD.put(var2, this.tick + 1800L);
-            this.frenzyUntil.put(var2, this.tick + 200L);
-            this.bursts.remove(var2);
-            this.reload.remove(var2);
-            this.visualCooldown(var1, 0);
-            this.sound(var1.getLocation(), "minecraft:block.conduit.activate", 1.4F);
-            this.sound(var1.getLocation(), "minecraft:block.amethyst_block.chime", 0.65F, 1.35F);
-            this.action(var1, "&bCold Frenzy &7| &f10s");
-            LegendaryFx216.entity(var1, "hailstorm_frenzy");
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (this.ready(this.frenzyCD, var1, "Cold Frenzy")) {
+                UUID var2 = var1.getUniqueId();
+                this.frenzyCD.put(var2, this.tick + 1800L);
+                this.frenzyUntil.put(var2, this.tick + 200L);
+                this.bursts.remove(var2);
+                this.reload.remove(var2);
+                this.visualCooldown(var1, 0);
+                this.sound(var1.getLocation(), "minecraft:block.conduit.activate", 1.4F);
+                this.sound(var1.getLocation(), "minecraft:block.amethyst_block.chime", 0.65F, 1.35F);
+                this.action(var1, "&bCold Frenzy &7| &f10s");
+                LegendaryFx216.entity(var1, "hailstorm_frenzy");
+            }
         }
     }
 
@@ -545,120 +545,122 @@ public final class FinalLegendaries1868 implements Listener {
     }
 
     private boolean advance(FinalLegendaries1868.Shot var1) {
-        LegendaryRework242.iceAura(var1);
-        Player var2 = Bukkit.getPlayer(var1.owner);
-        if (var2 != null && this.eligible(var2) && this.enabled() && var2.getWorld().equals(var1.pos.getWorld())) {
-            double var3 = var1.rail ? 8.0 : 3.0;
-            int var5 = 0;
+        try (OwnParticles.Scope own = OwnParticles.by(var1.owner)) {
+            LegendaryRework242.iceAura(var1);
+            Player var2 = Bukkit.getPlayer(var1.owner);
+            if (var2 != null && this.eligible(var2) && this.enabled() && var2.getWorld().equals(var1.pos.getWorld())) {
+                double var3 = var1.rail ? 8.0 : 3.0;
+                int var5 = 0;
 
-            label127:
-            while (var3 > 0.001 && var5++ < 64) {
-                if (!loaded(var1.pos) || !var1.pos.getWorld().getWorldBorder().isInside(var1.pos)) {
-                    return false;
-                }
-
-                double var6 = Math.min(var3, 0.75);
-                Location var8 = var1.pos.clone().add(var1.dir.clone().multiply(var6));
-                if (!loaded(var8)) {
-                    return false;
-                }
-
-                RayTraceResult var9 = var1.pos
-                    .getWorld()
-                    .rayTrace(
-                        var1.pos,
-                        var1.dir,
-                        var6,
-                        FluidCollisionMode.NEVER,
-                        true,
-                        var1.rail ? 1.0 : 0.14,
-                        var3x -> var3x instanceof Player var4
-                            && this.enemy(var2, var4)
-                            && !var1.hit.contains(var4.getUniqueId())
-                    );
-                if (var9 == null) {
-                    var1.pos = var8;
-                    var3 -= var6;
-                    var1.traveled += var6;
-                    if (var5 % 4 == 0) {
-                        this.dust(var1.pos, ICE);
+                label127:
+                while (var3 > 0.001 && var5++ < 64) {
+                    if (!loaded(var1.pos) || !var1.pos.getWorld().getWorldBorder().isInside(var1.pos)) {
+                        return false;
                     }
-                } else {
-                    Vector var10 = var9.getHitPosition();
-                    double var11 = Math.min(var6, Math.max(0.01, var10.distance(var1.pos.toVector())));
-                    var3 -= var11;
-                    var1.traveled += var11;
-                    var1.pos = var10.toLocation(var1.pos.getWorld());
-                    this.dust(var1.pos, ICE);
-                    if (var9.getHitEntity() instanceof Player var13) {
-                        var1.hit.add(var13.getUniqueId());
-                        if (!var1.rail && this.shield(var13, var1.dir)) {
-                            this.sound(var13.getLocation(), "minecraft:item.shield.block", 1.2F);
-                            return false;
-                        }
 
-                        boolean var19 = this.trueDamage(var2, var13, var1.rail ? 6.0 : 1.0, var1.dir);
-                        if (var19) {
-                            this.iceImpact(var1.pos, var1.rail);
-                        }
+                    double var6 = Math.min(var3, 0.75);
+                    Location var8 = var1.pos.clone().add(var1.dir.clone().multiply(var6));
+                    if (!loaded(var8)) {
+                        return false;
+                    }
 
-                        if (!var1.rail) {
-                            return false;
+                    RayTraceResult var9 = var1.pos
+                        .getWorld()
+                        .rayTrace(
+                            var1.pos,
+                            var1.dir,
+                            var6,
+                            FluidCollisionMode.NEVER,
+                            true,
+                            var1.rail ? 1.0 : 0.14,
+                            var3x -> var3x instanceof Player var4
+                                && this.enemy(var2, var4)
+                                && !var1.hit.contains(var4.getUniqueId())
+                        );
+                    if (var9 == null) {
+                        var1.pos = var8;
+                        var3 -= var6;
+                        var1.traveled += var6;
+                        if (var5 % 4 == 0) {
+                            this.dust(var1.pos, ICE);
                         }
-
-                        var1.pos.add(var1.dir.clone().multiply(0.03));
                     } else {
-                        Block var20 = var9.getHitBlock();
-                        BlockFace var15 = var9.getHitBlockFace();
-                        if (var20 == null || var15 == null) {
-                            return false;
-                        }
-
-                        if (var1.rail && var20.getType() == Material.COBWEB) {
-                            double var21 = 0.04;
-
-                            while (true) {
-                                if (var21 < 1.85) {
-                                    Location var18 = var1.pos.clone().add(var1.dir.clone().multiply(var21));
-                                    if (!loaded(var18)) {
-                                        return false;
-                                    }
-
-                                    if (var18.getBlock().equals(var20)) {
-                                        var21 += 0.1;
-                                        continue;
-                                    }
-                                }
-
-                                var1.pos.add(var1.dir.clone().multiply(var21));
-                                var3 -= var21;
-                                var1.traveled += var21;
-                                continue label127;
+                        Vector var10 = var9.getHitPosition();
+                        double var11 = Math.min(var6, Math.max(0.01, var10.distance(var1.pos.toVector())));
+                        var3 -= var11;
+                        var1.traveled += var11;
+                        var1.pos = var10.toLocation(var1.pos.getWorld());
+                        this.dust(var1.pos, ICE);
+                        if (var9.getHitEntity() instanceof Player var13) {
+                            var1.hit.add(var13.getUniqueId());
+                            if (!var1.rail && this.shield(var13, var1.dir)) {
+                                this.sound(var13.getLocation(), "minecraft:item.shield.block", 1.2F);
+                                return false;
                             }
-                        }
 
-                        if (var1.rail || !var1.bounce || !var20.getType().isSolid()) {
-                            this.iceImpact(var1.pos, var1.rail);
-                            return false;
-                        }
+                            boolean var19 = this.trueDamage(var2, var13, var1.rail ? 6.0 : 1.0, var1.dir);
+                            if (var19) {
+                                this.iceImpact(var1.pos, var1.rail);
+                            }
 
-                        Vector var16 = var15.getDirection();
-                        var1.dir.subtract(var16.clone().multiply(2.0 * var1.dir.dot(var16))).normalize();
-                        var1.bounce = false;
-                        var1.pos.add(var16.multiply(0.035));
-                        this.sound(var1.pos, "minecraft:block.glass.hit", 1.4F);
-                        this.iceImpact(var1.pos, false);
+                            if (!var1.rail) {
+                                return false;
+                            }
+
+                            var1.pos.add(var1.dir.clone().multiply(0.03));
+                        } else {
+                            Block var20 = var9.getHitBlock();
+                            BlockFace var15 = var9.getHitBlockFace();
+                            if (var20 == null || var15 == null) {
+                                return false;
+                            }
+
+                            if (var1.rail && var20.getType() == Material.COBWEB) {
+                                double var21 = 0.04;
+
+                                while (true) {
+                                    if (var21 < 1.85) {
+                                        Location var18 = var1.pos.clone().add(var1.dir.clone().multiply(var21));
+                                        if (!loaded(var18)) {
+                                            return false;
+                                        }
+
+                                        if (var18.getBlock().equals(var20)) {
+                                            var21 += 0.1;
+                                            continue;
+                                        }
+                                    }
+
+                                    var1.pos.add(var1.dir.clone().multiply(var21));
+                                    var3 -= var21;
+                                    var1.traveled += var21;
+                                    continue label127;
+                                }
+                            }
+
+                            if (var1.rail || !var1.bounce || !var20.getType().isSolid()) {
+                                this.iceImpact(var1.pos, var1.rail);
+                                return false;
+                            }
+
+                            Vector var16 = var15.getDirection();
+                            var1.dir.subtract(var16.clone().multiply(2.0 * var1.dir.dot(var16))).normalize();
+                            var1.bounce = false;
+                            var1.pos.add(var16.multiply(0.035));
+                            this.sound(var1.pos, "minecraft:block.glass.hit", 1.4F);
+                            this.iceImpact(var1.pos, false);
+                        }
+                    }
+
+                    if (!var1.rail && var1.traveled >= 64.0) {
+                        return false;
                     }
                 }
 
-                if (!var1.rail && var1.traveled >= 64.0) {
-                    return false;
-                }
+                return var1.visual == null || var1.visual.isValid() && var1.visual.teleport(var1.pos);
+            } else {
+                return false;
             }
-
-            return var1.visual == null || var1.visual.isValid() && var1.visual.teleport(var1.pos);
-        } else {
-            return false;
         }
     }
 
@@ -678,18 +680,20 @@ public final class FinalLegendaries1868 implements Listener {
     }
 
     private void chain(Player var1) {
-        if (this.ready(this.chainCD, var1, "Soulbound")) {
-            Player var2 = this.target(var1, 7.0);
-            if (var2 == null) {
-                this.action(var1, "&7No enemy within 7 blocks");
-            } else {
-                this.chains.put(var1.getUniqueId(), new FinalLegendaries1868.Chain(var2.getUniqueId(), this.tick + 120L));
-                this.chainCD.put(var1.getUniqueId(), this.tick + 700L);
-                this.sound(var1.getLocation(), "minecraft:block.chain.place", 0.75F);
-                this.sound(var2.getLocation(), "minecraft:block.chain.place", 0.7F, 0.7F);
-                this.action(var1, "&5Soulbound &7| &f6s");
-                LegendaryFx216.entity(var1, "soulbound_chain");
-                LegendaryFx216.entity(var2, "soulbound_chain");
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (this.ready(this.chainCD, var1, "Soulbound")) {
+                Player var2 = this.target(var1, 7.0);
+                if (var2 == null) {
+                    this.action(var1, "&7No enemy within 7 blocks");
+                } else {
+                    this.chains.put(var1.getUniqueId(), new FinalLegendaries1868.Chain(var2.getUniqueId(), this.tick + 120L));
+                    this.chainCD.put(var1.getUniqueId(), this.tick + 700L);
+                    this.sound(var1.getLocation(), "minecraft:block.chain.place", 0.75F);
+                    this.sound(var2.getLocation(), "minecraft:block.chain.place", 0.7F, 0.7F);
+                    this.action(var1, "&5Soulbound &7| &f6s");
+                    LegendaryFx216.entity(var1, "soulbound_chain");
+                    LegendaryFx216.entity(var2, "soulbound_chain");
+                }
             }
         }
     }
@@ -807,59 +811,61 @@ public final class FinalLegendaries1868 implements Listener {
     }
 
     private void exchange(Player var1) {
-        if (this.ready(this.exchangeCD, var1, "Abyssal Exchange")) {
-            Player var2 = this.target(var1, 12.0);
-            if (var2 == null) {
-                this.action(var1, "&7No visible target within 12 blocks");
-            } else if (!this.bound(var1) && !this.bound(var2)) {
-                this.sound(var1.getLocation(), "minecraft:entity.enderman.stare", 0.8F);
-                this.sound(var2.getLocation(), "minecraft:entity.enderman.stare", 0.8F);
-                this.action(var1, "&5Abyssal Exchange &7| Charging...");
-                this.exchangeCD.put(var1.getUniqueId(), this.tick + 1200L);
-                Bukkit.getScheduler()
-                    .runTaskLater(
-                        this.plugin,
-                        () -> {
-                            if (this.valid(var1, LegendaryType.DARKHEART, 7)
-                                && this.enemy(var1, var2)
-                                && var1.hasLineOfSight(var2)
-                                && !(var1.getLocation().distanceSquared(var2.getLocation()) > 144.0)
-                                && !this.bound(var1)
-                                && !this.bound(var2)) {
-                                Location var3 = var1.getLocation();
-                                Location var4 = var2.getLocation();
-                                Location var5 = var4.clone();
-                                Location var6 = var3.clone();
-                                var5.setYaw(var3.getYaw());
-                                var5.setPitch(var3.getPitch());
-                                var6.setYaw(var4.getYaw());
-                                var6.setPitch(var4.getPitch());
-                                if (!this.clearBody(var1, var5) || !this.clearBody(var2, var6)) {
-                                    this.action(var1, "&7Unsafe exchange destination");
-                                } else if (var1.teleport(var5, TeleportCause.PLUGIN)) {
-                                    if (!var2.teleport(var6, TeleportCause.PLUGIN)) {
-                                        if (!var1.teleport(var3, TeleportCause.PLUGIN)) {
-                                            this.plugin
-                                                .getLogger()
-                                                .warning("Darkheart exchange rollback blocked by a teleport listener");
-                                        }
-                                    } else {
-                                        this.sound(var5, "minecraft:entity.enderman.teleport", 0.8F);
-                                        DarkheartEffects.exchangeSuccessful(var1, var2);
-                                        this.sound(var6, "minecraft:entity.enderman.teleport", 0.8F);
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (this.ready(this.exchangeCD, var1, "Abyssal Exchange")) {
+                Player var2 = this.target(var1, 12.0);
+                if (var2 == null) {
+                    this.action(var1, "&7No visible target within 12 blocks");
+                } else if (!this.bound(var1) && !this.bound(var2)) {
+                    this.sound(var1.getLocation(), "minecraft:entity.enderman.stare", 0.8F);
+                    this.sound(var2.getLocation(), "minecraft:entity.enderman.stare", 0.8F);
+                    this.action(var1, "&5Abyssal Exchange &7| Charging...");
+                    this.exchangeCD.put(var1.getUniqueId(), this.tick + 1200L);
+                    Bukkit.getScheduler()
+                        .runTaskLater(
+                            this.plugin,
+                            OwnParticles.carry(var1, () -> {
+                                if (this.valid(var1, LegendaryType.DARKHEART, 7)
+                                    && this.enemy(var1, var2)
+                                    && var1.hasLineOfSight(var2)
+                                    && !(var1.getLocation().distanceSquared(var2.getLocation()) > 144.0)
+                                    && !this.bound(var1)
+                                    && !this.bound(var2)) {
+                                    Location var3 = var1.getLocation();
+                                    Location var4 = var2.getLocation();
+                                    Location var5 = var4.clone();
+                                    Location var6 = var3.clone();
+                                    var5.setYaw(var3.getYaw());
+                                    var5.setPitch(var3.getPitch());
+                                    var6.setYaw(var4.getYaw());
+                                    var6.setPitch(var4.getPitch());
+                                    if (!this.clearBody(var1, var5) || !this.clearBody(var2, var6)) {
+                                        this.action(var1, "&7Unsafe exchange destination");
+                                    } else if (var1.teleport(var5, TeleportCause.PLUGIN)) {
+                                        if (!var2.teleport(var6, TeleportCause.PLUGIN)) {
+                                            if (!var1.teleport(var3, TeleportCause.PLUGIN)) {
+                                                this.plugin
+                                                    .getLogger()
+                                                    .warning("Darkheart exchange rollback blocked by a teleport listener");
+                                            }
+                                        } else {
+                                            this.sound(var5, "minecraft:entity.enderman.teleport", 0.8F);
+                                            DarkheartEffects.exchangeSuccessful(var1, var2);
+                                            this.sound(var6, "minecraft:entity.enderman.teleport", 0.8F);
 
-                                        for (int var7 = 0; var7 < 10; var7++) {
-                                            this.dust(var5.clone().add(0.0, var7 * 0.16, 0.0), SHADOW);
-                                            this.dust(var6.clone().add(0.0, var7 * 0.16, 0.0), SHADOW);
+                                            for (int var7 = 0; var7 < 10; var7++) {
+                                                this.dust(var5.clone().add(0.0, var7 * 0.16, 0.0), SHADOW);
+                                                this.dust(var6.clone().add(0.0, var7 * 0.16, 0.0), SHADOW);
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        },
-                        10L
-                    );
-            } else {
-                this.action(var1, "&7Cannot exchange while Soulbound");
+                            }),
+                            10L
+                        );
+                } else {
+                    this.action(var1, "&7Cannot exchange while Soulbound");
+                }
             }
         }
     }
@@ -905,92 +911,94 @@ public final class FinalLegendaries1868 implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void sweep(EntityDamageByEntityEvent var1) {
-        if (this.synthetic) {
-            this.secondaryEvent = var1;
-        } else if (var1.getDamager() instanceof Player var2
-            && var1.getCause() == DamageCause.ENTITY_ATTACK
-            && this.valid(var2, LegendaryType.DARKHEART, 0)
-            && !(var1.getFinalDamage() <= 0.0)) {
-            FinalLegendaries1868.Attack var16 = this.attacks.remove(var2.getUniqueId());
-            if (var16 != null
-                && var16.sweep
-                && this.tick - var16.tick <= 2L
-                && var16.target.equals(var1.getEntity().getUniqueId())) {
-                if (!(var1.getEntity() instanceof Player var4 && !this.enemy(var2, var4))) {
-                    double var17 = var1.getDamage();
-                    if (var2.getAttribute(Attribute.ATTACK_DAMAGE) != null) {
-                        var17 = var2.getAttribute(Attribute.ATTACK_DAMAGE).getValue();
-                        int var6 = var2.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SHARPNESS);
-                        if (var6 > 0) {
-                            var17 += 0.5 * var6 + 0.5;
+        try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+            if (this.synthetic) {
+                this.secondaryEvent = var1;
+            } else if (var1.getDamager() instanceof Player var2
+                && var1.getCause() == DamageCause.ENTITY_ATTACK
+                && this.valid(var2, LegendaryType.DARKHEART, 0)
+                && !(var1.getFinalDamage() <= 0.0)) {
+                FinalLegendaries1868.Attack var16 = this.attacks.remove(var2.getUniqueId());
+                if (var16 != null
+                    && var16.sweep
+                    && this.tick - var16.tick <= 2L
+                    && var16.target.equals(var1.getEntity().getUniqueId())) {
+                    if (!(var1.getEntity() instanceof Player var4 && !this.enemy(var2, var4))) {
+                        double var17 = var1.getDamage();
+                        if (var2.getAttribute(Attribute.ATTACK_DAMAGE) != null) {
+                            var17 = var2.getAttribute(Attribute.ATTACK_DAMAGE).getValue();
+                            int var6 = var2.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SHARPNESS);
+                            if (var6 > 0) {
+                                var17 += 0.5 * var6 + 0.5;
+                            }
                         }
-                    }
 
-                    double var18 = var17;
-                    Location var8 = var2.getLocation().clone();
-                    Vector var9 = flat(var2.getEyeLocation().getDirection());
-                    if (var9.lengthSquared() < 1.0E-4) {
-                        var9 = new Vector(0, 0, 1);
-                    }
-
-                    var9.normalize();
-                    Vector var10 = var9;
-                    UUID var11 = var1.getEntity().getUniqueId();
-                    ArrayList<Player> var12 = new ArrayList<>();
-                    if (var1.getEntity() instanceof Player var13) {
-                        this.queuePull(var2, var13);
-                    }
-
-                    for (Entity var21 : var2.getWorld().getNearbyEntities(var8, 4.0, 4.0, 4.0)) {
-                        if (var21 instanceof Player var15
-                            && !var15.getUniqueId().equals(var11)
-                            && this.enemy(var2, var15)
-                            && inSweep(var8, var10, var15)
-                            && var2.hasLineOfSight(var15)) {
-                            var12.add(var15);
+                        double var18 = var17;
+                        Location var8 = var2.getLocation().clone();
+                        Vector var9 = flat(var2.getEyeLocation().getDirection());
+                        if (var9.lengthSquared() < 1.0E-4) {
+                            var9 = new Vector(0, 0, 1);
                         }
-                    }
 
-                    this.sound(var8, "minecraft:entity.player.attack.sweep", 0.9F, 0.65F);
-                    this.sound(var8, "minecraft:block.chain.hit", 0.55F, 0.8F);
+                        var9.normalize();
+                        Vector var10 = var9;
+                        UUID var11 = var1.getEntity().getUniqueId();
+                        ArrayList<Player> var12 = new ArrayList<>();
+                        if (var1.getEntity() instanceof Player var13) {
+                            this.queuePull(var2, var13);
+                        }
 
-                    for (int var20 = 0; var20 <= 18; var20++) {
-                        double var22 = Math.atan2(var10.getZ(), var10.getX()) - (Math.PI / 2) + var20 * Math.PI / 18.0;
-                        this.dust(var8.clone().add(Math.cos(var22) * 3.5, 0.95, Math.sin(var22) * 3.5), SHADOW);
-                    }
+                        for (Entity var21 : var2.getWorld().getNearbyEntities(var8, 4.0, 4.0, 4.0)) {
+                            if (var21 instanceof Player var15
+                                && !var15.getUniqueId().equals(var11)
+                                && this.enemy(var2, var15)
+                                && inSweep(var8, var10, var15)
+                                && var2.hasLineOfSight(var15)) {
+                                var12.add(var15);
+                            }
+                        }
 
-                    Bukkit.getScheduler()
-                        .runTask(
-                            this.plugin,
-                            () -> {
-                                if (this.enabled() && this.eligible(var2) && var2.getWorld().equals(var8.getWorld())) {
-                                    for (Player var7 : var12) {
-                                        if (this.enemy(var2, var7) && var2.hasLineOfSight(var7)) {
-                                            boolean var8x = false;
-                                            if (!var8x) {
-                                                this.secondaryEvent = null;
-                                                this.synthetic = true;
+                        this.sound(var8, "minecraft:entity.player.attack.sweep", 0.9F, 0.65F);
+                        this.sound(var8, "minecraft:block.chain.hit", 0.55F, 0.8F);
 
-                                                try {
-                                                    var7.damage(var18, var2);
-                                                    var8x = this.secondaryEvent != null
-                                                        && this.secondaryEvent.getEntity().equals(var7)
-                                                        && !this.secondaryEvent.isCancelled()
-                                                        && this.secondaryEvent.getFinalDamage() > 0.0;
-                                                } finally {
-                                                    this.synthetic = false;
+                        for (int var20 = 0; var20 <= 18; var20++) {
+                            double var22 = Math.atan2(var10.getZ(), var10.getX()) - (Math.PI / 2) + var20 * Math.PI / 18.0;
+                            this.dust(var8.clone().add(Math.cos(var22) * 3.5, 0.95, Math.sin(var22) * 3.5), SHADOW);
+                        }
+
+                        Bukkit.getScheduler()
+                            .runTask(
+                                this.plugin,
+                                () -> {
+                                    if (this.enabled() && this.eligible(var2) && var2.getWorld().equals(var8.getWorld())) {
+                                        for (Player var7 : var12) {
+                                            if (this.enemy(var2, var7) && var2.hasLineOfSight(var7)) {
+                                                boolean var8x = false;
+                                                if (!var8x) {
                                                     this.secondaryEvent = null;
-                                                }
-                                            }
+                                                    this.synthetic = true;
 
-                                            if (var8x && !var7.isDead()) {
-                                                this.queuePull(var2, var7);
+                                                    try {
+                                                        var7.damage(var18, var2);
+                                                        var8x = this.secondaryEvent != null
+                                                            && this.secondaryEvent.getEntity().equals(var7)
+                                                            && !this.secondaryEvent.isCancelled()
+                                                            && this.secondaryEvent.getFinalDamage() > 0.0;
+                                                    } finally {
+                                                        this.synthetic = false;
+                                                        this.secondaryEvent = null;
+                                                    }
+                                                }
+
+                                                if (var8x && !var7.isDead()) {
+                                                    this.queuePull(var2, var7);
+                                                }
                                             }
                                         }
                                     }
                                 }
-                            }
-                        );
+                            );
+                    }
                 }
             }
         }
@@ -1021,7 +1029,9 @@ public final class FinalLegendaries1868 implements Listener {
                                 Vector var4 = this.pullVector(var1, var2);
                                 if (var4 != null) {
                                     var2.setVelocity(var4);
-                                    this.pullFeedback(var2);
+                                    try (OwnParticles.Scope own = OwnParticles.by(var1)) {
+                                        this.pullFeedback(var2);
+                                    }
                                 }
                             }
                         }
@@ -1049,7 +1059,7 @@ public final class FinalLegendaries1868 implements Listener {
         Location var2 = var1.getLocation().add(0.0, 1.0, 0.0);
         this.sound(var2, "minecraft:block.chain.hit", 0.75F, 0.7F);
         this.sound(var2, "minecraft:entity.phantom.flap", 0.45F, 0.7F);
-        var2.getWorld().spawnParticle(Particle.DUST, var2, 9, 0.25, 0.3, 0.25, 0.0, SHADOW);
+        OwnParticles.spawn(var2.getWorld(), Particle.DUST, var2, 9, 0.25, 0.3, 0.25, 0.0, SHADOW);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -1063,7 +1073,9 @@ public final class FinalLegendaries1868 implements Listener {
                 if (var5 != null) {
                     this.pendingPulls.remove(var2.getUniqueId());
                     var1.setVelocity(var5);
-                    this.pullFeedback(var2);
+                    try (OwnParticles.Scope own = OwnParticles.by(var4)) {
+                        this.pullFeedback(var2);
+                    }
                 }
             }
         }
@@ -1150,8 +1162,10 @@ public final class FinalLegendaries1868 implements Listener {
                     Vector var7 = between(var5, var6);
                     int var8 = Math.min(32, Math.max(1, (int)(var7.length() * 3.0)));
 
-                    for (int var9 = 0; var9 <= var8; var9++) {
-                        this.dust(var5.clone().add(var7.clone().multiply((double)var9 / var8)), SHADOW);
+                    try (OwnParticles.Scope own = OwnParticles.by(var23)) {
+                        for (int var9 = 0; var9 <= var8; var9++) {
+                            this.dust(var5.clone().add(var7.clone().multiply((double)var9 / var8)), SHADOW);
+                        }
                     }
                 }
             }

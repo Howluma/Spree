@@ -136,8 +136,8 @@ public final class CoreChecks {
             }
         }
         check(UpgradePool.pick("I", 3, List.of("power", "nothing", "riposte", "weaver"), Map.of(), new Random(1)).contains("weaver"));
-        check(UpgradePool.pick("T", 99, List.of(), Map.of(), new Random(1)).size() == 37);
-        check(UpgradePool.others(Set.copyOf(first)).size() == 46);
+        check(UpgradePool.pick("T", 99, List.of(), Map.of(), new Random(1)).size() == 36);
+        check(UpgradePool.others(Set.copyOf(first)).size() == 45);
         check(UpgradePool.time(1).equals("1 minute") && UpgradePool.time(3600000L).equals("60 minutes") && UpgradePool.time(86400000L).equals("24 hours") && UpgradePool.time(604800000L).equals("7 days"));
 
         var state = new SeasonProgress.State();
@@ -275,15 +275,23 @@ public final class CoreChecks {
         var read = SeasonProgress.State.read(saved, "");
         check(read.perks.equals(Map.of(2, "power")) && read.majors.equals(Map.of(0, "tnt_user", 3, "ricochet", 6, "riposte", 12, "lancer", 15, "deep_reserve")));
         check(read.kinds.equals(Map.of(0, "V", 3, "T", 6, "T", 12, "T", 15, "I")) && read.offers.equals(Map.of("m18", List.of("undying"))) && read.reserve == 4);
-        check(read.cooldowns.equals(Map.of("failsafe_IRON_BOOTS", 5L, "riposte", 6L, "lancer", 7L, "tidewalker", 8L)) && read.reforge.equals(Set.of(3, 6)) && read.reforgeKind.equals("M"));
+        check(read.cooldowns.equals(Map.of("failsafe_IRON_BOOTS", 5L, "riposte", 6L, "lancer", 7L)) && read.reforge.equals(Set.of(3, 6)) && read.reforgeKind.equals("M"));
         check(read.pending(9) == 9);
+        // Owners of Tidewalker, removed in 3.110, choose something else in its slot.
+        var rider = new SeasonProgress.State();
+        rider.majors.putAll(Map.of(0, "tidewalker", 3, "lancer"));
+        rider.kinds.putAll(Map.of(0, "T", 3, "T"));
+        rider.cooldowns.putAll(Map.of("tidewalker", 8L, "lancer", 7L));
+        Season105.migrate(rider);
+        check(rider.majors.equals(Map.of(3, "lancer")) && rider.kinds.equals(Map.of(3, "T")) && rider.cooldowns.equals(Map.of("lancer", 7L)));
+        check(SaplingPulses.delay(60, 180, 0.0) == 1200 && SaplingPulses.delay(60, 180, 0.999999) == 3600 && SaplingPulses.delay(90, 10, 0.5) == 1800);
 
         // Balance numbers changed in the menu move with their upgrades.
         var balance = new Properties();
         balance.putAll(Map.of("lancer.cooldown", "20", "spear_mastery.cap", "4.0", "spear_mastery.wear", "bad", "unrestrained.falloff", "55", "power.percent", "7"));
         check(Season105.takeOld(balance).equals(Map.of("lancer.cooldown", 20.0, "spear_mastery.cap", 4.0)));
         check(balance.equals(Map.of("tnt_user.falloff", "55", "power.percent", "7")));
-        for (var count : Map.of("P", 9, "I", 39, "T", 37, "V", 6).entrySet()) {
+        for (var count : Map.of("P", 9, "I", 39, "T", 36, "V", 6).entrySet()) {
             check(SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals(count.getKey())).count() == count.getValue());
         }
     }

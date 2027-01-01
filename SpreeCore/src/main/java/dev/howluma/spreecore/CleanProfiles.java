@@ -78,6 +78,9 @@ public final class CleanProfiles {
                             case "hideHud":
                                 var10.hideHud = Boolean.parseBoolean(var9);
                                 break;
+                            case "hideOwnParticles":
+                                var10.hideOwnParticles = Boolean.parseBoolean(var9);
+                                break;
                             case "durabilityCredit":
                                 var10.durabilityCredit = readDouble(var3, var5);
                                 break;
@@ -126,6 +129,7 @@ public final class CleanProfiles {
             write(var3, var6 + "deathsWithoutKill", var7.deathsWithoutKill);
             write(var3, var6 + "givesNoSpree", var7.givesNoSpree ? true : null);
             write(var3, var6 + "hideHud", var7.hideHud);
+            write(var3, var6 + "hideOwnParticles", var7.hideOwnParticles);
             write(var3, var6 + "durabilityCredit", var7.durabilityCredit);
             write(var3, var6 + "experienceCredit", var7.experienceCredit);
             var7.recentVictims.forEach((var2x, var3x) -> write(var3, var6 + "victim." + var2x, var3x));

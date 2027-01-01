@@ -59,25 +59,27 @@ final class MenuFeedback {
     }
 
     private static void reward(Object var0, String var1) {
-        if ("P".equals(var1)) {
-            sound(var0, "entity.experience_orb.pickup", 0.65F, 1.55F);
-        } else {
-            String var2 = switch (var1) {
-                case "I" -> "ENCHANT";
-                case "T" -> "ELECTRIC_SPARK";
-                case "V" -> "HAPPY_VILLAGER";
-                default -> "END_ROD";
-            };
-            sound(var0, "entity.player.levelup", 0.75F, 1.3F);
-            if (enabled("particles")) {
-                Object var5 = Season3.call(Season3.call(var0, "getLocation"), "add", 0.0, 1.05, 0.0);
-                Object var6 = Season3.call(var0, "getWorld");
-                Season3.call(
-                    var6, "spawnParticle", Season3.constant("org.bukkit.Particle", var2), var5, 22, 0.45, 0.6, 0.45, 0.045
-                );
-                Season3.call(
-                    var6, "spawnParticle", Season3.constant("org.bukkit.Particle", "END_ROD"), var5, 9, 0.4, 0.55, 0.4, 0.025
-                );
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            if ("P".equals(var1)) {
+                sound(var0, "entity.experience_orb.pickup", 0.65F, 1.55F);
+            } else {
+                String var2 = switch (var1) {
+                    case "I" -> "ENCHANT";
+                    case "T" -> "ELECTRIC_SPARK";
+                    case "V" -> "HAPPY_VILLAGER";
+                    default -> "END_ROD";
+                };
+                sound(var0, "entity.player.levelup", 0.75F, 1.3F);
+                if (enabled("particles")) {
+                    Object var5 = Season3.call(Season3.call(var0, "getLocation"), "add", 0.0, 1.05, 0.0);
+                    Object var6 = Season3.call(var0, "getWorld");
+                    Season3.call(
+                        var6, "spawnParticle", Season3.constant("org.bukkit.Particle", var2), var5, 22, 0.45, 0.6, 0.45, 0.045
+                    );
+                    Season3.call(
+                        var6, "spawnParticle", Season3.constant("org.bukkit.Particle", "END_ROD"), var5, 9, 0.4, 0.55, 0.4, 0.025
+                    );
+                }
             }
         }
     }

@@ -242,124 +242,130 @@ public final class BloodButcherFeedback {
     }
 
     public static void bloodRush(Object var0, double var1) {
-        LegendaryFx216.entity(var0, "blood_rush");
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            LegendaryFx216.entity(var0, "blood_rush");
 
-        try {
-            Object var3 = world(var0);
-            Object var4 = location(var0);
-            double var5 = coordinate(var4, "getX");
-            double var7 = coordinate(var4, "getY");
-            double var9 = coordinate(var4, "getZ");
-            sound(var3, var4, "ENTITY_EVOKER_PREPARE_SUMMON", 1.45F, 0.58F);
-            sound(var3, var4, "BLOCK_RESPAWN_ANCHOR_CHARGE", 1.3F, 0.88F);
+            try {
+                Object var3 = world(var0);
+                Object var4 = location(var0);
+                double var5 = coordinate(var4, "getX");
+                double var7 = coordinate(var4, "getY");
+                double var9 = coordinate(var4, "getZ");
+                sound(var3, var4, "ENTITY_EVOKER_PREPARE_SUMMON", 1.45F, 0.58F);
+                sound(var3, var4, "BLOCK_RESPAWN_ANCHOR_CHARGE", 1.3F, 0.88F);
 
-            for (int var11 = 0; var11 < 24; var11++) {
-                double var12 = var11 * Math.PI / 12.0;
-                double var14 = 0.75;
-                double var16 = 0.2 + var11 % 8 * 0.26;
-                dust(
-                    var3,
-                    at(var3, var5 + Math.cos(var12) * var14, var7 + var16, var9 + Math.sin(var12) * var14),
-                    2,
-                    0.07,
-                    195,
-                    19,
-                    48,
-                    1.5F
-                );
+                for (int var11 = 0; var11 < 24; var11++) {
+                    double var12 = var11 * Math.PI / 12.0;
+                    double var14 = 0.75;
+                    double var16 = 0.2 + var11 % 8 * 0.26;
+                    dust(
+                        var3,
+                        at(var3, var5 + Math.cos(var12) * var14, var7 + var16, var9 + Math.sin(var12) * var14),
+                        2,
+                        0.07,
+                        195,
+                        19,
+                        48,
+                        1.5F
+                    );
+                }
+
+                dust(var3, at(var3, var5, var7 + 1.0, var9), 22, 0.38, 255, 73, 75, 1.25F);
+                action(var0, "&4&lBLOOD RUSH! &cStrength III &7| &c-5 hearts");
+                broadcast(var0, "&c" + name(var0) + " &4activated &lBLOOD RUSH!", var1, var0);
+            } catch (Exception var18) {
+                warn("blood rush", var18);
             }
-
-            dust(var3, at(var3, var5, var7 + 1.0, var9), 22, 0.38, 255, 73, 75, 1.25F);
-            action(var0, "&4&lBLOOD RUSH! &cStrength III &7| &c-5 hearts");
-            broadcast(var0, "&c" + name(var0) + " &4activated &lBLOOD RUSH!", var1, var0);
-        } catch (Exception var18) {
-            warn("blood rush", var18);
         }
     }
 
     public static void bloodthirst(Object var0, Object var1, double var2, int var4) {
-        if (!(var2 <= 0.0)) {
-            try {
-                if (!claimPassiveCue(id(var0), System.currentTimeMillis(), Math.max(0, var4))) {
-                    return;
-                }
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            if (!(var2 <= 0.0)) {
+                try {
+                    if (!claimPassiveCue(id(var0), System.currentTimeMillis(), Math.max(0, var4))) {
+                        return;
+                    }
 
-                Object var5 = world(var0);
-                Object var6 = location(var0);
-                Object var7 = location(var1);
-                double var8 = coordinate(var6, "getX");
-                double var10 = coordinate(var6, "getY") + 1.1;
-                double var12 = coordinate(var6, "getZ");
-                double var14 = coordinate(var7, "getX");
-                double var16 = coordinate(var7, "getY") + 1.1;
-                double var18 = coordinate(var7, "getZ");
+                    Object var5 = world(var0);
+                    Object var6 = location(var0);
+                    Object var7 = location(var1);
+                    double var8 = coordinate(var6, "getX");
+                    double var10 = coordinate(var6, "getY") + 1.1;
+                    double var12 = coordinate(var6, "getZ");
+                    double var14 = coordinate(var7, "getX");
+                    double var16 = coordinate(var7, "getY") + 1.1;
+                    double var18 = coordinate(var7, "getZ");
 
-                for (int var20 = 1; var20 <= 7; var20++) {
-                    double var21 = var20 / 8.0;
-                    dust(
-                        var5,
-                        at(
+                    for (int var20 = 1; var20 <= 7; var20++) {
+                        double var21 = var20 / 8.0;
+                        dust(
                             var5,
-                            var14 + (var8 - var14) * var21,
-                            var16 + (var10 - var16) * var21,
-                            var18 + (var12 - var18) * var21
-                        ),
-                        1,
-                        0.055,
-                        186,
-                        13,
-                        54,
-                        1.15F
-                    );
-                }
+                            at(
+                                var5,
+                                var14 + (var8 - var14) * var21,
+                                var16 + (var10 - var16) * var21,
+                                var18 + (var12 - var18) * var21
+                            ),
+                            1,
+                            0.055,
+                            186,
+                            13,
+                            54,
+                            1.15F
+                        );
+                    }
 
-                dust(var5, at(var5, var8, var10, var12), 9, 0.34, 247, 58, 91, 1.0F);
-                particle(var5, at(var5, var8, var10, var12), "HEART", 2, 0.35, 0.3, 0.35);
-                sound(var5, var7, "BLOCK_AMETHYST_BLOCK_CHIME", 1.1F, 0.65F);
-                action(var0, String.format(Locale.US, "&4&lBLOODTHIRST &c+%.2f hearts", var2 / 2.0));
-                if (isPlayer(var1)) {
-                    action(var1, "&4&lBLOODTHIRST! &cYour health was siphoned");
+                    dust(var5, at(var5, var8, var10, var12), 9, 0.34, 247, 58, 91, 1.0F);
+                    particle(var5, at(var5, var8, var10, var12), "HEART", 2, 0.35, 0.3, 0.35);
+                    sound(var5, var7, "BLOCK_AMETHYST_BLOCK_CHIME", 1.1F, 0.65F);
+                    action(var0, String.format(Locale.US, "&4&lBLOODTHIRST &c+%.2f hearts", var2 / 2.0));
+                    if (isPlayer(var1)) {
+                        action(var1, "&4&lBLOODTHIRST! &cYour health was siphoned");
+                    }
+                } catch (Exception var23) {
+                    warn("bloodthirst", var23);
                 }
-            } catch (Exception var23) {
-                warn("bloodthirst", var23);
             }
         }
     }
 
     public static void crimsonCast(Object var0, double var1) {
-        LegendaryFx216.entity(var0, "crimson_thread");
+        try (OwnParticles.Scope own = OwnParticles.by(var0)) {
+            LegendaryFx216.entity(var0, "crimson_thread");
 
-        try {
-            Object var3 = world(var0);
-            Object var4 = location(var0);
-            sound(var3, var4, "ENTITY_PLAYER_ATTACK_SWEEP", 1.7F, 0.55F);
-            sound(var3, var4, "ENTITY_WITHER_SHOOT", 1.2F, 0.86F);
-            broadcast(var0, "&c" + name(var0) + " &4used &lCRIMSON CLEAVE!", var1, var0);
-            Object var5 = call0(call0(var0, "getEyeLocation"), "getDirection");
-            double var6 = coordinate(var5, "getX");
-            double var8 = coordinate(var5, "getZ");
-            double var10 = Math.hypot(var6, var8);
-            if (var10 < 1.0E-4) {
-                return;
+            try {
+                Object var3 = world(var0);
+                Object var4 = location(var0);
+                sound(var3, var4, "ENTITY_PLAYER_ATTACK_SWEEP", 1.7F, 0.55F);
+                sound(var3, var4, "ENTITY_WITHER_SHOOT", 1.2F, 0.86F);
+                broadcast(var0, "&c" + name(var0) + " &4used &lCRIMSON CLEAVE!", var1, var0);
+                Object var5 = call0(call0(var0, "getEyeLocation"), "getDirection");
+                double var6 = coordinate(var5, "getX");
+                double var8 = coordinate(var5, "getZ");
+                double var10 = Math.hypot(var6, var8);
+                if (var10 < 1.0E-4) {
+                    return;
+                }
+
+                var6 /= var10;
+                var8 /= var10;
+                double var12 = coordinate(var4, "getX");
+                double var14 = coordinate(var4, "getY") + 1.1;
+                double var16 = coordinate(var4, "getZ");
+
+                for (int var18 = -6; var18 <= 6; var18++) {
+                    double var19 = var18 * Math.PI / 22.0;
+                    double var21 = var6 * Math.cos(var19) - var8 * Math.sin(var19);
+                    double var23 = var6 * Math.sin(var19) + var8 * Math.cos(var19);
+                    double var25 = 2.0 + 2.0 * Math.cos(var19);
+                    Object var27 = at(var3, var12 + var21 * var25, var14 + 0.25 * Math.cos(var19 * 2.0), var16 + var23 * var25);
+                    particle(var3, var27, "SWEEP_ATTACK", 1, 0.0, 0.0, 0.0);
+                    dust(var3, var27, 5, 0.14, 213, 12, 44, 1.65F);
+                }
+            } catch (Exception var28) {
+                warn("crimson cleave cast", var28);
             }
-
-            var6 /= var10;
-            var8 /= var10;
-            double var12 = coordinate(var4, "getX");
-            double var14 = coordinate(var4, "getY") + 1.1;
-            double var16 = coordinate(var4, "getZ");
-
-            for (int var18 = -6; var18 <= 6; var18++) {
-                double var19 = var18 * Math.PI / 22.0;
-                double var21 = var6 * Math.cos(var19) - var8 * Math.sin(var19);
-                double var23 = var6 * Math.sin(var19) + var8 * Math.cos(var19);
-                double var25 = 2.0 + 2.0 * Math.cos(var19);
-                Object var27 = at(var3, var12 + var21 * var25, var14 + 0.25 * Math.cos(var19 * 2.0), var16 + var23 * var25);
-                particle(var3, var27, "SWEEP_ATTACK", 1, 0.0, 0.0, 0.0);
-                dust(var3, var27, 5, 0.14, 213, 12, 44, 1.65F);
-            }
-        } catch (Exception var28) {
-            warn("crimson cleave cast", var28);
         }
     }
 
