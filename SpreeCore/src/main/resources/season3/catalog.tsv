@@ -94,7 +94,7 @@ I	rapid_impact	Rapid Impact	CLOCK	Your mace smash cooldown is {percent} shorter	
 V	tnt_user	TNT User	GUNPOWDER	Unlock TNT. Players take less damage further from the center, up to {falloff} less at the edge		1
 -	unrestrained					
 T	ricochet	Ricochet	GUNPOWDER	TNT you light while sneaking hops and bounces off walls at {percent} speed until it explodes; 12s cooldown	tnt_user	1
-V	demolitionist	Demolitionist	GUNPOWDER	Unlock TNT minecarts with a damage cap of {cap}		1
+V	demolitionist	Demolitionist	GUNPOWDER	Unlock TNT minecarts with a damage cap of {cap}[crossbow?; carts ignited by a crossbow shot deal {crossbow} extra, past the cap|]		1
 -	overload					
 -	spear_mastery					
 V	netherite_specialist	Netherite Specialist	NETHERITE_INGOT	Unlock netherite weapons and tools. Diamond ones you carry become netherite		1

@@ -46,7 +46,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         SaveQueue.open();
-        Startup252.trace("Starting SpreeCore initialization (3.114).");
+        Startup252.trace("Starting SpreeCore initialization (3.115).");
         Startup252.trace("Initialize SpreeAudit239.install");
         SpreeAudit239.install(this);
         Startup252.trace("Initialize SpreeCorePlugin.saveDefaultConfig");
@@ -154,6 +154,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         this.getLogger().info("Core listeners and tasks registered; initializing remaining integrations.");
         Startup252.trace("Initialize CartDebufferIntegration.install");
         CartDebufferIntegration.install(this);
+        CartCrossbow.install(this);
         Startup252.trace("Initialize DeathSounds.install");
         DeathSounds.install(this);
         Startup252.trace("Initialize StormbreakerTierBridge.start");

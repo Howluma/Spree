@@ -495,6 +495,7 @@ public final class SeasonTalentBalance {
         field("mace_wielder.cooldown", "Smash cooldown", 60.0, 1.0, 300.0, 1.0, "s");
         field("tnt_user.falloff", "Damage lost at the blast's edge", 40.0, 0.0, 100.0, 1.0, "%");
         field("demolitionist.cap", "Starting cart damage cap", 6.0, 0.0, 30.0, 0.5, " hearts");
+        field("demolitionist.crossbow", "Extra crossbow cart damage past the cap", 0.5, 0.0, 10.0, 0.5, " hearts");
         field("undying.carry", "Base totem carry limit", 1.0, 1.0, 16.0, 1.0, " items");
         field("forbidden_fruit.carry", "Base enchanted apple allowance", 4.0, 1.0, 64.0, 1.0, " items");
         field("forbidden_fruit.duration", "Apple effect duration", 60.0, 1.0, 300.0, 1.0, "s");

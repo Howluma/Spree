@@ -1,5 +1,21 @@
 # Changelog
 
+## SpreeCore 3.115 (2027-01-02)
+
+### Crossbow shots make TNT minecarts hurt more
+
+- A TNT minecart that a crossbow shot ignites deals half a heart more to every player it damages, including the shooter. Carts ignited in any other way, such as with a bow, did not change.
+- The half heart is added last, after armor, distance and damage reductions, so it also goes past the 6 heart cart cap: up to 6.5 hearts.
+- A blast that does no damage gets no extra, for example behind full cover or a raised shield.
+- A cart that another explosion sets off counts as ignited by that explosion, not by the crossbow.
+- Demolitionist's description names the extra damage. Change the amount in Demolitionist's balance menu: "Extra crossbow cart damage past the cap". 0 turns it off.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.114. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder.
+
+Tested on a Purpur 1.21.11 server with simulated players and real arrows: bow and crossbow side by side close up, at a distance, with armor, with Blast Guard and with golden hearts; a raised shield, a wall, an arrow that is not burning lighting a moving cart, a shot that does not ignite the cart, and the amount set to 0. The earlier cart cover, balance and description tests still pass. Crossbow firework rockets were not tested. Not tried with a real game client.
+
+Files: CartCrossbow.java (new), CombatExtensions.java, SeasonTalentBalance.java, SpreeCorePlugin.java, catalog.tsv.
+
 ## SpreeCore 3.114 (2027-01-02)
 
 ### Gust Chain works with one left click

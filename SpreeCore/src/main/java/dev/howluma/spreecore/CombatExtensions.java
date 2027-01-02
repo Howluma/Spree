@@ -237,6 +237,7 @@ public final class CombatExtensions implements Listener {
 
             scaleFinal(var1, var10 * TntSelfDamage.multiplier(var1));
             SpearCap.apply(var1);
+            CartCrossbow.apply(var1);
             Season3.survive(var1);
         }
     }
