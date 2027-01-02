@@ -1,11 +1,14 @@
 package dev.howluma.spreecore;
 
+import com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
+import io.papermc.paper.event.entity.EntityKnockbackEvent.Cause;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PlayerItemGroupCooldownEvent;
 import io.papermc.paper.event.player.PlayerShieldDisableEvent;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -37,8 +40,8 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
-import org.bukkit.event.entity.EntityKnockbackEvent.KnockbackCause;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
@@ -73,6 +76,9 @@ public final class CombatExtensions implements Listener {
     private static final int LOWERED_TICKS = 6;
     private final Map<UUID, Integer> shieldLowered = new HashMap<>();
     private int ticks;
+    /** Explosions that are happening right now, innermost first. The knockback event names the owner, not the TNT. */
+    private final ArrayDeque<Entity> exploding = new ArrayDeque<>();
+    private int explodingTick;
 
     private CombatExtensions(JavaPlugin var1) {
         this.plugin = var1;
@@ -412,24 +418,39 @@ public final class CombatExtensions implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void explosionStarts(ExplosionPrimeEvent event) {
+        int now = Bukkit.getCurrentTick();
+        if (this.explodingTick != now) {
+            this.explodingTick = now;
+            this.exploding.clear();
+        }
+
+        this.exploding.push(event.getEntity());
+    }
+
+    /** Fired after the knockback, also when another plugin cancels it. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void explosionEnds(EntityExplodeEvent event) {
+        if (this.exploding.contains(event.getEntity())) {
+            while (this.exploding.pop() != event.getEntity()) {
+            }
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void blastlift(EntityKnockbackByEntityEvent var1) {
         LivingEntity var3;
         if ((var3 = var1.getEntity()) instanceof Player) {
             Player var2 = (Player)var3;
-            if (has(var2, "rebound")
-                && var1.getCause() == KnockbackCause.EXPLOSION
-                && SeasonMechanics.isTnt(var1.getSourceEntity())) {
-                if (SeasonMechanics.owner(var1.getSourceEntity()) instanceof Player var5
-                    && var2.getUniqueId().equals(var5.getUniqueId())) {
-                    Vector var6 = var2.getVelocity();
-                    var1.setFinalKnockback(
-                        var6.clone().add(var1.getFinalKnockback().subtract(var6).multiply(1.0 + frac("rebound.propulsion")))
-                    );
-                    SeasonVisuals.infusion(var2, "rebound");
-                }
-
-                return;
+            Entity tnt = this.explodingTick == Bukkit.getCurrentTick() ? this.exploding.peek() : null;
+            if (var1.getCause() == Cause.EXPLOSION
+                && SeasonMechanics.isTnt(tnt)
+                && has(var2, "rebound")
+                && SeasonMechanics.owner(tnt) instanceof Player var5
+                && var2.getUniqueId().equals(var5.getUniqueId())) {
+                var1.setKnockback(var1.getKnockback().multiply(1.0 + frac("rebound.propulsion")));
+                SeasonVisuals.infusion(var2, "rebound");
             }
         }
     }

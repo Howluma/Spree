@@ -15,6 +15,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,6 +33,10 @@ import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerAdvancementManager;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -129,6 +134,7 @@ public final class SpreeAchievements implements Listener {
     private void registerTree() throws IOException {
         try (InputStream var1 = Objects.requireNonNull(this.core.getResource("season3/achievements.json"))) {
             JsonObject var2 = JsonParser.parseReader(new InputStreamReader(var1, StandardCharsets.UTF_8)).getAsJsonObject();
+            this.dropOutdated(var2);
 
             for (Entry var4 : var2.entrySet()) {
                 JsonObject var5 = ((JsonElement)var4.getValue()).getAsJsonObject();
@@ -168,8 +174,73 @@ public final class SpreeAchievements implements Listener {
         }
     }
 
+    private static Path savedDefinitions() {
+        return Bukkit.getWorlds().getFirst().getWorldFolder().toPath().resolve("datapacks/bukkit/data/spree");
+    }
+
+    /**
+     * The world keeps its own copy of every achievement, and the server loads that copy before this plugin starts.
+     * When a release changes or removes achievements, the copies are deleted here so registerTree saves the new ones.
+     * Players keep their progress, because it is stored by achievement and step name.
+     */
+    private void dropOutdated(JsonObject wanted) throws IOException {
+        Path saved = savedDefinitions().resolve("advancement");
+        ServerAdvancementManager manager = MinecraftServer.getServer().getAdvancements();
+        Set<Identifier> ours = new HashSet<>();
+        int outdated = 0;
+
+        for (AdvancementHolder holder : manager.getAllAdvancements()) {
+            if (!holder.id().getNamespace().equals("spree")) {
+                continue;
+            }
+
+            String id = holder.id().getPath();
+            Path file = saved.resolve(id + ".json");
+            boolean copied = Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS);
+            if (!wanted.has(id)) {
+                // Only what this plugin saved itself. Another datapack may use the same namespace.
+                if (copied) {
+                    ours.add(holder.id());
+                    outdated++;
+                }
+                continue;
+            }
+
+            ours.add(holder.id());
+            JsonObject definition = wanted.getAsJsonObject(id).getAsJsonObject("adv");
+            if (!holder.value().criteria().keySet().equals(definition.getAsJsonObject("criteria").keySet())
+                || copied && !Files.readString(file).equals(definition.toString())) {
+                outdated++;
+            }
+        }
+
+        if (outdated == 0) {
+            return;
+        }
+
+        if (!Bukkit.getOnlinePlayers().isEmpty()) {
+            Bukkit.savePlayers();
+        }
+
+        // Removing one also removes everything below it in the tab, so all of them are loaded again.
+        for (Identifier id : ours) {
+            Files.deleteIfExists(saved.resolve(id.getPath() + ".json"));
+        }
+
+        Map<Identifier, AdvancementHolder> kept = new LinkedHashMap<>(manager.advancements);
+        kept.keySet().removeAll(ours);
+        manager.advancements = Collections.unmodifiableMap(kept);
+        for (Identifier id : ours) {
+            if (manager.tree().get(id) != null) {
+                manager.tree().remove(Set.of(id));
+            }
+        }
+
+        this.core.getLogger().info("[Achievements] Updating " + outdated + " achievements saved by an older version.");
+    }
+
     private void persistDefinition(String var1, String var2) {
-        Path var3 = Bukkit.getWorlds().getFirst().getWorldFolder().toPath().resolve("datapacks/bukkit/data/spree");
+        Path var3 = savedDefinitions();
         Path var4 = var3.resolve("advancements").resolve(var1 + ".json");
         Path var5 = var3.resolve("advancement").resolve(var1 + ".json");
 

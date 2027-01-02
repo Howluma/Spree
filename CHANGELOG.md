@@ -1,5 +1,22 @@
 # Changelog
 
+## SpreeCore 3.116 (2027-01-02)
+
+### Achievements load again after an update
+
+- Fixed: "Setup failed ... Missing or incompatible advancement spree:completionist" at startup. The world keeps its own copy of every achievement, and the server loads that copy first. 3.105 changed Completionist, so every world that ran an older version kept the old copy, and SpreeCore turned all achievements off.
+- SpreeCore now replaces outdated copies at startup by itself, so later changes to achievements cannot cause this again. The log says "Updating ... achievements saved by an older version" once.
+- Achievements that no longer exist (Bank Shot, Double Down and Demolition Expert, removed in 3.105) leave the tab, and changed titles and descriptions now show.
+- Players keep the achievements and steps they earned. Achievements that should have been earned while the system was off are not added afterwards, except those SpreeCore checks when a player joins, such as Spree levels.
+
+### No more warning about a deprecated event
+
+- Blastlift uses Paper's current knockback event instead of the deprecated one. The launch strength did not change.
+
+Install: stop the server, back up the plugins/SpreeCore folder, the world folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.115. The resource pack did not change since 3.81. To go back to 3.104 or older, restore the backups.
+
+Files: SpreeAchievements.java, CombatExtensions.java, plus version numbers.
+
 ## SpreeCore 3.115 (2027-01-02)
 
 ### Crossbow shots make TNT minecarts hurt more
