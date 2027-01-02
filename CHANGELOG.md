@@ -1,5 +1,25 @@
 # Changelog
 
+## SpreeCore 3.112 (2027-01-02)
+
+### King of the Hill
+
+- An admin stands in the middle of the hill and uses /koth set, or /koth set <radius> for another size. Gold particles show the edge. Then /koth start begins the event, for 30 minutes or /koth start <minutes>.
+- The player with the most total time on the hill wins. The winner is announced in chat, as a title and with a sound, with the times of the first three. The plugin does not give a reward.
+- During the event every player sees a bar with the time left, the leader and their own time. Chat reminders come at 15, 5 and 1 minutes and at 10 seconds.
+- Everyone on the hill gains time, also when several players are on it. The setting pause-when-contested stops the time of all players while more than one is there.
+- With equal times, the player who stood on the hill first is ahead. Players in creative or spectator mode, hidden admins and dead players do not count. The hill reaches 10 blocks above and 3 below its middle.
+- Times stay when a player dies or leaves. After a server restart the event goes on where it stopped.
+- /koth shows all players where the hill is, the time left and the 5 best times, and the last winner when no event is running. /koth finish ends the event early with a winner, /koth cancel without one.
+- Blocks on the hill are not protected by this.
+- New settings under king-of-the-hill, also under Settings, Server Utilities.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.111. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder.
+
+Tested on a Purpur 1.21.11 server with simulated players, starting from the 3.111 config: setting and starting, time for one and several players, the edges of the hill, death, leaving, reminders, the winner, canceling and a restart during the event. The full 30 minutes were shortened in the test. Not tried with a real game client.
+
+Files: KingOfTheHill.java (new), SpreeCorePlugin.java, SeasonSettings.java, plugin.yml, config.yml, CoreChecks.java.
+
 ## SpreeCore 3.111 (2027-01-02)
 
 ### Softer deaths
