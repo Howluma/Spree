@@ -513,7 +513,6 @@ public final class SeasonTalentBalance {
         field("shield_bash.slow", "Movement reduction", 50.0, 0.0, 95.0, 1.0, "%");
         field("shield_bash.jump", "Jump strength reduction", 100.0, 0.0, 100.0, 1.0, "%");
         field("shield_bash.duration", "Debuff duration", 4.0, 0.25, 10.0, 0.25, "s");
-        field("gust_chain.window", "Second throw window", 3.0, 0.25, 10.0, 0.25, "s");
         field("gust_chain.strength", "Directed launch impulse", 1.1, 0.1, 3.0, 0.05, " blocks/tick");
         field("gust_chain.max_speed", "Safety speed cap", 3.5, 0.5, 8.0, 0.25, " blocks/tick");
         field("precision.damage", "Bonus critical damage", 15.0, 0.0, 100.0, 1.0, "%");

@@ -1,5 +1,22 @@
 # Changelog
 
+## SpreeCore 3.114 (2027-01-02)
+
+### Gust Chain works with one left click
+
+- Left-click in mid-air with a wind charge in your main hand: it bursts on you at once and launches you opposite your aim. Sneaking and a first throw are no longer needed.
+- It still uses one wind charge, resets your fall distance and has a 12 second cooldown. The launch strength did not change.
+- It works right after a normal throw, without waiting for the wind charge's own half second.
+- It does nothing on the ground, in water or lava, on a ladder, or in a vehicle. Right-click throws are normal wind charges for everyone.
+- Scavenger can now save the wind charge that Gust Chain uses.
+- The setting gust_chain.window is gone, because there is no second throw.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.113. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder.
+
+Tested on a Purpur 1.21.11 server with a simulated player that sends the game's own click messages: looking down and sideways, a held click, right after a throw, right click, sneak throw, dropping an item, off hand, on the ground, in water, creative mode, a punch on an enemy, a blocked launch, and Scavenger. The Shield Bash tests still pass. Not tried with a real game client.
+
+Files: CombatExtensions.java, SeasonTalentBalance.java, catalog.tsv.
+
 ## SpreeCore 3.113 (2027-01-02)
 
 ### Villager rules around 0, 0

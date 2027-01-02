@@ -117,4 +117,4 @@ T	lancer	Lancer	IRON_INGOT	Your spears have Lunge {level}, except legendaries; 1
 -	tidewalker					
 -	ballistic_demolition					
 T	shield_bash	Shield Bash	IRON_INGOT	Left-clicking or swapping hands while sneaking and blocking dashes you {distance}. Enemies up to {reach} ahead take {damage}, and are {slow} slower and [jump>=100?cannot jump|jump {jump} lower] for {duration}; 12s cooldown		1
-T	gust_chain	Gust Chain	FEATHER	Sneak-throwing a wind charge and then throwing another within {window} launches you opposite your aim and resets your fall distance; 12s cooldown		1
+T	gust_chain	Gust Chain	FEATHER	Left-clicking in mid-air with a wind charge in hand bursts it on you, launching you opposite your aim and resetting your fall distance; 12s cooldown		1

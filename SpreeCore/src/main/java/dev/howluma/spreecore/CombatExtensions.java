@@ -2,6 +2,7 @@ package dev.howluma.spreecore;
 
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
+import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PlayerItemGroupCooldownEvent;
 import io.papermc.paper.event.player.PlayerShieldDisableEvent;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
@@ -17,7 +18,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -28,44 +28,42 @@ import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.entity.WindCharge;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
 import org.bukkit.event.entity.EntityKnockbackEvent.KnockbackCause;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerFishEvent.State;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.event.player.PlayerFishEvent.State;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
 public final class CombatExtensions implements Listener {
     private static CombatExtensions instance;
     private final JavaPlugin plugin;
-    private final Map<UUID, Long> gust = new HashMap<>();
+    private final Map<UUID, Integer> handUsed = new HashMap<>();
     private final Map<UUID, Integer> grappleUntil = new HashMap<>();
     private final Map<UUID, CombatExtensions.Wear> wear = new HashMap<>();
     private final Map<UUID, CombatExtensions.Dash> dashes = new HashMap<>();
@@ -75,7 +73,6 @@ public final class CombatExtensions implements Listener {
     private static final int LOWERED_TICKS = 6;
     private final Map<UUID, Integer> shieldLowered = new HashMap<>();
     private int ticks;
-    private static final NamespacedKey GUST_PRIME = new NamespacedKey("spreecore", "gust_prime");
 
     private CombatExtensions(JavaPlugin var1) {
         this.plugin = var1;
@@ -607,105 +604,85 @@ public final class CombatExtensions implements Listener {
         }
     }
 
+    /** Gust Chain: a left click in mid air sets off the held wind charge on the player. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void gustSecond(PlayerLaunchProjectileEvent var1) {
-        Player var2 = var1.getPlayer();
-        UUID var3 = var2.getUniqueId();
-        if (var1.getItemStack().getType() == Material.WIND_CHARGE && var1.getProjectile() instanceof WindCharge) {
-            Long var4 = this.gust.get(var3);
-            if (var4 != null
-                && var4 >= System.currentTimeMillis()
-                && validAbility(var2, "gust_chain")
-                && Season3.ready(var2, "gust_chain")) {
-                ItemStack var5 = var1.getItemStack();
-                if (var5.getAmount() > 0) {
-                    if (Season3.proc(var2, "gust_chain", 12)) {
-                        this.gust.remove(var3);
-                        var1.setCancelled(true);
-                        var5.setAmount(var5.getAmount() - 1);
-                        Vector var6 = var2.getEyeLocation().getDirection().normalize();
-                        Vector var7 = var2.getVelocity().add(var6.clone().multiply(-v("gust_chain.strength")));
-                        double var8 = v("gust_chain.max_speed");
-                        if (var7.length() > var8) {
-                            var7.normalize().multiply(var8);
-                        }
-
-                        boolean var10 = false;
-
-                        try {
-                            Location var11 = var2.getEyeLocation().add(var6.clone().multiply(0.35));
-                            WindCharge var12 = var2.getWorld().spawn(var11, WindCharge.class, var1x -> {
-                                var1x.setShooter(var2);
-                                var1x.setVelocity(new Vector());
-                            });
-                            if (var12.isValid()) {
-                                var12.explode();
-                                var10 = true;
-                            }
-                        } catch (IllegalArgumentException var13) {
-                        }
-
-                        if (!var10) {
-                            try (OwnParticles.Scope own = OwnParticles.by(var2)) {
-                                OwnParticles.spawn(var2.getWorld(), Particle.GUST_EMITTER_SMALL, var2.getLocation().add(0.0, 0.6, 0.0), 1);
-                            }
-                            var2.getWorld().playSound(var2.getLocation(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.0F, 1.0F);
-                        }
-
-                        var2.setVelocity(var7);
-                        var2.setFallDistance(0.0F);
-                        SeasonMechanics.propulsion
-                            .put(var3, System.currentTimeMillis() + Math.round(v("momentum.window") * 1000.0));
-                        Bukkit.getScheduler().runTask(this.plugin, () -> {
-                            if (combat(var2)) {
-                                var2.setCooldown(Material.WIND_CHARGE, 10);
-                            }
-                        });
-                        if (has(var2, "webbreaker") && SeasonMechanics.touchesWeb(var2)) {
-                            webbreak(var2);
-                        }
-                    }
-                }
-            }
+    public void gustSwing(PlayerArmSwingEvent event) {
+        Player player = event.getPlayer();
+        ItemStack charge = player.getInventory().getItemInMainHand();
+        if (event.getHand() == EquipmentSlot.HAND
+            && charge.getType() == Material.WIND_CHARGE
+            && this.ticks - this.handUsed.getOrDefault(player.getUniqueId(), -100) > 1
+            && validAbility(player, "gust_chain")
+            && Season3.ready(player, "gust_chain")
+            && midAir(player)) {
+            this.gust(player, charge);
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void gustPrime(PlayerLaunchProjectileEvent var1) {
-        Player var2 = var1.getPlayer();
-        var2.getUniqueId();
-        if (var1.getItemStack().getType() == Material.WIND_CHARGE
-            && var1.getProjectile() instanceof WindCharge
-            && var2.isSneaking()
-            && validAbility(var2, "gust_chain")
-            && Season3.ready(var2, "gust_chain")) {
-            var1.setShouldConsume(true);
-            var1.getProjectile().getPersistentDataContainer().set(GUST_PRIME, PersistentDataType.BYTE, (byte)1);
+    /** The game also swings the arm for a right click or a dropped item, right after it. Those swings are not left clicks. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void gustRightClick(PlayerInteractEvent event) {
+        if (event.getAction().isRightClick()) {
+            this.handUsed(event.getPlayer());
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void gustLaunched(ProjectileLaunchEvent var1) {
-        Projectile var3;
-        if ((var3 = var1.getEntity()) instanceof WindCharge) {
-            WindCharge var2 = (WindCharge)var3;
-            ProjectileSource var5;
-            if (var2.getPersistentDataContainer().has(GUST_PRIME, PersistentDataType.BYTE)
-                && (var5 = var2.getShooter()) instanceof Player) {
-                Player var4 = (Player)var5;
-                if (validAbility(var4, "gust_chain")) {
-                    UUID var6 = var4.getUniqueId();
-                    var2.getPersistentDataContainer().remove(GUST_PRIME);
-                    this.gust.put(var6, System.currentTimeMillis() + Math.round(v("gust_chain.window") * 1000.0));
-                    Bukkit.getScheduler().runTask(this.plugin, () -> {
-                        if (validAbility(var4, "gust_chain") && this.gust.containsKey(var6)) {
-                            var4.setCooldown(Material.WIND_CHARGE, 0);
-                        }
-                    });
-                    Text.action(var4, "&bGust Chain ready — throw again!");
-                    return;
-                }
-            }
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void gustRightClick(PlayerInteractEntityEvent event) {
+        this.handUsed(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void gustDrop(PlayerDropItemEvent event) {
+        this.handUsed(event.getPlayer());
+    }
+
+    private void handUsed(Player player) {
+        if (has(player, "gust_chain")) {
+            this.handUsed.put(player.getUniqueId(), this.ticks);
+        }
+    }
+
+    private static boolean midAir(Player player) {
+        return !player.isOnGround() && !player.isFlying() && !player.isInsideVehicle() && !player.isClimbing() && !player.isInWater() && !player.isInLava();
+    }
+
+    private void gust(Player player, ItemStack charge) {
+        Vector aim = player.getEyeLocation().getDirection().normalize();
+        Vector launch = player.getVelocity().add(aim.clone().multiply(-v("gust_chain.strength")));
+        double max = v("gust_chain.max_speed");
+        if (launch.length() > max) {
+            launch.normalize().multiply(max);
+        }
+
+        World world = player.getWorld();
+        WindCharge wind = world.createEntity(player.getEyeLocation().add(aim.multiply(0.35)), WindCharge.class);
+        wind.setShooter(player);
+        wind.setVelocity(new Vector());
+        // The same events as a thrown wind charge, so Scavenger counts and other plugins can stop it.
+        PlayerLaunchProjectileEvent thrown = new PlayerLaunchProjectileEvent(player, charge, wind);
+        if (!thrown.callEvent()) {
+            return;
+        }
+
+        world.addEntity(wind);
+        if (!wind.isValid() || !Season3.proc(player, "gust_chain", 12)) {
+            wind.remove();
+            return;
+        }
+
+        if (thrown.shouldConsume()) {
+            charge.subtract();
+        }
+
+        wind.explode();
+        player.setVelocity(launch);
+        player.setFallDistance(0.0F);
+        player.setCooldown(Material.WIND_CHARGE, 10);
+        SeasonMechanics.propulsion
+            .put(player.getUniqueId(), System.currentTimeMillis() + Math.round(v("momentum.window") * 1000.0));
+        if (has(player, "webbreaker") && SeasonMechanics.touchesWeb(player)) {
+            webbreak(player);
         }
     }
 
@@ -1311,12 +1288,12 @@ public final class CombatExtensions implements Listener {
     private void tick() {
         this.ticks++;
         long var1 = System.currentTimeMillis();
-        this.gust.entrySet().removeIf(var2 -> var2.getValue() <= var1);
         boolean var3 = this.ticks % 20 == 0 && !ShieldPolicy.enabled();
         if (this.ticks % 20 == 0) {
             ShieldPolicy.prune();
             this.wear.entrySet().removeIf(var1x -> var1x.getValue().tick < this.ticks - 1);
             this.shieldLowered.values().removeIf(tick -> tick < this.ticks - LOWERED_TICKS);
+            this.handUsed.values().removeIf(tick -> tick < this.ticks - 1);
             this.grappleUntil.values().removeIf(var1x -> var1x <= this.ticks);
         }
 
@@ -1328,8 +1305,7 @@ public final class CombatExtensions implements Listener {
 
             if (!combat(var4)) {
                 if (this.dashes.containsKey(var6)
-                    || this.crippled.containsKey(var6)
-                    || this.gust.containsKey(var6)) {
+                    || this.crippled.containsKey(var6)) {
                     this.clear(var4);
                 }
             } else {
@@ -1352,7 +1328,7 @@ public final class CombatExtensions implements Listener {
         ShieldPolicy.clear(var1);
         UUID var2 = var1.getUniqueId();
         this.dashes.remove(var2);
-        this.gust.remove(var2);
+        this.handUsed.remove(var2);
         this.wear.remove(var2);
         this.grappleUntil.remove(var2);
         this.crippled.remove(var2);

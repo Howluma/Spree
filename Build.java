@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.jar.*;
 import javax.tools.*;
 
-/** Build SpreeCore from source using JDK 21. All outputs stay in build/. */
+/** Build both projects from source using JDK 21. All outputs stay in build/. */
 public class Build {
     static final Path OUT = Path.of("build").toAbsolutePath();
     static final Path CACHE = Path.of(".spree-deps").toAbsolutePath();
@@ -148,6 +148,6 @@ public class Build {
         var deps = new ArrayList<>(files(server.resolve("libraries"),".jar"));
         deps.addAll(files(server.resolve("versions/1.21.11"),".jar"));
         Files.createDirectories(OUT);
-        build("SpreeCore","3.113","dev.howluma.spreecore.CoreChecks",deps,tests);
+        build("SpreeCore","3.114","dev.howluma.spreecore.CoreChecks",deps,tests);
     }
 }
