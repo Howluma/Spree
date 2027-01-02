@@ -609,6 +609,12 @@ public final class CoreChecks {
         var profile = new PlayerDataStore.Profile(new UUID(0, 1));
         check(!DeathPenalty.died(profile, 2, true, true) && DeathPenalty.died(profile, 2, true, false));
         check(profile.deathsWithoutKill == 0 && !DeathPenalty.died(profile, 2, false, false) && profile.deathsWithoutKill == 0);
+        var config = new org.bukkit.configuration.file.YamlConfiguration();
+        config.set(DeathPenalty.DEATHS_PATH, 2);
+        config.set(DeathPenalty.NATURAL_PATH, true);
+        check(DeathPenalty.migrate(config) && config.getInt(DeathPenalty.DEATHS_PATH) == 3 && !config.getBoolean(DeathPenalty.NATURAL_PATH));
+        config.set(DeathPenalty.DEATHS_PATH, 2);
+        check(!DeathPenalty.migrate(config) && config.getInt(DeathPenalty.DEATHS_PATH) == 2);
         check(!DeathPenalty.died(profile, 0, true, true) && DeathPenalty.died(profile, 1, true, true));
         var perks = SeasonProgress.OPTIONS.values().stream().filter(o -> o.kind().equals("P")).map(SeasonProgress.Option::id).toList();
         var lostSlots = new HashSet<Integer>();

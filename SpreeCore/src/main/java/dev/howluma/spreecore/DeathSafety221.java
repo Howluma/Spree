@@ -48,9 +48,9 @@ final class DeathSafety221 {
         }
     }
 
-    static void apply(StreakManager var0, SpreeCorePlugin var1, Player var2, Player var3, int var4) {
+    static void apply(StreakManager var0, SpreeCorePlugin var1, Player var2, Player var3, int var4, boolean keepsSpree) {
         if (var1.events() == null || !var1.events().freezeActive()) {
-            int var5 = Season3.loss(var4);
+            int var5 = keepsSpree ? var4 : Season3.loss(var4);
 
             try {
                 SpreeAudit239.deathSet(var0, var2.getUniqueId(), var5, false, var3);

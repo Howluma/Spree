@@ -7,7 +7,7 @@
 # button: a line that runs a command when it is clicked.
 # An open chat shows 20 lines, so keep each page that short.
 # Do not change the version. It tells a later SpreeCore which pages this file already has.
-version: 19
+version: 20
 pages:
 - title: Commands
   sections:
@@ -84,12 +84,15 @@ pages:
     - 'Wind charges: &fno limit'
     - 'Totems: &f1&7, with &dUndying'
     - 'Enchanted golden apples: &f4&7, with &dForbidden Fruit'
+  - title: CRAFTING
+    lines:
+    - 'Shulker boxes: a chest and &f2 shells &7or &f4 diamond blocks'
 - title: How Spree Works
   sections:
   - title: GAINING AND LOSING
     lines:
     - 'Killing a player gives &f+1 Spree&7, up to &f15'
-    - 'Dying &fhalves &7your Spree, rounded down'
+    - 'Dying &fhalves &7your Spree, then none is lost for &f5 minutes'
     - 'The same player counts again after &f30 minutes'
     - '&c☠ &7in the tab list: died in the past &f15 minutes'
     - 'Killing a player with &c☠ &7gives &fno Spree'
@@ -119,7 +122,7 @@ pages:
   - title: CHANGING YOUR BUILD
     lines:
     - 'Lost Spree turns its upgrades &foff&7. Regain it to use them'
-    - 'Die &ftwice without a kill&7: &fhalf your upgrades &7are lost'
+    - 'Killed &f3 times without a kill&7: you lose &fhalf your upgrades'
     - '&f36 &dMajor Upgrades &7are in use. About &f10 &7change each week'
     - 'If yours leaves, pick &f1 of 3 &7new ones for its slot'
     - 'A &fFate Sigil &7rerolls up to 3 Perks or 1 major'
