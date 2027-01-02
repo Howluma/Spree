@@ -599,3 +599,16 @@ dragon-event:
 achievements:
   enabled: true
   allow-practice: false
+
+# King of the Hill. An admin stands on the hill and uses /koth set, then /koth start.
+# The player with the most total time on the hill wins.
+king-of-the-hill:
+  # Length of the event. /koth start <minutes> overrides it once.
+  minutes: 30
+  # Blocks from the middle to the edge. /koth set <radius> overrides it once.
+  radius: 8
+  # How far above and below the middle a player still counts.
+  height-above: 10
+  height-below: 3
+  # false: every player on the hill gains time. true: nobody gains time while more than one player is on it.
+  pause-when-contested: false

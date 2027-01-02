@@ -19,6 +19,9 @@ commands:
   ghast:
     description: Manage your claimed happy ghast
     usage: /ghast [add|remove|list|unclaim] [player]
+  koth:
+    description: See the King of the Hill event
+    usage: /koth [status|set|start|finish|cancel]
   dragon:
     description: See your Dragon fight stats and claim your reward
     usage: /dragon [stats|settings|claim]

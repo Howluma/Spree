@@ -285,6 +285,15 @@ public final class CoreChecks {
         Season105.migrate(rider);
         check(rider.majors.equals(Map.of(3, "lancer")) && rider.kinds.equals(Map.of(3, "T")) && rider.cooldowns.equals(Map.of("lancer", 7L)));
         check(SaplingPulses.delay(60, 180, 0.0) == 1200 && SaplingPulses.delay(60, 180, 0.999999) == 3600 && SaplingPulses.delay(90, 10, 0.5) == 1800);
+        var hill = new KingOfTheHill.Hill(new UUID(0, 1), 10, 70, -5, 8);
+        check(hill.contains(10.5, 70, -4.5, 10, 3) && hill.contains(18.4, 80, -4.5, 10, 3) && hill.contains(2.6, 67, -4.5, 10, 3));
+        check(!hill.contains(18.6, 70, -4.5, 10, 3) && !hill.contains(17, 70, 2, 10, 3) && !hill.contains(10.5, 80.1, -4.5, 10, 3) && !hill.contains(10.5, 66.9, -4.5, 10, 3));
+        var times = new LinkedHashMap<UUID, KingOfTheHill.Score>();
+        times.put(new UUID(0, 1), new KingOfTheHill.Score("A", 5000));
+        times.put(new UUID(0, 2), new KingOfTheHill.Score("B", 9000));
+        times.put(new UUID(0, 3), new KingOfTheHill.Score("C", 9000));
+        check(KingOfTheHill.ranking(times).stream().map(score -> score.name).toList().equals(List.of("B", "C", "A")));
+        check(KingOfTheHill.clock(1_800_000).equals("30:00") && KingOfTheHill.clock(61_999).equals("1:01") && KingOfTheHill.clock(5_400_000).equals("90:00"));
 
         // Balance numbers changed in the menu move with their upgrades.
         var balance = new Properties();

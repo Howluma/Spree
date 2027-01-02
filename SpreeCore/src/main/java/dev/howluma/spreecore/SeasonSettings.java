@@ -83,6 +83,7 @@ final class SeasonSettings {
                 "wandering-traders.",
                 "villagers.",
                 "oak-saplings.",
+                "king-of-the-hill.",
                 "teleport-control.spawn-enabled",
                 "teleport-control.home-enabled",
                 "trial-vaults.enabled",
@@ -156,6 +157,8 @@ final class SeasonSettings {
                 return "Upgrade Rotation | " + var2;
             } else if (var0.startsWith("oak-saplings.")) {
                 return "Oak Saplings | " + var2;
+            } else if (var0.startsWith("king-of-the-hill.")) {
+                return "King of the Hill | " + var2;
             } else if (var0.startsWith("container-history.")) {
                 return "Container History | " + var2;
             } else if (var0.startsWith("enchanting.")) {

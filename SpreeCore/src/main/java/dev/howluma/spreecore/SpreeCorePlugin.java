@@ -217,6 +217,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
         VillagerProtection.install(this);
         HappyGhastClaims.install(this);
         SaplingPulses.install(this);
+        KingOfTheHill.install(this);
         NoArmorProtection.install(this);
         AdminAlerts.install(this);
         ContainerHistory.install(this);
@@ -286,6 +287,7 @@ public final class SpreeCorePlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         try {
+            KingOfTheHill.shutdown();
             ContainerHistory.shutdown();
             WanderingTraders.shutdown();
             SeasonLaunch.shutdown();
