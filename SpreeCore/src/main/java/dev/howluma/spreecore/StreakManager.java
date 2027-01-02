@@ -357,16 +357,20 @@ public final class StreakManager implements Listener {
 
             SpreeCorePlugin var10001 = this.plugin;
             var3.lastCraftedLoss = 0;
-            DeathSafety221.apply(this, var10001, var2, var6, var5);
+            long now = System.currentTimeMillis();
+            boolean naked = NoArmorProtection.protects(var2, var3, NoArmorProtection.seconds(this.c()), now);
+            boolean diedBefore = RecentDeath.active(var3, RecentDeath.minutes(this.c()), now);
+            boolean safe = RecentDeath.active(var3, RecentDeath.safeMinutes(this.c()), now);
+            boolean keepsSpree = naked || safe;
+            DeathSafety221.apply(this, var10001, var2, var6, var5, keepsSpree);
             DeathSafety221.feedback(this.plugin, var2);
             var3.deaths++;
-            long now = System.currentTimeMillis();
             long protectedMinutes = RecentDeath.minutes(this.c());
             boolean antiFarm = this.c().getBoolean("spree.anti-farm.enabled", true);
-            boolean recentlyDied = var6 != null && antiFarm && RecentDeath.active(var3, protectedMinutes, now);
+            boolean recentlyDied = var6 != null && antiFarm && diedBefore;
             // These two rules work without telling anyone.
             boolean silent = var3.givesNoSpree
-                || antiFarm && NoArmorProtection.protects(var2, var3, NoArmorProtection.seconds(this.c()), now);
+                || antiFarm && naked;
             var3.lastDeath = now;
             if (this.c().getBoolean("spree.death-processing.log-transitions", false)) {
                 EntityDamageEvent var7 = var2.getLastDamageCause();
@@ -410,19 +414,20 @@ public final class StreakManager implements Listener {
                     }
                 }, 2L);
             } else {
-                if (var5 > 0) {
+                if (var5 > 0 && !keepsSpree) {
                     var3.ended++;
                 }
 
                 this.plugin.data().dirty();
                 if (var6 == null) {
-                    if (var5 > 0 && !var3.givesNoSpree) {
+                    // A death that costs nothing drops nothing, or Spree would come from nowhere.
+                    if (var5 > 0 && !keepsSpree && !var3.givesNoSpree) {
                         this.dropToken(var2, 1);
                     }
 
                     if (var5 == 0) {
                         Text.send(var2, this.plugin.prefix() + "&7Your Spree is already 0.");
-                    } else {
+                    } else if (!keepsSpree) {
                         Text.send(
                             var2,
                             this.plugin.prefix() + "&7Natural death: your Spree is now " + this.display(this.streak(var2))
@@ -459,7 +464,18 @@ public final class StreakManager implements Listener {
                     this.plugin.killDeathFeedback().onCreditedKill(var6, var2, var16);
                 }
 
-                DeathPenalty.death(var2, var3, this.c(), var6 != null);
+                if (keepsSpree && var5 > 0) {
+                    Text.send(
+                        var2,
+                        this.plugin.prefix() + "&7You kept your " + this.display(var5) + " &7Spree"
+                            + (safe ? ", because you died less than " + RecentDeath.safeMinutes(this.c()) + " minutes ago." : ".")
+                    );
+                }
+
+                // Deaths without armor and deaths soon after another one do not count towards losing upgrades.
+                if (!naked && !diedBefore) {
+                    DeathPenalty.death(var2, var3, this.c(), var6 != null);
+                }
 
                 Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                     if (var2.isOnline() && !var2.isDead()) {

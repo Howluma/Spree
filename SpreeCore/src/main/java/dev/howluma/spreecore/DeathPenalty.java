@@ -10,10 +10,11 @@ import java.util.random.RandomGenerator;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
-/** Players who die twice in a row without a kill lose half of their upgrades and choose again for those slots. */
+/** Players who are killed three times in a row without a kill lose half of their upgrades and choose again for those slots. */
 final class DeathPenalty {
     static final String DEATHS_PATH = "spree.death-penalty.deaths-without-kill";
     static final String NATURAL_PATH = "spree.death-penalty.natural-deaths";
+    private static final String DONE = "spree.death-penalty.three-player-deaths-migrated";
     private static final String EXHAUSTED = SeasonProgress.EXHAUSTED;
 
     /** The names of the lost upgrades, and how many of their slots can be filled at the current Spree. */
@@ -21,6 +22,21 @@ final class DeathPenalty {
     }
 
     private DeathPenalty() {
+    }
+
+    /** Josh asked on 2027-01-02 for 3 deaths instead of 2, and only deaths by players. Moves the saved old values, once. */
+    static boolean migrate(FileConfiguration config) {
+        if (config.getBoolean(DONE, false)) {
+            return false;
+        }
+
+        if (config.getInt(DEATHS_PATH) == 2) {
+            config.set(DEATHS_PATH, 3);
+        }
+
+        config.set(NATURAL_PATH, false);
+        config.set(DONE, true);
+        return true;
     }
 
     /** Counts the death. True when the player loses upgrades now, and then the count starts over. */
@@ -109,8 +125,13 @@ final class DeathPenalty {
             return;
         }
 
-        int limit = config.getInt(DEATHS_PATH, 2);
-        boolean loses = died(profile, limit, config.getBoolean(NATURAL_PATH, true), byPlayer);
+        int limit = config.getInt(DEATHS_PATH, 3);
+        boolean naturalCounts = config.getBoolean(NATURAL_PATH, false);
+        if (!byPlayer && !naturalCounts) {
+            return;
+        }
+
+        boolean loses = died(profile, limit, naturalCounts, byPlayer);
         SeasonProgress.State state = Season3.state(player);
         int half = owned(state) / 2;
         if (half == 0) {
@@ -119,7 +140,7 @@ final class DeathPenalty {
 
         if (!loses) {
             if (limit > 1 && profile.deathsWithoutKill == limit - 1) {
-                Season3.msg(player, "§cIf you die again before you kill a player, you lose half of your upgrades.");
+                Season3.msg(player, "§cIf " + (naturalCounts ? "you die" : "a player kills you") + " again before you kill a player, you lose half of your upgrades.");
             }
 
             return;

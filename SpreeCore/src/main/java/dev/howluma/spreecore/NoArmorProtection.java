@@ -11,7 +11,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 
-/** A player without any armor for over a minute gives no Spree. The minute keeps players from undressing in a lost fight. */
+/** A player without any armor for over a minute gives no Spree and loses none. The minute keeps players from undressing in a lost fight. */
 final class NoArmorProtection implements Listener {
     static final String PATH = "spree.anti-farm.no-armor-seconds";
     private final SpreeCorePlugin plugin;
@@ -52,7 +52,7 @@ final class NoArmorProtection implements Listener {
         return seconds > 0L && since > 0L && now - since > seconds * 1000L;
     }
 
-    /** Whether killing this player gives nothing. Ask while the player still wears what they died in. */
+    /** Whether killing this player gives nothing and costs them nothing. Ask while the player still wears what they died in. */
     static boolean protects(Player victim, PlayerDataStore.Profile profile, long seconds, long now) {
         return unarmored(victim) && expired(profile.unarmoredSince, seconds, now);
     }

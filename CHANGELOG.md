@@ -1,5 +1,34 @@
 # Changelog
 
+## SpreeCore 3.111 (2027-01-02)
+
+### Softer deaths
+
+- A player who wore no armor for more than a minute loses no Spree when they die, whatever killed them. Killing them already gave nothing. Elytra, heads and pumpkins are not armor, as before.
+- After a death, a player loses no Spree for 5 minutes. Every death starts the 5 minutes again. When a player dies with Spree and keeps it, a chat message says so.
+- A death that costs no Spree also drops no Spree on the ground. Spree items in the inventory and the ender chest still drop as before.
+
+### Losing upgrades takes 3 deaths
+
+- Half of the upgrades are lost after 3 deaths in a row without a kill, before it was 2.
+- Only kills by players count. A death does not count if the player wore no armor for more than a minute, or if they had already died in the 15 minutes before it.
+- The warning comes after the second counted death. Any kill still clears the count.
+
+### Shulker boxes for everyone
+
+- Both recipes, a chest with 2 shulker shells and a chest with 4 diamond blocks around it, are in every player's recipe book from the start. Crafting them has needed no upgrade since 3.105, but the recipe book did not show them, and with the limited crafting game rule on, a recipe that is not in the book cannot be crafted.
+- The Crafter block can make them from diamond blocks too.
+
+Settings: new spree.death-penalty.keep-spree-minutes (5, and 0 turns it off). On the first start, deaths-without-kill changes from 2 to 3 if it was still 2, and natural-deaths changes to false. This happens once. All of them are under Progression & Rules in the admin menu.
+
+/help: the 5 minutes, the 3 deaths and the shulker box recipes. A help.yml that was not edited is updated.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.110. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder. SpreePractice 1.8.0 works with this version.
+
+Tested on a Purpur 1.21.11 server with simulated players, starting from the 3.110 config: kills and own deaths with and without armor, before and after 5 and 15 minutes, the loss at the third kill, both shulker recipes in a crafting table by a player without op, and SpreePractice 1.8.0. Not tried with a real game client or in a Crafter block.
+
+Files: StreakManager.java, DeathSafety221.java, RecentDeath.java, NoArmorProtection.java, DeathPenalty.java, ShulkerTalent206.java, SpreeCorePlugin.java, SpreeHelp.java, config.yml, help.yml, CoreChecks.java, plus version numbers.
+
 ## SpreeCore 3.110 (2027-01-01)
 
 ### Riptide for everyone

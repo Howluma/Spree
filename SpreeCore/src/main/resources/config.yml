@@ -30,13 +30,17 @@ spree:
     same-victim-cooldown-seconds: 1800
     # A player who died in the past 15 minutes gives no Spree to anyone. 0 turns this and the tab list symbol off.
     recent-death-minutes: 15
-    # A player who wore no armor at all for longer than this gives no Spree. 0 turns this off.
+    # A player who wore no armor at all for longer than this gives no Spree and loses none. 0 turns this off.
     no-armor-seconds: 60
-  # Dying this many times in a row without killing a player costs a random half of all upgrades. 0 turns this off.
   death-penalty:
-    deaths-without-kill: 2
+    # After a death, a player loses no more Spree for this many minutes. 0 turns this off.
+    # A player who wore no armor for longer than anti-farm.no-armor-seconds never loses Spree.
+    keep-spree-minutes: 5
+    # Dying this many times in a row without killing a player costs a random half of all upgrades. 0 turns this off.
+    # Deaths without armor and deaths within anti-farm.recent-death-minutes of the last one do not count.
+    deaths-without-kill: 3
     # false: only deaths by players count.
-    natural-deaths: true
+    natural-deaths: false
   revenge:
     enabled: false
 display:
