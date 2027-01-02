@@ -572,6 +572,10 @@ launch:
 villagers:
   # Villagers and wandering traders take no damage. Only /kill and falling out of the world remove them.
   immune-to-damage: true
+spawn-zone:
+  # Blocks from 0, 0 in the main world, at every height, that follow the same rules as near a villager:
+  # explosions spare most blocks, and placed cobwebs and packed ice disappear after 2.5 minutes. 0 turns it off.
+  radius: 200
 oak-saplings:
   # Every oak sapling gives observers next to it an update at random times, also in the dark. It does not grow from this.
   observer-updates: true

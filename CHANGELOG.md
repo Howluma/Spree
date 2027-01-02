@@ -1,5 +1,24 @@
 # Changelog
 
+## SpreeCore 3.113 (2027-01-02)
+
+### Villager rules around 0, 0
+
+- Everywhere within 200 blocks of 0, 0 in the overworld, at every height, the rules are now the same as near a villager. No villager needs to be there.
+- Explosions there break only cobwebs, packed ice, TNT, netherrack, wool and regular stone, and start no fires. This also covers an explosion outside the area that reaches into it.
+- Placed cobwebs and packed ice there disappear after 2.5 minutes. This includes those that players placed before this update, for example in a build: they disappear 2.5 minutes after their chunk loads. Blocks from WorldEdit or world generation stay.
+- Players can still break and place blocks by hand. Villagers keep their own 50 blocks everywhere else, and /spreezone areas work as before. /spreezone check shows whether the spot you stand on is covered.
+- The area is a circle. It does not exist in the Nether, the End or on a server with SpreePractice.
+- New setting spawn-zone.radius, also under Settings, Server Utilities. 0 turns it off.
+
+/help: the explosion line names both areas. A help.yml that was not edited is updated.
+
+Install: stop the server, back up the plugins/SpreeCore folder and the old JAR, then replace the SpreeCore JAR. This includes 3.99 to 3.112. The resource pack did not change since 3.81. To go back, restore both the old JAR and the backed up folder.
+
+Tested on a Purpur 1.21.11 server with a simulated player and no villagers near 0, 0: ten block types at 0, 0 and five far away, the bottom and top of the world, the edge on two sides, blasts from outside reaching in, a block explosion with fire, the Nether, decay of cobwebs and packed ice inside and outside, radius 0, and a villager far from 0, 0. The 2.5 minutes were shortened in the test. Not tried with a real game client, and not tested with SpreePractice installed.
+
+Files: CombatZoneRules.java, ZoneMath.java, SeasonSettings.java, SpreeHelp.java, config.yml, help.yml, CoreChecks.java.
+
 ## SpreeCore 3.112 (2027-01-02)
 
 ### King of the Hill

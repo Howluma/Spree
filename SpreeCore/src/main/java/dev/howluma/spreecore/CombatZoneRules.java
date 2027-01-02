@@ -89,7 +89,7 @@ public final class CombatZoneRules implements Listener, TabExecutor {
         return var0 == Material.COBWEB || var0 == Material.PACKED_ICE;
     }
 
-    /** Blocks that explosions still break near villagers and in combat zones. Only the disposable ones also disappear over time. */
+    /** Blocks that explosions still break near villagers, near 0, 0 and in combat zones. Only the disposable ones also disappear over time. */
     private static boolean breakable(Material type) {
         return disposable(type) || type == Material.NETHERRACK || type == Material.STONE || Tag.WOOL.isTagged(type);
     }
@@ -103,18 +103,23 @@ public final class CombatZoneRules implements Listener, TabExecutor {
             }
         }
 
-        return var2.nearby(var1);
+        return var2.nearSpawn(var1) || var2.nearby(var1);
     }
 
     /** Where the villagers are, looked up once per tick at most. A chain of explosions asks many times. */
     private CombatZoneRules.Villagers villagers() {
         int tick = Bukkit.getCurrentTick();
         if (this.villagers == null || this.villagersTick != tick) {
-            this.villagers = new CombatZoneRules.Villagers();
+            this.villagers = new CombatZoneRules.Villagers(this.spawnRadius());
             this.villagersTick = tick;
         }
 
         return this.villagers;
+    }
+
+    /** The area around 0, 0 that always follows the villager rules. A practice server has arenas there, so it has none. */
+    private int spawnRadius() {
+        return Bukkit.getPluginManager().isPluginEnabled("SpreePractice") ? 0 : this.plugin.getConfig().getInt("spawn-zone.radius", 200);
     }
 
     private static Location center(Block var0) {
@@ -471,6 +476,16 @@ public final class CombatZoneRules implements Listener, TabExecutor {
 
     private static final class Villagers {
         private final Map<UUID, Map<CombatZoneRules.Cell, List<Location>>> byWorld = new HashMap<>();
+        private final World spawn = Bukkit.getWorlds().getFirst();
+        private final int spawnRadius;
+
+        Villagers(int spawnRadius) {
+            this.spawnRadius = spawnRadius;
+        }
+
+        boolean nearSpawn(Location at) {
+            return this.spawn.equals(at.getWorld()) && ZoneMath.nearSpawn(at.getX(), at.getZ(), this.spawnRadius);
+        }
 
         boolean nearby(Location var1) {
             World var2 = var1.getWorld();
